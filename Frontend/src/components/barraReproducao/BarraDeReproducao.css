@@ -437,9 +437,13 @@
   height: 100%;
 }
 
-/* Espaço reservado ao final das páginas quando a barra fixa estiver visível */
+/* Espaço reservado ao final das páginas e sidebar quando a barra fixa estiver visível */
 body.om-com-player .om-page-content {
   padding-bottom: 112px;
+}
+
+body.om-com-player .om-sidebar {
+  padding-bottom: 108px;
 }
 
 @media (max-width: 1080px) {

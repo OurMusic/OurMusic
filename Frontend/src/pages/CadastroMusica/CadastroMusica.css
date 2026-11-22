@@ -86,8 +86,8 @@
 }
 
 .om-cadastro-musica__preview {
-  width: 260px;
-  height: 260px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 8px;
   overflow: hidden;
   background: #101311;
@@ -303,7 +303,7 @@
   color: #748176;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
   .om-cadastro-musica__colunas {
     flex-direction: column;
   }
@@ -313,12 +313,11 @@
   }
 
   .om-cadastro-musica__preview {
-    width: 100%;
     max-width: 260px;
-    height: auto;
-    aspect-ratio: 1 / 1;
   }
+}
 
+@media (max-width: 900px) {
   .om-cadastro-musica__linha-dupla,
   .om-cadastro-musica__linha-tripla {
     grid-template-columns: 1fr;

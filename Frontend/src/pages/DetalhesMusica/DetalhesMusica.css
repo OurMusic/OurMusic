@@ -156,8 +156,8 @@
 }
 
 .om-detalhes__capa {
-  width: 280px;
-  height: 280px;
+  width: clamp(200px, 20vw, 280px);
+  height: clamp(200px, 20vw, 280px);
   border-radius: 10px;
   overflow: hidden;
   flex-shrink: 0;
@@ -214,7 +214,7 @@
 
 .om-detalhes__titulo {
   margin: 0;
-  font-size: 48px;
+  font-size: clamp(30px, 3.4vw, 48px);
   font-weight: 600;
   letter-spacing: -2px;
   line-height: 1.08;
@@ -223,7 +223,7 @@
 
 .om-detalhes__artista {
   margin: 0;
-  font-size: 22px;
+  font-size: clamp(17px, 1.7vw, 22px);
   font-weight: 400;
   color: #cad6c8;
 }
@@ -358,7 +358,7 @@
 }
 
 .om-detalhes__ficha {
-  width: 376px;
+  width: clamp(280px, 34%, 376px);
   background: #191d1a;
   border: 1px solid #303831;
   border-radius: 12px;
@@ -707,7 +707,7 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1200px) {
   .om-detalhes__identidade {
     flex-wrap: wrap;
   }
@@ -715,6 +715,10 @@
   .om-detalhes__hub-player {
     width: 100%;
     min-height: 170px;
+  }
+
+  .om-detalhes__sugestoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

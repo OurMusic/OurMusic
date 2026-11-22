@@ -96,17 +96,17 @@
 }
 
 .om-lista-usuarios__col-tipo {
-  width: 180px;
+  width: 112px;
   flex-shrink: 0;
 }
 
 .om-lista-usuarios__col-status {
-  width: 100px;
+  width: 80px;
   flex-shrink: 0;
 }
 
 .om-lista-usuarios__col-acoes {
-  width: 90px;
+  width: 56px;
   flex-shrink: 0;
 }
 
@@ -187,7 +187,7 @@
 }
 
 .om-lista-usuarios__perfil {
-  width: 180px;
+  width: 112px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -204,7 +204,7 @@
 }
 
 .om-lista-usuarios__situacao {
-  width: 100px;
+  width: 80px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -230,7 +230,7 @@
 }
 
 .om-lista-usuarios__acoes {
-  width: 90px;
+  width: 56px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -273,12 +273,14 @@
 }
 
 .om-lista-usuarios__paginacao {
-  height: 64px;
+  min-height: 64px;
   background: #191d1a;
-  padding: 0 20px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .om-lista-usuarios__paginacao-resumo {
@@ -334,5 +336,15 @@
     padding: 16px;
     flex-wrap: wrap;
     gap: 12px;
+  }
+
+  .om-lista-usuarios__identidade {
+    flex-basis: 100%;
+  }
+
+  .om-lista-usuarios__perfil,
+  .om-lista-usuarios__situacao,
+  .om-lista-usuarios__acoes {
+    width: auto;
   }
 }

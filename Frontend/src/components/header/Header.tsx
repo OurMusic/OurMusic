@@ -5,6 +5,8 @@ import { obterIniciais } from "../../utils/formatters";
 import shieldCheckSm from "../../assets/icons/shield-check-sm.svg";
 import chevronDownSm from "../../assets/icons/chevron-down-sm.svg";
 import audioLinesMobile from "../../assets/icons/audio-lines-mobile.svg";
+import logOutIcon from "../../assets/icons/log-out.svg";
+import avatarAnaCosta from "../../assets/avatar-ana-costa.png";
 import "./Header.css";
 
 interface HeaderProps {
@@ -34,6 +36,20 @@ function Header({
     const iniciais = usuario?.nome
         ? obterIniciais(usuario.nome)
         : iniciaisPadrao || (mostrarComoAdmin ? "RC" : "AC");
+
+    let fotoUsuarioSalva: string | null = null;
+    if (!mostrarComoAdmin) {
+        try {
+            fotoUsuarioSalva = localStorage.getItem(
+                `ourmusic_perfil_foto_${usuario?.idUsuario ?? "padrao"}`,
+            );
+        } catch {
+            fotoUsuarioSalva = null;
+        }
+    }
+    const avatarUsuarioFoto = !mostrarComoAdmin
+        ? fotoUsuarioSalva || avatarAnaCosta
+        : null;
 
     useEffect(() => {
         function fecharFora(event: MouseEvent) {
@@ -86,9 +102,13 @@ function Header({
                         )}
 
                         <span
-                            className={`om-topbar__avatar ${mostrarComoAdmin ? "om-topbar__avatar--admin" : ""}`}
+                            className={`om-topbar__avatar ${mostrarComoAdmin ? "om-topbar__avatar--admin" : "om-topbar__avatar--foto"}`}
                         >
-                            {iniciais}
+                            {avatarUsuarioFoto ? (
+                                <img src={avatarUsuarioFoto} alt={nomeExibido} />
+                            ) : (
+                                iniciais
+                            )}
                         </span>
 
                         <span className="om-topbar__nome">{nomeExibido}</span>
@@ -132,13 +152,6 @@ function Header({
                                         Administração de músicas
                                     </Link>
                                     <Link
-                                        to="/generos"
-                                        className="om-topbar__dropdown-item"
-                                        onClick={() => setMenuAberto(false)}
-                                    >
-                                        Gerenciamento de gêneros
-                                    </Link>
-                                    <Link
                                         to="/usuarios"
                                         className="om-topbar__dropdown-item"
                                         onClick={() => setMenuAberto(false)}
@@ -153,7 +166,8 @@ function Header({
                                 className="om-topbar__dropdown-item om-topbar__dropdown-item--danger"
                                 onClick={() => void sair()}
                             >
-                                Sair da conta (RF02)
+                                <img src={logOutIcon} alt="" />
+                                <span>Logout</span>
                             </button>
                         </div>
                     ) : null}

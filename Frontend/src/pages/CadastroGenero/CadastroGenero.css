@@ -43,7 +43,6 @@
   align-items: flex-start;
   gap: 24px;
   width: 100%;
-  min-height: 615px;
 }
 
 .om-cadastro-genero__col-capa {
@@ -71,8 +70,8 @@
 }
 
 .om-cadastro-genero__preview {
-  width: 260px;
-  height: 260px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 8px;
   overflow: hidden;
   background: #101311;
@@ -189,10 +188,9 @@
   gap: 12px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
   .om-cadastro-genero__colunas {
     flex-direction: column;
-    min-height: auto;
   }
 
   .om-cadastro-genero__col-capa {
@@ -200,9 +198,6 @@
   }
 
   .om-cadastro-genero__preview {
-    width: 100%;
     max-width: 260px;
-    height: auto;
-    aspect-ratio: 1 / 1;
   }
 }

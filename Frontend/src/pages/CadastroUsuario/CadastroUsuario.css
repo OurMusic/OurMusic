@@ -70,8 +70,8 @@
 }
 
 .om-cadastro-usuario__preview {
-  width: 260px;
-  height: 260px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 8px;
   overflow: hidden;
   background: #101311;
@@ -237,7 +237,7 @@
   color: #748176;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
   .om-cadastro-usuario__colunas {
     flex-direction: column;
   }
@@ -246,8 +246,23 @@
     width: 100%;
   }
 
+  .om-cadastro-usuario__preview {
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 900px) {
   .om-cadastro-usuario__linha-dupla,
   .om-cadastro-usuario__linha-tripla {
     grid-template-columns: 1fr;
+  }
+
+  .om-cadastro-usuario__acoes-rodape {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .om-cadastro-usuario__acoes-direita {
+    justify-content: flex-end;
   }
 }

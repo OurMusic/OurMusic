@@ -1,13 +1,17 @@
 .om-sidebar {
-  width: 224px;
-  min-width: 224px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  width: 256px;
+  min-width: 256px;
   background: #0b0e0c;
   border-right: 1px solid #303831;
   padding: 28px 20px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  align-self: stretch;
   flex-shrink: 0;
 }
 
@@ -192,6 +196,18 @@
 
 .om-mobile-bottom-nav {
   display: none;
+}
+
+@media (max-width: 1180px) and (min-width: 901px) {
+  .om-sidebar {
+    width: 224px;
+    min-width: 224px;
+    padding: 24px 16px 20px;
+  }
+
+  .om-sidebar__logo-texto {
+    font-size: 28px;
+  }
 }
 
 @media (max-width: 900px) {

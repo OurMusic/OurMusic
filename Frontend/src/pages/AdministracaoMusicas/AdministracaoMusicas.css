@@ -346,12 +346,14 @@
 }
 
 .om-admin-musicas__rodape-tabela {
-  height: 66px;
+  min-height: 66px;
   background: #191d1a;
-  padding: 0 20px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .om-admin-musicas__contagem {
@@ -401,6 +403,12 @@
   gap: 7px;
 }
 
+@media (max-width: 1120px) {
+  .om-admin-musicas__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .om-admin-musicas__cabecalho {
     flex-direction: column;
@@ -423,5 +431,9 @@
     height: auto;
     padding: 16px;
     flex-wrap: wrap;
+  }
+
+  .om-admin-musicas__musica-info {
+    flex-basis: calc(100% - 36px);
   }
 }

@@ -25,7 +25,7 @@
   --cor-texto-discreto: #748176;
   --cor-borda: #303831;
   --cor-foco: rgba(183, 232, 135, 0.25);
-  --largura-sidebar: 224px;
+  --largura-sidebar: 256px;
   --altura-topbar: 80px;
   font-family: "Inter", "Poppins", Arial, sans-serif;
   font-synthesis: none;
@@ -78,11 +78,12 @@ a {
 
 .om-page-content {
   width: 100%;
-  max-width: 1136px;
-  padding: 32px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(20px, 2.4vw, 32px);
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: clamp(20px, 2.2vw, 28px);
 }
 
 .om-loading-screen {

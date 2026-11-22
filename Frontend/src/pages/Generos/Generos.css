@@ -196,22 +196,25 @@
 }
 
 .om-generos__col-id {
-  width: 72px;
+  width: 68px;
   flex-shrink: 0;
+  text-align: right;
 }
 
 .om-generos__col-musicas {
-  width: 114px;
+  width: 118px;
   flex-shrink: 0;
+  text-align: right;
 }
 
 .om-generos__col-unicidade {
-  width: 130px;
+  width: 132px;
   flex-shrink: 0;
+  text-align: right;
 }
 
 .om-generos__col-acoes {
-  width: 146px;
+  width: 44px;
   flex-shrink: 0;
   text-align: right;
 }
@@ -280,28 +283,31 @@
 }
 
 .om-generos__cel-id {
-  width: 72px;
+  width: 68px;
   font-size: 12px;
   color: #a2ada3;
   flex-shrink: 0;
+  text-align: right;
 }
 
 .om-generos__cel-musicas {
-  width: 114px;
+  width: 118px;
   font-size: 12px;
   color: #a2ada3;
   flex-shrink: 0;
+  text-align: right;
 }
 
 .om-generos__cel-unicidade {
-  width: 130px;
+  width: 132px;
   font-size: 12px;
   color: #a2ada3;
   flex-shrink: 0;
+  text-align: right;
 }
 
 .om-generos__acoes {
-  width: 146px;
+  width: 44px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -357,12 +363,14 @@
 }
 
 .om-generos__rodape-tabela {
-  height: 66px;
+  min-height: 66px;
   background: #191d1a;
-  padding: 0 20px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .om-generos__contagem {
@@ -398,6 +406,12 @@
   color: #a2ada3;
 }
 
+@media (max-width: 1120px) {
+  .om-generos__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .om-generos__cabecalho {
     flex-direction: column;
@@ -416,5 +430,16 @@
     height: auto;
     padding: 16px;
     flex-wrap: wrap;
+  }
+
+  .om-generos__genero-info {
+    flex-basis: 100%;
+  }
+
+  .om-generos__cel-id,
+  .om-generos__cel-musicas,
+  .om-generos__cel-unicidade {
+    width: auto;
+    text-align: left;
   }
 }

@@ -154,7 +154,7 @@
 
 .om-catalogo__titulo {
   margin: 0;
-  font-size: 36px;
+  font-size: clamp(28px, 2.7vw, 36px);
   font-weight: 600;
   letter-spacing: -1.4px;
   line-height: 1.15;
@@ -201,7 +201,7 @@
 
 .om-catalogo__destaque-titulo {
   margin: 0;
-  font-size: 42px;
+  font-size: clamp(28px, 3vw, 42px);
   font-weight: 600;
   letter-spacing: -1.8px;
   line-height: 1.12;
@@ -503,6 +503,33 @@
 .om-catalogo__pagina-proxima:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+@media (max-width: 1280px) {
+  .om-catalogo__grade {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1120px) {
+  .om-catalogo__destaque {
+    padding: 22px;
+    gap: 20px;
+  }
+
+  .om-catalogo__destaque-capa {
+    width: 164px;
+    height: 164px;
+  }
+
+  .om-catalogo__edicao-numero {
+    font-size: 44px;
+  }
+
+  .om-catalogo__grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
 }
 
 @media (max-width: 900px) {

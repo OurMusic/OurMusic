@@ -538,14 +538,7 @@
   filter: brightness(1.04);
 }
 
-@media (max-width: 900px) {
-  .om-perfil__topo,
-  .om-perfil__seguranca-banner,
-  .om-perfil__edicao-acoes {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
+@media (max-width: 1120px) {
   .om-perfil__grade {
     flex-direction: column;
   }
@@ -553,6 +546,15 @@
   .om-perfil__card-identificacao,
   .om-perfil__col-esquerda-edicao {
     width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .om-perfil__topo,
+  .om-perfil__seguranca-banner,
+  .om-perfil__edicao-acoes {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .om-perfil__info-dupla,
