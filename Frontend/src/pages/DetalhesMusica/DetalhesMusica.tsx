@@ -18,7 +18,7 @@ import {
 } from "../../utils/formatters";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
 import disc3Btn from "../../assets/icons/disc-3-btn.svg";
-import share2 from "../../assets/icons/share-2.svg";
+import trashExcluirDetalhes from "../../assets/icons/trash-excluir-detalhes.svg";
 import arrowUpRightMuted from "../../assets/icons/arrow-up-right-muted.svg";
 import cardAnterior from "../../assets/icons/player/card-anterior.svg";
 import cardPlay from "../../assets/icons/player/card-play.svg";
@@ -304,9 +304,9 @@ function DetalhesMusica() {
                                                 type="button"
                                                 className="om-detalhes__btn-excluir"
                                                 onClick={() => setConfirmandoExclusao(true)}
-                                                data-node-id="52:65"
+                                                data-node-id="2:6631"
                                             >
-                                                <img src={share2} alt="" />
+                                                <img src={trashExcluirDetalhes} alt="" />
                                                 <span>Excluir minha música</span>
                                             </button>
                                         </div>
@@ -537,7 +537,9 @@ function DetalhesMusica() {
                                         className="om-detalhes__comentarios-subtitulo"
                                         data-node-id="39:8"
                                     >
-                                        Compartilhe sua avaliação ou comentário sobre esta música
+                                        {isAdmin
+                                            ? "Compartilhe seu comentário sobre esta música"
+                                            : "Compartilhe sua avaliação ou comentário sobre esta música"}
                                     </p>
                                 </div>
 

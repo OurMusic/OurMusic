@@ -306,7 +306,7 @@ function MeuPerfil() {
                                         >
                                             <div className="om-perfil__info-item">
                                                 <span className="om-perfil__info-rotulo">
-                                                    Perfil de acesso
+                                                    Nivel de acesso
                                                 </span>
                                                 <strong className="om-perfil__info-valor">
                                                     {rotuloPerfil}
@@ -387,56 +387,24 @@ function MeuPerfil() {
                                             )}
                                         </div>
 
-                                        <div
-                                            className="om-perfil__divisor"
-                                            data-node-id={ehAdmin ? "21:883" : "21:689"}
-                                        />
-
                                         {!ehAdmin ? (
-                                            <p
-                                                className="om-perfil__permissoes-rodape"
-                                                data-node-id="21:690"
-                                            >
-                                                Seu perfil de acesso é definido pela administração.
-                                            </p>
+                                            <>
+                                                <div
+                                                    className="om-perfil__divisor"
+                                                    data-node-id="21:689"
+                                                />
+                                                <p
+                                                    className="om-perfil__permissoes-rodape"
+                                                    data-node-id="21:690"
+                                                >
+                                                    Seu perfil de acesso é definido pela
+                                                    administração.
+                                                </p>
+                                            </>
                                         ) : null}
                                     </section>
                                 </div>
                             </section>
-
-                            <section
-                                className="om-perfil__seguranca-banner"
-                                data-node-id={ehAdmin ? "21:885" : "21:691"}
-                            >
-                                <div
-                                    className="om-perfil__seguranca-textos"
-                                    data-node-id={ehAdmin ? "21:886" : "21:692"}
-                                >
-                                    <h3 data-node-id={ehAdmin ? "21:887" : "21:693"}>
-                                        Sua conta, sob seu controle.
-                                    </h3>
-                                    <p data-node-id={ehAdmin ? "21:888" : "21:694"}>
-                                        Para atualizar sua foto, seus dados ou sua senha, acesse a
-                                        edição do perfil.
-                                    </p>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    className="om-perfil__btn-editar-banner"
-                                    onClick={() => navigate("/perfil/editar")}
-                                    data-node-id={ehAdmin ? "21:889" : "21:695"}
-                                >
-                                    Editar meu perfil
-                                </button>
-                            </section>
-
-                            {!ehAdmin ? (
-                                <p className="om-perfil__rodape-aviso" data-node-id="21:697">
-                                    Seus dados de acesso ficam disponíveis apenas para você e a
-                                    administração.
-                                </p>
-                            ) : null}
                         </>
                     ) : (
                         <form

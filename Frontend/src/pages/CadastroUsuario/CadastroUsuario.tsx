@@ -190,11 +190,6 @@ function CadastroUsuario() {
         }
     }
 
-    const resumoPermissoes =
-        formulario.tipoUsuario === "Admin"
-            ? "Perfil Admin: possui acesso completo ao gerenciamento de músicas, gêneros musicais (RF11) e contas de usuários."
-            : "Perfil Usuario: explora o catálogo, cadastra músicas, exclui apenas as próprias músicas e edita seu próprio perfil.";
-
     const imagemExibida = previewImagem || capaPadrao;
 
     return (
@@ -274,7 +269,9 @@ function CadastroUsuario() {
                                         data-node-id={emEdicao ? "21:188" : "13:311"}
                                     >
                                         <img src={uploadIcon} alt="" />
-                                        <span>Imagem de Usuario</span>
+                                        <span>
+                                            {emEdicao ? "Imagem de Usuario" : "Imagem do Usuario"}
+                                        </span>
                                     </button>
 
                                     <input
@@ -301,9 +298,7 @@ function CadastroUsuario() {
                                     </div>
 
                                     <div className="om-cadastro-usuario__campo">
-                                        <label htmlFor="usuario-nome">
-                                            Nome completo (Nome) *
-                                        </label>
+                                        <label htmlFor="usuario-nome">Nome completo *</label>
                                         <Campo
                                             id="usuario-nome"
                                             name="nome"
@@ -317,9 +312,7 @@ function CadastroUsuario() {
 
                                     <div className="om-cadastro-usuario__linha-dupla">
                                         <div className="om-cadastro-usuario__campo">
-                                            <label htmlFor="usuario-email">
-                                                E-mail único (Email) *
-                                            </label>
+                                            <label htmlFor="usuario-email">E-mail *</label>
                                             <Campo
                                                 id="usuario-email"
                                                 name="email"
@@ -392,24 +385,7 @@ function CadastroUsuario() {
                                                 value={`#${id ? String(id).padStart(2, "0") : "01"}`}
                                                 readOnly
                                             />
-                                            <span className="om-cadastro-usuario__ajuda">
-                                                PK IDENTITY(1,1)
-                                            </span>
                                         </div>
-                                    </div>
-
-                                    <div className="om-cadastro-usuario__campo">
-                                        <label>
-                                            Resumo de permissões atribuídas (RN01 / RN02 /
-                                            RN09)
-                                        </label>
-                                        <div className="om-cadastro-usuario__box-leitura">
-                                            <p>{resumoPermissoes}</p>
-                                        </div>
-                                        <span className="om-cadastro-usuario__ajuda">
-                                            RN03: O e-mail informado deve ser único no sistema
-                                            (UQ_Usuario_Email).
-                                        </span>
                                     </div>
                                 </section>
                             </div>
@@ -448,14 +424,6 @@ function CadastroUsuario() {
                                 />
                             </div>
                         </div>
-
-                        <p
-                            className="om-cadastro-usuario__nota-rodape"
-                            data-node-id={emEdicao ? "21:267" : "13:397"}
-                        >
-                            RF13 a RF15 · RN01, RN03 e RN04: Senha criptografada via HASHBYTES
-                            SHA2_256 no SQL Server.
-                        </p>
                     </form>
 
                     <ModalConfirmacao

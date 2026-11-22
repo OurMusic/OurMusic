@@ -15,7 +15,6 @@ import globeStat from "../../assets/icons/globe-stat.svg";
 import filePenStat from "../../assets/icons/file-pen-stat.svg";
 import searchIcon from "../../assets/icons/search.svg";
 import pencilIcon from "../../assets/icons/pencil.svg";
-import arrowUpRightGreen from "../../assets/icons/arrow-up-right-green.svg";
 import "./Generos.css";
 
 function Generos() {
@@ -87,7 +86,7 @@ function Generos() {
     return (
         <div
             className="om-app-shell"
-            data-node-id="13:4"
+            data-node-id={administrador ? "13:4" : "67:2"}
             data-name="Gerenciamento de gêneros"
         >
             <Sidebar itemAtivo="generos" />
@@ -98,18 +97,32 @@ function Generos() {
                 <main className="om-page-content om-generos">
                     {administrador ? <AdminSubnav ativo="generos" /> : null}
 
-                    <section className="om-generos__cabecalho" data-node-id="13:49">
-                        <div className="om-generos__apresentacao" data-node-id="13:50">
-                            <p className="om-generos__contexto" data-node-id="13:51">
-                                {administrador ? "GESTÃO DE GÊNEROS" : "EXPLORAR GÊNEROS"}
-                            </p>
-                            <h1 className="om-generos__titulo" data-node-id="13:52">
+                    <section
+                        className="om-generos__cabecalho"
+                        data-node-id={administrador ? "13:49" : "67:61"}
+                    >
+                        <div
+                            className="om-generos__apresentacao"
+                            data-node-id={administrador ? "13:50" : "67:62"}
+                        >
+                            {administrador ? (
+                                <p className="om-generos__contexto" data-node-id="13:51">
+                                    GESTÃO DE GÊNEROS
+                                </p>
+                            ) : null}
+                            <h1
+                                className="om-generos__titulo"
+                                data-node-id={administrador ? "13:52" : "67:64"}
+                            >
                                 Gêneros musicais
                             </h1>
-                            <p className="om-generos__descricao" data-node-id="13:53">
+                            <p
+                                className="om-generos__descricao"
+                                data-node-id={administrador ? "13:53" : "67:65"}
+                            >
                                 {administrador
                                     ? "Cadastre novos gêneros e edite os nomes existentes vinculados às músicas do catálogo."
-                                    : "Explore os gêneros musicais do acervo e clique em qualquer estilo para filtrar as músicas no catálogo."}
+                                    : "Veja os gêneros disponíveis de músicas do catálogo."}
                             </p>
                         </div>
 
@@ -127,45 +140,47 @@ function Generos() {
                         ) : null}
                     </section>
 
-                    <section className="om-generos__kpis" data-node-id="13:58">
-                        <div className="om-generos__kpi-card" data-node-id="13:59">
-                            <div className="om-generos__kpi-info">
-                                <span className="om-generos__kpi-valor">
-                                    {generos.length}
-                                </span>
-                                <span className="om-generos__kpi-rotulo">
-                                    Gêneros cadastrados
+                    {administrador ? (
+                        <section className="om-generos__kpis" data-node-id="13:58">
+                            <div className="om-generos__kpi-card" data-node-id="13:59">
+                                <div className="om-generos__kpi-info">
+                                    <span className="om-generos__kpi-valor">
+                                        {generos.length}
+                                    </span>
+                                    <span className="om-generos__kpi-rotulo">
+                                        Gêneros cadastrados
+                                    </span>
+                                </div>
+                                <span className="om-generos__kpi-icone">
+                                    <img src={discStat} alt="" />
                                 </span>
                             </div>
-                            <span className="om-generos__kpi-icone">
-                                <img src={discStat} alt="" />
-                            </span>
-                        </div>
 
-                        <div className="om-generos__kpi-card" data-node-id="13:65">
-                            <div className="om-generos__kpi-info">
-                                <span className="om-generos__kpi-valor">
-                                    {totalMusicasVinculadas}
-                                </span>
-                                <span className="om-generos__kpi-rotulo">
-                                    Musicas Vinculadas a um Genero
+                            <div className="om-generos__kpi-card" data-node-id="13:65">
+                                <div className="om-generos__kpi-info">
+                                    <span className="om-generos__kpi-valor">
+                                        {totalMusicasVinculadas}
+                                    </span>
+                                    <span className="om-generos__kpi-rotulo">
+                                        Musicas Vinculadas a um Genero
+                                    </span>
+                                </div>
+                                <span className="om-generos__kpi-icone">
+                                    <img src={globeStat} alt="" />
                                 </span>
                             </div>
-                            <span className="om-generos__kpi-icone">
-                                <img src={globeStat} alt="" />
-                            </span>
-                        </div>
 
-                        <div className="om-generos__kpi-card" data-node-id="13:71">
-                            <div className="om-generos__kpi-info">
-                                <span className="om-generos__kpi-valor">100%</span>
-                                <span className="om-generos__kpi-rotulo">Nomes únicos</span>
+                            <div className="om-generos__kpi-card" data-node-id="13:71">
+                                <div className="om-generos__kpi-info">
+                                    <span className="om-generos__kpi-valor">100%</span>
+                                    <span className="om-generos__kpi-rotulo">Nomes únicos</span>
+                                </div>
+                                <span className="om-generos__kpi-icone">
+                                    <img src={filePenStat} alt="" />
+                                </span>
                             </div>
-                            <span className="om-generos__kpi-icone">
-                                <img src={filePenStat} alt="" />
-                            </span>
-                        </div>
-                    </section>
+                        </section>
+                    ) : null}
 
                     {erro ? (
                         <p className="om-alert om-alert-error" role="alert">
@@ -173,9 +188,18 @@ function Generos() {
                         </p>
                     ) : null}
 
-                    <section className="om-generos__gestao" data-node-id="13:77">
-                        <div className="om-generos__pesquisa" data-node-id="13:78">
-                            <div className="om-generos__busca" data-node-id="13:79">
+                    <section
+                        className="om-generos__gestao"
+                        data-node-id={administrador ? "13:77" : "67:89"}
+                    >
+                        <div
+                            className="om-generos__pesquisa"
+                            data-node-id={administrador ? "13:78" : "67:90"}
+                        >
+                            <div
+                                className="om-generos__busca"
+                                data-node-id={administrador ? "13:79" : "67:91"}
+                            >
                                 <span className="om-generos__busca-icone">
                                     <img src={searchIcon} alt="" />
                                 </span>
@@ -193,10 +217,13 @@ function Generos() {
                             </div>
                         </div>
 
-                        <div className="om-generos__tabela" data-node-id="13:91">
+                        <div
+                            className="om-generos__tabela"
+                            data-node-id={administrador ? "13:91" : "67:99"}
+                        >
                             <div
                                 className="om-generos__tabela-cabecalho"
-                                data-node-id="13:92"
+                                data-node-id={administrador ? "13:92" : "67:100"}
                             >
                                 {administrador ? (
                                     <div className="om-generos__col-check">
@@ -204,20 +231,22 @@ function Generos() {
                                     </div>
                                 ) : null}
                                 <span className="om-generos__col-nome">
-                                    GÊNERO MUSICAL (TABELA GENERO)
+                                    {administrador
+                                        ? "GÊNERO MUSICAL (TABELA GENERO)"
+                                        : "GÊNERO MUSICAL"}
                                 </span>
-                                <span className="om-generos__col-id">ID (IDGENERO)</span>
+                                <span className="om-generos__col-id">ID GENERO</span>
                                 <span className="om-generos__col-musicas">
                                     MÚSICAS VINCULADAS
                                 </span>
                                 {administrador ? (
-                                    <span className="om-generos__col-unicidade">
-                                        UNICIDADE (RN11)
-                                    </span>
+                                    <>
+                                        <span className="om-generos__col-unicidade">
+                                            UNICIDADE
+                                        </span>
+                                        <span className="om-generos__col-acoes">AÇÕES</span>
+                                    </>
                                 ) : null}
-                                <span className="om-generos__col-acoes">
-                                    {administrador ? "AÇÕES (RF11)" : "CATÁLOGO"}
-                                </span>
                             </div>
 
                             {carregando ? (
@@ -272,6 +301,7 @@ function Generos() {
                                             <Link
                                                 to={urlCatalogoGenero}
                                                 className="om-generos__genero-info om-generos__genero-link"
+                                                title={`Ver músicas de ${genero.nome} no catálogo`}
                                             >
                                                 <div className="om-generos__capa">
                                                     <img
@@ -286,14 +316,14 @@ function Generos() {
                                                     <span className="om-generos__nome">
                                                         {genero.nome}
                                                     </span>
-                                                    <span className="om-generos__sub">
-                                                        {descSalva ||
-                                                            (administrador
-                                                                ? genero.idGenero <= 3
+                                                    {administrador ? (
+                                                        <span className="om-generos__sub">
+                                                            {descSalva ||
+                                                                (genero.idGenero <= 3
                                                                     ? "Gênero inicial do banco OurMusicDB.sql"
-                                                                    : "Cadastrado pelo Administrador"
-                                                                : `Filtrar músicas de ${genero.nome} no catálogo`)}
-                                                    </span>
+                                                                    : "Cadastrado pelo Administrador")}
+                                                        </span>
+                                                    ) : null}
                                                 </div>
                                             </Link>
 
@@ -307,42 +337,36 @@ function Generos() {
                                             </span>
 
                                             {administrador ? (
-                                                <span className="om-generos__cel-unicidade">
-                                                    Nome único validado
-                                                </span>
-                                            ) : null}
+                                                <>
+                                                    <span className="om-generos__cel-unicidade">
+                                                        Nome único validado
+                                                    </span>
 
-                                            <div className="om-generos__acoes">
-                                                <Link
-                                                    to={urlCatalogoGenero}
-                                                    className="om-generos__acao-explorar"
-                                                    aria-label={`Ver músicas de ${genero.nome} no catálogo`}
-                                                    title={`Ver músicas de ${genero.nome}`}
-                                                >
-                                                    <span>Ver músicas</span>
-                                                    <img src={arrowUpRightGreen} alt="" />
-                                                </Link>
-                                                {administrador ? (
-                                                    <button
-                                                        type="button"
-                                                        className="om-generos__acao-btn"
-                                                        aria-label={`Editar ${genero.nome}`}
-                                                        onClick={() =>
-                                                            navigate(
-                                                                `/generos/editar/${genero.idGenero}`,
-                                                            )
-                                                        }
-                                                    >
-                                                        <img src={pencilIcon} alt="" />
-                                                    </button>
-                                                ) : null}
-                                            </div>
+                                                    <div className="om-generos__acoes">
+                                                        <button
+                                                            type="button"
+                                                            className="om-generos__acao-btn"
+                                                            aria-label={`Editar ${genero.nome}`}
+                                                            onClick={() =>
+                                                                navigate(
+                                                                    `/generos/editar/${genero.idGenero}`,
+                                                                )
+                                                            }
+                                                        >
+                                                            <img src={pencilIcon} alt="" />
+                                                        </button>
+                                                    </div>
+                                                </>
+                                            ) : null}
                                         </div>
                                     );
                                 })
                             )}
 
-                            <div className="om-generos__rodape-tabela" data-node-id="13:227">
+                            <div
+                                className="om-generos__rodape-tabela"
+                                data-node-id={administrador ? "13:227" : "67:235"}
+                            >
                                 <span className="om-generos__contagem">
                                     Mostrando {inicioItem}–{fimItem} de{" "}
                                     {generosFiltrados.length} gêneros

@@ -319,15 +319,6 @@ function CadastroMusica() {
                                         className="visually-hidden"
                                         onChange={selecionarArquivo}
                                     />
-
-                                    {!emEdicao ? (
-                                        <p
-                                            className="om-cadastro-musica__capa-ajuda"
-                                            data-node-id="15:730"
-                                        >
-                                            Campo ImagemCapa (VARCHAR MAX). Opcional.
-                                        </p>
-                                    ) : null}
                                 </div>
                             </aside>
 
@@ -346,7 +337,7 @@ function CadastroMusica() {
 
                                     <div className="om-cadastro-musica__campo">
                                         <label htmlFor="musica-titulo">
-                                            Título da música (Titulo) *
+                                            Título da música *
                                         </label>
                                         <Campo
                                             id="musica-titulo"
@@ -366,7 +357,7 @@ function CadastroMusica() {
                                         >
                                             <div className="om-cadastro-musica__campo">
                                                 <label htmlFor="musica-artista">
-                                                    Artista (Artista) *
+                                                    Artista *
                                                 </label>
                                                 <Campo
                                                     id="musica-artista"
@@ -402,7 +393,7 @@ function CadastroMusica() {
                                                 data-node-id="15:748"
                                             >
                                                 <label htmlFor="musica-artista">
-                                                    Artista (Artista) *
+                                                    Artista *
                                                 </label>
                                                 <Campo
                                                     id="musica-artista"
@@ -558,7 +549,7 @@ function CadastroMusica() {
 
                                     <div className="om-cadastro-musica__campo">
                                         <label htmlFor="musica-url-audio">
-                                            Link da música no YouTube (UrlMusica)
+                                            Link da música no YouTube
                                         </label>
                                         <Campo
                                             id="musica-url-audio"
@@ -576,7 +567,7 @@ function CadastroMusica() {
 
                                     <div className="om-cadastro-musica__campo">
                                         <label htmlFor="musica-comentario">
-                                            Comentário (Comentario — até 255 caracteres)
+                                            Comentário (até 255 caracteres)
                                         </label>
                                         <textarea
                                             id="musica-comentario"
@@ -587,15 +578,6 @@ function CadastroMusica() {
                                             maxLength={255}
                                             placeholder="Faixa com sintetizadores analógicos e atmosfera noturna cadastrada no acervo OurMusic."
                                         />
-                                        {!emEdicao ? (
-                                            <span
-                                                className="om-cadastro-musica__ajuda"
-                                                data-node-id="15:776"
-                                            >
-                                                Campo opcional Comentario VARCHAR(255) da tabela
-                                                Musica.
-                                            </span>
-                                        ) : null}
                                     </div>
                                 </section>
 
@@ -604,14 +586,12 @@ function CadastroMusica() {
                                     data-node-id={emEdicao ? "2:6994" : "15:777"}
                                 >
                                     <h2 className="om-cadastro-musica__subcard-titulo">
-                                        {emEdicao ? "Letra da música (Letra)" : "Letra da música"}
+                                        Letra da música
                                     </h2>
 
                                     <div className="om-cadastro-musica__campo">
                                         <label htmlFor="musica-letra">
-                                            {emEdicao
-                                                ? "Letra completa da música (Letra — VARCHAR MAX)"
-                                                : "Letra completa da música"}
+                                            Letra completa da música
                                         </label>
                                         <textarea
                                             id="musica-letra"
@@ -667,17 +647,6 @@ function CadastroMusica() {
                                 />
                             </div>
                         </div>
-
-                        {emEdicao ? (
-                            <p
-                                className="om-cadastro-musica__nota-rodape"
-                                data-node-id="2:7025"
-                            >
-                                {
-                                    "RN05 a RN08: Título, Artista, Data de lançamento (1888 até o ano atual) e Duração (> 0) são obrigatórios."
-                                }
-                            </p>
-                        ) : null}
                     </form>
 
                     <ModalConfirmacao

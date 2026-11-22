@@ -2,7 +2,6 @@ import "./ModalConfirmacao.css";
 import iconeTrashModal from "../../assets/icons/trash-2-modal.svg";
 import iconeTrashBtn from "../../assets/icons/trash-2-btn.svg";
 import iconeX from "../../assets/icons/x.svg";
-import iconeAlerta from "../../assets/icons/triangle-alert.svg";
 import capaPadrao from "../../assets/capa-1.png";
 
 interface ModalConfirmacaoProps {
@@ -27,7 +26,6 @@ function ModalConfirmacao({
     itemTitulo,
     itemSubtitulo,
     itemImagem,
-    avisoPermanente = "Esta ação é permanente e não pode ser desfeita.",
     textoConfirmar = "Sim, excluir música",
     textoCancelar = "Cancelar",
     enviando = false,
@@ -82,13 +80,6 @@ function ModalConfirmacao({
                                 <p className="om-modal-item-subtitulo">{itemSubtitulo}</p>
                             ) : null}
                         </div>
-                    </div>
-                ) : null}
-
-                {avisoPermanente ? (
-                    <div className="om-modal-permanente">
-                        <img src={iconeAlerta} alt="" />
-                        <span>{avisoPermanente}</span>
                     </div>
                 ) : null}
 

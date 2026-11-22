@@ -3,8 +3,8 @@ import disc3 from "../../assets/icons/disc-3.svg";
 import disc3Active from "../../assets/icons/disc-3-active.svg";
 import users from "../../assets/icons/users.svg";
 import usersActive from "../../assets/icons/users-active.svg";
-import layoutGrid from "../../assets/icons/layout-grid.svg";
-import layoutGridActive from "../../assets/icons/layout-grid-active.svg";
+import tagIcon from "../../assets/icons/tag.svg";
+import tagActive from "../../assets/icons/tag-active.svg";
 import "./AdminSubnav.css";
 
 interface AdminSubnavProps {
@@ -34,7 +34,7 @@ function AdminSubnav({ ativo }: AdminSubnavProps) {
                 to="/generos"
                 className={`om-admin-subnav__item ${ativo === "generos" ? "om-admin-subnav__item--ativo" : ""}`}
             >
-                <img src={ativo === "generos" ? layoutGridActive : layoutGrid} alt="" />
+                <img src={ativo === "generos" ? tagActive : tagIcon} alt="" />
                 <span>Gêneros</span>
             </Link>
         </nav>

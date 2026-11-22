@@ -16,12 +16,12 @@ Por padrão, o cliente Axios (`src/services/api.ts`) aponta para `https://localh
 | Rota | Tela no Figma | Perfil |
 |---|---|---|
 | `/login` | Autenticação (`2:6362`) | Público |
-| `/catalogo` | Catálogo de músicas (`2:6421`) | Autenticado |
-| `/musicas/:id` | Detalhes da música + Caixa de comentários (`2:6575` / `39:2`) | Autenticado |
+| `/catalogo` | Catálogo de músicas (`2:6421` / `52:242`) | Autenticado |
+| `/musicas/:id` | Detalhes da música + Player + Comentários (`2:6575` / `52:2`) | Autenticado |
 | `/musicas/nova` | Cadastro de música (`15:656`) | Autenticado |
 | `/musicas/editar/:id` | Edição de música (`2:6892`) | Admin |
 | `/admin/musicas` | Administração de músicas (`2:6687`) | Admin |
-| `/generos` | Gerenciamento de gêneros (`13:4`) | Admin |
+| `/generos` | Gerenciamento / Visualização de gêneros (`13:4` / `67:2`) | Autenticado |
 | `/generos/novo` | Cadastro de gênero (`21:269`) | Admin |
 | `/generos/editar/:id` | Edição de gênero (`21:442`) | Admin |
 | `/usuarios` | Gerenciamento de usuários (`2:7027`) | Admin |

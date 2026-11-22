@@ -22,7 +22,6 @@ import chevronDown from "../../assets/icons/chevron-down.svg";
 import eyeIcon from "../../assets/icons/eye.svg";
 import pencilIcon from "../../assets/icons/pencil.svg";
 import trashIcon from "../../assets/icons/trash-2.svg";
-import shieldCheckXs from "../../assets/icons/shield-check-xs.svg";
 import "./AdministracaoMusicas.css";
 
 function AdministracaoMusicas() {
@@ -136,7 +135,7 @@ function AdministracaoMusicas() {
             data-node-id="2:6687"
             data-name="Administração de músicas"
         >
-            <Sidebar itemAtivo="admin-musicas" notaAcesso="admin" />
+            <Sidebar itemAtivo="admin-musicas" />
 
             <div className="om-main-area">
                 <Header />
@@ -405,17 +404,6 @@ function AdministracaoMusicas() {
                                     </button>
                                 </div>
                             </div>
-                        </div>
-
-                        <div className="om-admin-musicas__legenda" data-node-id="2:6886">
-                            <div className="om-admin-musicas__legenda-esq">
-                                <img src={shieldCheckXs} alt="" />
-                                <span>
-                                    Admin exclui qualquer música; Usuário exclui apenas as
-                                    próprias
-                                </span>
-                            </div>
-                            <span>Ações: visualizar · editar · excluir</span>
                         </div>
                     </section>
 
