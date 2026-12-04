@@ -62,6 +62,7 @@ export interface MusicaFiltroParams {
     tamanhoPagina?: number;
     busca?: string;
     idGenero?: number | null;
+    idUsuario?: number | null;
 }
 
 export interface MusicaPayload {

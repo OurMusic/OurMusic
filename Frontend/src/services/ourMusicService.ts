@@ -79,6 +79,9 @@ export const musicaService = {
         if (params.idGenero) {
             query.idGenero = params.idGenero;
         }
+        if (params.idUsuario) {
+            query.idUsuario = params.idUsuario;
+        }
         const { data } = await axiosInstance.get<MusicaPaginadaResponse>("Musica", {
             params: query,
         });

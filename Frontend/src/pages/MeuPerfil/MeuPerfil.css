@@ -538,6 +538,356 @@
   filter: brightness(1.04);
 }
 
+/* Seção Músicas cadastradas por você */
+.om-perfil__minhas-musicas {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.om-perfil__minhas-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.om-perfil__minhas-apresentacao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.om-perfil__minhas-contexto {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #b7e887;
+  letter-spacing: 0.4px;
+}
+
+.om-perfil__minhas-titulo-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.om-perfil__minhas-titulo {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #f2f4ed;
+}
+
+.om-perfil__minhas-badge {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #222823;
+  color: #a2ada3;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.om-perfil__minhas-badge--ativo {
+  background: #253b24;
+  color: #b7e887;
+}
+
+.om-perfil__minhas-sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #a2ada3;
+}
+
+.om-perfil__minhas-btn-novo,
+.om-perfil__minhas-btn-primeira {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: none;
+  background: #b7e887;
+  color: #152011;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 150ms ease;
+}
+
+.om-perfil__minhas-btn-primeira {
+  padding: 0 22px;
+}
+
+.om-perfil__minhas-btn-novo:hover,
+.om-perfil__minhas-btn-primeira:hover {
+  background: #a3dc6f;
+}
+
+.om-perfil__minhas-vazio {
+  width: 100%;
+  background: #191d1a;
+  border: 1px solid #303831;
+  border-radius: 12px;
+  padding: 44px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.om-perfil__minhas-vazio-icone {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: #253b24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.om-perfil__minhas-vazio-icone img {
+  width: 26px;
+  height: 26px;
+}
+
+.om-perfil__minhas-vazio-titulo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f2f4ed;
+}
+
+.om-perfil__minhas-vazio-desc {
+  margin: 0;
+  max-width: 540px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #a2ada3;
+}
+
+.om-perfil__minhas-tabela {
+  width: 100%;
+  border: 1px solid #303831;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.om-perfil__minhas-cabecalho {
+  height: 44px;
+  background: #222823;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #a2ada3;
+}
+
+.om-perfil__col-musica {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.om-perfil__col-genero,
+.om-perfil__cel-genero {
+  width: 130px;
+  flex-shrink: 0;
+}
+
+.om-perfil__col-cadastro,
+.om-perfil__cel-cadastro {
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.om-perfil__col-duracao,
+.om-perfil__cel-duracao {
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.om-perfil__col-status,
+.om-perfil__cel-status {
+  width: 110px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.om-perfil__col-acoes,
+.om-perfil__minhas-acoes {
+  width: 116px;
+  flex-shrink: 0;
+}
+
+.om-perfil__minhas-linha {
+  height: 76px;
+  background: #191d1a;
+  border-top: 1px solid #303831;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: background-color 180ms ease;
+}
+
+.om-perfil__minhas-linha--destaque {
+  background: #1b251c;
+}
+
+.om-perfil__minhas-linha:hover {
+  background: #1e2620;
+}
+
+.om-perfil__minhas-info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.om-perfil__minhas-capa {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.om-perfil__minhas-capa img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.om-perfil__minhas-id {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.om-perfil__minhas-nome {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #f2f4ed;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.om-perfil__minhas-autor {
+  font-size: 12px;
+  font-weight: 400;
+  color: #a2ada3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.om-perfil__cel-genero,
+.om-perfil__cel-cadastro,
+.om-perfil__cel-duracao {
+  font-size: 13px;
+  font-weight: 400;
+  color: #a2ada3;
+  white-space: nowrap;
+}
+
+.om-perfil__status-pill {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #253b24;
+  color: #b7e887;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.om-perfil__minhas-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.om-perfil__minhas-acao-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: #222823;
+  color: #f2f4ed;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.om-perfil__minhas-acao-btn:hover {
+  background: #2c352d;
+  color: #f2f4ed;
+}
+
+.om-perfil__minhas-acao-btn img {
+  width: 16px;
+  height: 16px;
+}
+
+.om-perfil__minhas-acao-btn--excluir {
+  background: #382421;
+  color: #f0a397;
+}
+
+.om-perfil__minhas-acao-btn--excluir:hover {
+  background: #472d29;
+  color: #f0a397;
+}
+
+.om-perfil__minhas-acao-texto {
+  display: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.om-perfil__minhas-rodape {
+  height: 54px;
+  background: #191d1a;
+  border-top: 1px solid #303831;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #a2ada3;
+}
+
 @media (max-width: 1120px) {
   .om-perfil__grade {
     flex-direction: column;
@@ -552,7 +902,8 @@
 @media (max-width: 900px) {
   .om-perfil__topo,
   .om-perfil__seguranca-banner,
-  .om-perfil__edicao-acoes {
+  .om-perfil__edicao-acoes,
+  .om-perfil__minhas-topo {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -560,5 +911,112 @@
   .om-perfil__info-dupla,
   .om-perfil__linha-dupla {
     grid-template-columns: 1fr;
+  }
+
+  .om-perfil__minhas-titulo {
+    font-size: 18px;
+  }
+
+  .om-perfil__minhas-btn-novo,
+  .om-perfil__minhas-btn-primeira {
+    width: 100%;
+  }
+
+  .om-perfil__minhas-vazio {
+    padding: 32px 20px;
+  }
+
+  .om-perfil__minhas-tabela {
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+    gap: 12px;
+  }
+
+  .om-perfil__minhas-tabela .om-stagger-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .om-perfil__minhas-cabecalho,
+  .om-perfil__cel-genero,
+  .om-perfil__cel-cadastro,
+  .om-perfil__cel-duracao,
+  .om-perfil__cel-status,
+  .om-perfil__minhas-rodape {
+    display: none;
+  }
+
+  .om-perfil__minhas-linha,
+  .om-perfil__minhas-linha--destaque {
+    height: auto;
+    background: #191d1a;
+    border: 1px solid #303831;
+    border-radius: 12px;
+    padding: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .om-perfil__minhas-info {
+    width: 100%;
+  }
+
+  .om-perfil__minhas-capa {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+  }
+
+  .om-perfil__minhas-id {
+    gap: 4px;
+  }
+
+  .om-perfil__minhas-meta-mobile {
+    font-size: 11px;
+    color: #a2ada3;
+    white-space: pre-wrap;
+  }
+
+  .om-perfil__minhas-tags-mobile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .om-perfil__minhas-tag-genero {
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #222823;
+    color: #a2ada3;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .om-perfil__status-pill {
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+
+  .om-perfil__minhas-acoes {
+    width: 100%;
+  }
+
+  .om-perfil__minhas-acao-btn {
+    flex: 1 1 0;
+    width: auto;
+    height: 44px;
+  }
+
+  .om-perfil__minhas-acao-btn img {
+    display: none;
+  }
+
+  .om-perfil__minhas-acao-texto {
+    display: inline;
   }
 }

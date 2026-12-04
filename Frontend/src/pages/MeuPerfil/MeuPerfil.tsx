@@ -1,5 +1,7 @@
 import {
     Fragment,
+    useCallback,
+    useEffect,
     useRef,
     useState,
     type ChangeEvent,
@@ -9,10 +11,22 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Header from "../../components/header/Header";
 import Campo from "../../components/campo/Campo";
+import ModalConfirmacao from "../../components/modalConfirmacao/ModalConfirmacao";
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
-import { usuarioService } from "../../services/ourMusicService";
+import { musicaService, usuarioService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
+import type { MusicaResumo } from "../../types/api";
+import {
+    formatarDataBr,
+    formatarDuracao,
+    obterCapaMusica,
+} from "../../utils/formatters";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
+import plusIcon from "../../assets/icons/plus.svg";
+import discActive from "../../assets/icons/disc-3-active.svg";
+import eyeIcon from "../../assets/icons/eye.svg";
+import pencilIcon from "../../assets/icons/pencil.svg";
+import trashIcon from "../../assets/icons/trash-2.svg";
 import perfilAnaCosta from "../../assets/perfil-ana-costa.png";
 import perfilAdmin from "../../assets/perfil-admin.png";
 import "./MeuPerfil.css";
@@ -43,6 +57,60 @@ function MeuPerfil() {
     const [enviando, setEnviando] = useState(false);
     const [mensagem, setMensagem] = useState("");
     const [erro, setErro] = useState("");
+
+    const [minhasMusicas, setMinhasMusicas] = useState<MusicaResumo[]>([]);
+    const [carregandoMusicas, setCarregandoMusicas] = useState(false);
+    const [musicaParaExcluir, setMusicaParaExcluir] = useState<MusicaResumo | null>(null);
+    const [excluindoMusica, setExcluindoMusica] = useState(false);
+
+    const idUsuarioLogado = usuario?.idUsuario;
+
+    const carregarMinhasMusicas = useCallback(async () => {
+        if (ehAdmin || emEdicao || !idUsuarioLogado) return;
+        setCarregandoMusicas(true);
+        try {
+            const resposta = await musicaService.listar({
+                pagina: 1,
+                tamanhoPagina: 100,
+                idUsuario: idUsuarioLogado,
+            });
+            setMinhasMusicas(resposta.items);
+        } catch (error) {
+            setErro(getApiErrorMessage(error));
+        } finally {
+            setCarregandoMusicas(false);
+        }
+    }, [ehAdmin, emEdicao, idUsuarioLogado]);
+
+    useEffect(() => {
+        const timeout = window.setTimeout(() => void carregarMinhasMusicas(), 0);
+        return () => window.clearTimeout(timeout);
+    }, [carregarMinhasMusicas]);
+
+    useEffect(() => {
+        if (!emEdicao && location.hash === "#minhas-musicas") {
+            const el = document.getElementById("minhas-musicas");
+            el?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }, [emEdicao, location.hash, minhasMusicas.length]);
+
+    async function confirmarExclusaoMusica() {
+        if (!musicaParaExcluir) return;
+        setExcluindoMusica(true);
+        setErro("");
+        setMensagem("");
+        try {
+            await musicaService.excluir(musicaParaExcluir.idMusica);
+            setMusicaParaExcluir(null);
+            setMensagem("Música excluída com sucesso.");
+            await carregarMinhasMusicas();
+        } catch (error) {
+            setErro(getApiErrorMessage(error));
+            setMusicaParaExcluir(null);
+        } finally {
+            setExcluindoMusica(false);
+        }
+    }
 
     const nomePadrao = ehAdmin ? "Rafael Costa" : "Ana Costa";
     const emailPadrao = ehAdmin ? "rafael.costa@email.com" : "ana.costa@email.com";
@@ -404,6 +472,255 @@ function MeuPerfil() {
                                     </section>
                                 </div>
                             </section>
+
+                            {!ehAdmin ? (
+                                <section
+                                    id="minhas-musicas"
+                                    className="om-perfil__minhas-musicas om-stagger-4"
+                                    data-node-id={minhasMusicas.length > 0 ? "122:92" : "122:185"}
+                                >
+                                    <div
+                                        className="om-perfil__minhas-topo"
+                                        data-node-id={minhasMusicas.length > 0 ? "122:93" : "122:186"}
+                                    >
+                                        <div className="om-perfil__minhas-apresentacao">
+                                            <p
+                                                className="om-perfil__minhas-contexto"
+                                                data-node-id="122:95"
+                                            >
+                                                SEU REPERTÓRIO NA PLATAFORMA
+                                            </p>
+                                            <div className="om-perfil__minhas-titulo-linha">
+                                                <h2
+                                                    className="om-perfil__minhas-titulo"
+                                                    data-node-id="122:97"
+                                                >
+                                                    Músicas cadastradas por você
+                                                </h2>
+                                                <span
+                                                    className={`om-perfil__minhas-badge ${minhasMusicas.length > 0 ? "om-perfil__minhas-badge--ativo" : ""}`}
+                                                    data-node-id="122:98"
+                                                >
+                                                    {minhasMusicas.length}{" "}
+                                                    {minhasMusicas.length === 1
+                                                        ? "música"
+                                                        : "músicas"}
+                                                </span>
+                                            </div>
+                                            {minhasMusicas.length === 0 && !carregandoMusicas ? (
+                                                <p
+                                                    className="om-perfil__minhas-sub"
+                                                    data-node-id="122:193"
+                                                >
+                                                    As músicas que você adicionar ao catálogo
+                                                    aparecerão organizadas nesta seção.
+                                                </p>
+                                            ) : null}
+                                        </div>
+
+                                        {minhasMusicas.length > 0 ? (
+                                            <button
+                                                type="button"
+                                                className="om-perfil__minhas-btn-novo"
+                                                onClick={() => navigate("/musicas/nova")}
+                                                data-node-id="122:101"
+                                            >
+                                                <img src={plusIcon} alt="" />
+                                                <span>Cadastrar música</span>
+                                            </button>
+                                        ) : null}
+                                    </div>
+
+                                    {carregandoMusicas && minhasMusicas.length === 0 ? (
+                                        <div className="om-perfil__minhas-vazio">
+                                            <p className="om-perfil__minhas-vazio-desc">
+                                                Carregando suas músicas...
+                                            </p>
+                                        </div>
+                                    ) : minhasMusicas.length === 0 ? (
+                                        <div
+                                            className="om-perfil__minhas-vazio om-hover-lift"
+                                            data-node-id="122:194"
+                                        >
+                                            <span className="om-perfil__minhas-vazio-icone">
+                                                <img src={discActive} alt="" />
+                                            </span>
+                                            <h3
+                                                className="om-perfil__minhas-vazio-titulo"
+                                                data-node-id="122:199"
+                                            >
+                                                Você ainda não cadastrou nenhuma música
+                                            </h3>
+                                            <p
+                                                className="om-perfil__minhas-vazio-desc"
+                                                data-node-id="122:200"
+                                            >
+                                                Comece a contribuir com o acervo OurMusic
+                                                cadastrando sua primeira faixa. Você poderá
+                                                visualizar detalhes, editar informações ou
+                                                remover seus envios quando quiser.
+                                            </p>
+                                            <button
+                                                type="button"
+                                                className="om-perfil__minhas-btn-primeira"
+                                                onClick={() => navigate("/musicas/nova")}
+                                                data-node-id="122:201"
+                                            >
+                                                <img src={plusIcon} alt="" />
+                                                <span>Cadastrar primeira música</span>
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div
+                                            className="om-perfil__minhas-tabela"
+                                            data-node-id="122:105"
+                                        >
+                                            <div
+                                                className="om-perfil__minhas-cabecalho"
+                                                data-node-id="122:106"
+                                            >
+                                                <span className="om-perfil__col-musica">
+                                                    MÚSICA E ARTISTA
+                                                </span>
+                                                <span className="om-perfil__col-genero">
+                                                    GÊNERO
+                                                </span>
+                                                <span className="om-perfil__col-cadastro">
+                                                    CADASTRO
+                                                </span>
+                                                <span className="om-perfil__col-duracao">
+                                                    DURAÇÃO
+                                                </span>
+                                                <span className="om-perfil__col-status">
+                                                    STATUS
+                                                </span>
+                                                <span className="om-perfil__col-acoes">
+                                                    AÇÕES
+                                                </span>
+                                            </div>
+
+                                            <div className="om-stagger-rows">
+                                                {minhasMusicas.map((musica, idx) => {
+                                                    const capa = obterCapaMusica(
+                                                        musica.imagemCapa,
+                                                        idx,
+                                                    );
+                                                    const generoNome =
+                                                        musica.generos[0]?.nome || "Sem gênero";
+                                                    const dataBr = formatarDataBr(
+                                                        musica.dataLancamento,
+                                                    );
+                                                    const duracaoFmt = formatarDuracao(
+                                                        musica.duracao,
+                                                    );
+
+                                                    return (
+                                                        <div
+                                                            key={musica.idMusica}
+                                                            className={`om-perfil__minhas-linha ${idx === 0 ? "om-perfil__minhas-linha--destaque" : ""}`}
+                                                        >
+                                                            <div className="om-perfil__minhas-info">
+                                                                <div className="om-perfil__minhas-capa">
+                                                                    <img
+                                                                        src={capa}
+                                                                        alt={musica.titulo}
+                                                                    />
+                                                                </div>
+                                                                <div className="om-perfil__minhas-id">
+                                                                    <span className="om-perfil__minhas-nome">
+                                                                        {musica.titulo}
+                                                                    </span>
+                                                                    <span className="om-perfil__minhas-autor om-only-desktop">
+                                                                        {musica.artista} · Cadastrada por você
+                                                                    </span>
+                                                                    <span className="om-perfil__minhas-meta-mobile om-only-mobile">
+                                                                        {`${musica.artista}  ·  ${dataBr}  ·  ${duracaoFmt}`}
+                                                                    </span>
+                                                                    <div className="om-perfil__minhas-tags-mobile om-only-mobile">
+                                                                        <span className="om-perfil__minhas-tag-genero">
+                                                                            {generoNome}
+                                                                        </span>
+                                                                        <span className="om-perfil__status-pill">
+                                                                            Publicada
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <span className="om-perfil__cel-genero">
+                                                                {generoNome}
+                                                            </span>
+
+                                                            <span className="om-perfil__cel-cadastro">
+                                                                {dataBr}
+                                                            </span>
+
+                                                            <span className="om-perfil__cel-duracao">
+                                                                {duracaoFmt}
+                                                            </span>
+
+                                                            <div className="om-perfil__cel-status">
+                                                                <span className="om-perfil__status-pill">
+                                                                    Publicada
+                                                                </span>
+                                                            </div>
+
+                                                            <div className="om-perfil__minhas-acoes">
+                                                                <Link
+                                                                    to={`/musicas/${musica.idMusica}`}
+                                                                    className="om-perfil__minhas-acao-btn"
+                                                                    aria-label={`Visualizar ${musica.titulo}`}
+                                                                >
+                                                                    <img src={eyeIcon} alt="" />
+                                                                    <span className="om-perfil__minhas-acao-texto">
+                                                                        Visualizar
+                                                                    </span>
+                                                                </Link>
+                                                                <Link
+                                                                    to={`/musicas/editar/${musica.idMusica}`}
+                                                                    className="om-perfil__minhas-acao-btn"
+                                                                    aria-label={`Editar ${musica.titulo}`}
+                                                                >
+                                                                    <img src={pencilIcon} alt="" />
+                                                                    <span className="om-perfil__minhas-acao-texto">
+                                                                        Editar
+                                                                    </span>
+                                                                </Link>
+                                                                <button
+                                                                    type="button"
+                                                                    className="om-perfil__minhas-acao-btn om-perfil__minhas-acao-btn--excluir"
+                                                                    aria-label={`Excluir ${musica.titulo}`}
+                                                                    onClick={() =>
+                                                                        setMusicaParaExcluir(musica)
+                                                                    }
+                                                                >
+                                                                    <img src={trashIcon} alt="" />
+                                                                    <span className="om-perfil__minhas-acao-texto">
+                                                                        Excluir
+                                                                    </span>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+
+                                            <div
+                                                className="om-perfil__minhas-rodape"
+                                                data-node-id="122:182"
+                                            >
+                                                <span>
+                                                    Mostrando 1–{minhasMusicas.length} de{" "}
+                                                    {minhasMusicas.length}{" "}
+                                                    {minhasMusicas.length === 1
+                                                        ? "música cadastrada"
+                                                        : "músicas cadastradas"}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    )}
+                                </section>
+                            ) : null}
                         </Fragment>
                     ) : (
                         <form
@@ -714,6 +1031,30 @@ function MeuPerfil() {
                             </div>
                         </form>
                     )}
+
+                    <ModalConfirmacao
+                        show={Boolean(musicaParaExcluir)}
+                        titulo="Excluir esta música?"
+                        mensagem="Esta ação removerá a música e seus vínculos em MusicaGenero (Admin exclui qualquer música; Usuário exclui apenas as próprias)."
+                        itemTitulo={musicaParaExcluir?.titulo}
+                        itemSubtitulo={
+                            musicaParaExcluir
+                                ? `${musicaParaExcluir.artista} · ${musicaParaExcluir.generos[0]?.nome || "Catálogo"} · ${formatarDuracao(musicaParaExcluir.duracao)}`
+                                : ""
+                        }
+                        itemImagem={obterCapaMusica(
+                            musicaParaExcluir?.imagemCapa,
+                            musicaParaExcluir?.idMusica || 0,
+                        )}
+                        avisoPermanente="Esta ação é permanente e não pode ser desfeita."
+                        textoConfirmar={
+                            excluindoMusica ? "Excluindo..." : "Sim, excluir música"
+                        }
+                        textoCancelar="Cancelar"
+                        enviando={excluindoMusica}
+                        onClose={() => setMusicaParaExcluir(null)}
+                        onConfirm={() => void confirmarExclusaoMusica()}
+                    />
                 </main>
             </div>
         </div>
