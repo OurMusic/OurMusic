@@ -387,20 +387,18 @@ function MeuPerfil() {
                                             )}
                                         </div>
 
+                                        <div
+                                            className="om-perfil__divisor"
+                                            data-node-id={ehAdmin ? "21:883" : "21:689"}
+                                        />
                                         {!ehAdmin ? (
-                                            <>
-                                                <div
-                                                    className="om-perfil__divisor"
-                                                    data-node-id="21:689"
-                                                />
-                                                <p
-                                                    className="om-perfil__permissoes-rodape"
-                                                    data-node-id="21:690"
-                                                >
-                                                    Seu perfil de acesso é definido pela
-                                                    administração.
-                                                </p>
-                                            </>
+                                            <p
+                                                className="om-perfil__permissoes-rodape"
+                                                data-node-id="21:690"
+                                            >
+                                                Seu perfil de acesso é definido pela
+                                                administração.
+                                            </p>
                                         ) : null}
                                     </section>
                                 </div>

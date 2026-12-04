@@ -20,6 +20,7 @@ import uploadIcon from "../../assets/icons/upload.svg";
 import chevronDown from "../../assets/icons/chevron-down.svg";
 import trashBtnIcon from "../../assets/icons/trash-2-btn.svg";
 import checkBtnIcon from "../../assets/icons/check-btn.svg";
+import identificacaoUsuario from "../../assets/identificacao-usuario.png";
 import capaPadrao from "../../assets/capa-1.png";
 import "./CadastroUsuario.css";
 
@@ -190,7 +191,8 @@ function CadastroUsuario() {
         }
     }
 
-    const imagemExibida = previewImagem || capaPadrao;
+    const imagemExibida = previewImagem || identificacaoUsuario;
+    const imagemModal = previewImagem || capaPadrao;
 
     return (
         <div
@@ -366,16 +368,21 @@ function CadastroUsuario() {
 
                                         <div className="om-cadastro-usuario__campo">
                                             <label htmlFor="usuario-status">Status *</label>
-                                            <select
-                                                id="usuario-status"
-                                                name="ativo"
-                                                className="campo"
-                                                value={String(formulario.ativo)}
-                                                onChange={atualizarCampo}
-                                            >
-                                                <option value="true">Ativo</option>
-                                                <option value="false">Inativo</option>
-                                            </select>
+                                            <div className="om-cadastro-usuario__select-wrapper">
+                                                <select
+                                                    id="usuario-status"
+                                                    name="ativo"
+                                                    className="campo om-cadastro-usuario__select"
+                                                    value={String(formulario.ativo)}
+                                                    onChange={atualizarCampo}
+                                                >
+                                                    <option value="true">Ativo</option>
+                                                    <option value="false">Inativo</option>
+                                                </select>
+                                                <span className="om-cadastro-usuario__select-icone">
+                                                    <img src={chevronDown} alt="" />
+                                                </span>
+                                            </div>
                                         </div>
 
                                         <div className="om-cadastro-usuario__campo">
@@ -432,7 +439,7 @@ function CadastroUsuario() {
                         mensagem="O usuário terá seu campo Ativo alterado para 0 (Inativo) e não poderá autenticar-se, preservando o histórico no banco (RN04)."
                         itemTitulo={usuarioOriginal?.nome || formulario.nome}
                         itemSubtitulo={`${usuarioOriginal?.email || formulario.email} · Perfil: ${formulario.tipoUsuario} (ID #${id ? String(id).padStart(2, "0") : "01"})`}
-                        itemImagem={imagemExibida}
+                        itemImagem={imagemModal}
                         avisoPermanente="Exclusão lógica via trigger TR_UsuarioSoftDelete (Ativo = 0)."
                         textoConfirmar={enviando ? "Desativando..." : "Sim, desativar"}
                         textoCancelar="Cancelar"

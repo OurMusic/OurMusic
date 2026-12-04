@@ -395,7 +395,7 @@ function Catalogo() {
                                 >
                                     {generoAtivo
                                         ? `Explore ${generoAtivo.nome}`
-                                        : "Explore a MPB"}
+                                        : "Explore a Todas Musicas"}
                                 </h2>
                                 <span
                                     className="om-catalogo__resultados-qtd"

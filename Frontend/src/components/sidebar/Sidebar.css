@@ -148,41 +148,8 @@
 .om-sidebar__rodape {
   display: flex;
   flex-direction: column;
-  gap: 18px;
   padding-top: 24px;
   width: 100%;
-}
-
-.om-sidebar__atalho {
-  border: none;
-  background: transparent;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  color: #a2ada3;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.5;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.om-sidebar__atalho--gap {
-  gap: 8px;
-}
-
-.om-sidebar__atalho:hover {
-  color: #f2f4ed;
-}
-
-.om-sidebar__atalho-icone {
-  width: 16px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 .om-sidebar__assinatura {

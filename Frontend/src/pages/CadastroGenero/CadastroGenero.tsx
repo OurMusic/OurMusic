@@ -128,7 +128,8 @@ function CadastroGenero() {
         }
     }
 
-    const capaExibida = previewImagem || obterCapaMusica(null, Number(id) || 2);
+    const capaExibida =
+        previewImagem || obterCapaMusica(null, id ? Math.max(0, Number(id) - 1) : 0);
 
     return (
         <div
@@ -254,7 +255,6 @@ function CadastroGenero() {
                                             name="nome"
                                             value={nome}
                                             onChange={(e) => setNome(e.target.value)}
-                                            placeholder="Maid Core"
                                             maxLength={50}
                                             required
                                         />
@@ -275,7 +275,6 @@ function CadastroGenero() {
                                             className="om-cadastro-genero__textarea"
                                             value={descricao}
                                             onChange={(e) => setDescricao(e.target.value)}
-                                            placeholder="Descreva as características musicais deste gênero..."
                                             data-node-id={emEdicao ? "21:514" : "21:367"}
                                         />
                                     </div>

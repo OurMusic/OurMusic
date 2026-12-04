@@ -60,6 +60,16 @@ function Generos() {
         );
     }
 
+    function alternarTodos(idsPagina: number[]) {
+        const todosMarcados =
+            idsPagina.length > 0 && idsPagina.every((id) => selecionadosIds.includes(id));
+        if (todosMarcados) {
+            setSelecionadosIds((atuais) => atuais.filter((id) => !idsPagina.includes(id)));
+        } else {
+            setSelecionadosIds((atuais) => Array.from(new Set([...atuais, ...idsPagina])));
+        }
+    }
+
     const contagemPorGenero: Record<number, number> = {};
     musicas.forEach((m) => {
         m.generos.forEach((g) => {
@@ -227,7 +237,16 @@ function Generos() {
                             >
                                 {administrador ? (
                                     <div className="om-generos__col-check">
-                                        <span className="om-generos__checkbox" />
+                                        <button
+                                            type="button"
+                                            className={`om-generos__checkbox ${generosPaginados.length > 0 && generosPaginados.every((g) => selecionadosIds.includes(g.idGenero)) ? "om-generos__checkbox--marcado" : ""}`}
+                                            onClick={() =>
+                                                alternarTodos(
+                                                    generosPaginados.map((g) => g.idGenero),
+                                                )
+                                            }
+                                            aria-label="Selecionar todos os gêneros"
+                                        />
                                     </div>
                                 ) : null}
                                 <span className="om-generos__col-nome">

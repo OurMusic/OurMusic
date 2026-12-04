@@ -364,7 +364,7 @@ function CadastroMusica() {
                                                     name="artista"
                                                     value={formulario.artista}
                                                     onChange={atualizarCampo}
-                                                    placeholder="Lia Luz"
+                                                    placeholder="Ana Costa"
                                                     maxLength={60}
                                                     required
                                                 />
@@ -400,7 +400,7 @@ function CadastroMusica() {
                                                     name="artista"
                                                     value={formulario.artista}
                                                     onChange={atualizarCampo}
-                                                    placeholder="Lia Luz"
+                                                    placeholder="Ana Costa"
                                                     maxLength={60}
                                                     required
                                                 />
@@ -534,7 +534,7 @@ function CadastroMusica() {
                                                     min={1}
                                                     value={formulario.duracao}
                                                     onChange={atualizarCampo}
-                                                    placeholder="228"
+                                                    placeholder="228 (03:48)"
                                                     required
                                                 />
                                                 <span
@@ -599,7 +599,7 @@ function CadastroMusica() {
                                             className="om-cadastro-musica__textarea om-cadastro-musica__textarea--letra"
                                             value={formulario.letra}
                                             onChange={atualizarCampo}
-                                            placeholder="Letra indisponível (deixe em branco caso a música não possua letra)"
+                                            placeholder={`Luzes da avenida refletem no asfalto molhado\nO pulso acelera enquanto a cidade adormece\nEntre ecos e frequências encontramos nosso lugar...`}
                                         />
                                     </div>
                                 </section>
