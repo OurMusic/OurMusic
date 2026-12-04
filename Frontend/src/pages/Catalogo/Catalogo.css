@@ -2,65 +2,7 @@
   width: 100%;
 }
 
-/* Animações lentas e marcantes de Fade-In e Fade-Out da Tela Inicial */
-@keyframes om-fade-in-up {
-  0% {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes om-fade-in-sidebar {
-  0% {
-    opacity: 0;
-    transform: translateX(-28px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes om-fade-in-topbar {
-  0% {
-    opacity: 0;
-    transform: translateY(-22px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.om-fade-in-page .om-sidebar {
-  animation: om-fade-in-sidebar 1300ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-}
-
-.om-fade-in-page .om-topbar,
-.om-fade-in-page .om-mobile-topbar {
-  animation: om-fade-in-topbar 1200ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
-}
-
-.om-stagger-1 {
-  animation: om-fade-in-up 1400ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
-}
-
-.om-stagger-2 {
-  animation: om-fade-in-up 1550ms cubic-bezier(0.16, 1, 0.3, 1) 620ms both;
-}
-
-.om-stagger-3 {
-  animation: om-fade-in-up 1500ms cubic-bezier(0.16, 1, 0.3, 1) 1020ms both;
-}
-
-.om-stagger-4 {
-  animation: om-fade-in-up 1550ms cubic-bezier(0.16, 1, 0.3, 1) 1380ms both;
-}
-
+/* Cascata específica das pílulas de gênero e cards da grade do Catálogo */
 .om-catalogo__generos-lista .om-catalogo__genero-pill {
   animation: om-fade-in-up 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -87,23 +29,6 @@
 }
 .om-catalogo__generos-lista .om-catalogo__genero-pill:nth-child(8) {
   animation-delay: 1960ms;
-}
-
-.om-fade-transition {
-  transition:
-    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-}
-
-.om-is-fading-in {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.om-is-fading-out {
-  opacity: 0;
-  transform: translateY(14px);
 }
 
 .om-catalogo__grade .card-musica {

@@ -118,6 +118,11 @@
   display: flex;
   align-items: center;
   gap: 20px;
+  transition: background-color 180ms ease;
+}
+
+.om-lista-usuarios__linha:hover {
+  background: #1e2620;
 }
 
 .om-lista-usuarios__identidade {

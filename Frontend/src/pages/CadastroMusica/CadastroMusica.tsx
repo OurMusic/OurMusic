@@ -226,7 +226,7 @@ function CadastroMusica() {
 
     return (
         <div
-            className="om-app-shell"
+            className="om-app-shell om-fade-in-page"
             data-node-id={emEdicao ? "2:6892" : "15:656"}
             data-name="Cadastro e edição de música"
         >
@@ -240,7 +240,7 @@ function CadastroMusica() {
                 <main className="om-page-content om-cadastro-musica">
                     <Link
                         to={ehAdmin ? "/admin/musicas" : "/catalogo"}
-                        className="om-cadastro-musica__voltar"
+                        className="om-cadastro-musica__voltar om-stagger-1"
                         aria-label="Retornar à lista"
                         data-node-id={emEdicao ? "2:6930" : "15:709"}
                     >
@@ -251,7 +251,7 @@ function CadastroMusica() {
                     </Link>
 
                     <section
-                        className="om-cadastro-musica__cabecalho"
+                        className="om-cadastro-musica__cabecalho om-stagger-1"
                         data-node-id={emEdicao ? "2:6933" : "15:713"}
                     >
                         <div className="om-cadastro-musica__apresentacao">
@@ -283,11 +283,11 @@ function CadastroMusica() {
                     >
                         <div className="om-cadastro-musica__colunas">
                             <aside
-                                className="om-cadastro-musica__col-capa"
+                                className="om-cadastro-musica__col-capa om-stagger-2"
                                 data-node-id={emEdicao ? "2:6941" : "15:722"}
                             >
                                 <div
-                                    className="om-cadastro-musica__card-capa"
+                                    className="om-cadastro-musica__card-capa om-hover-lift"
                                     data-node-id={emEdicao ? "2:6942" : "15:723"}
                                 >
                                     <h2 className="om-cadastro-musica__card-capa-titulo">
@@ -323,7 +323,7 @@ function CadastroMusica() {
                             </aside>
 
                             <div
-                                className="om-cadastro-musica__col-dados"
+                                className="om-cadastro-musica__col-dados om-stagger-3 om-stagger-cards"
                                 data-node-id={emEdicao ? "2:6956" : "15:738"}
                             >
                                 <section
@@ -607,7 +607,7 @@ function CadastroMusica() {
                         </div>
 
                         <div
-                            className={`om-cadastro-musica__acoes-rodape ${!emEdicao ? "om-cadastro-musica__acoes-rodape--somente-direita" : ""}`}
+                            className={`om-cadastro-musica__acoes-rodape om-stagger-4 ${!emEdicao ? "om-cadastro-musica__acoes-rodape--somente-direita" : ""}`}
                             data-node-id={emEdicao ? "2:7015" : "15:800"}
                         >
                             {emEdicao ? (

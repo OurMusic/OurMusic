@@ -33,6 +33,8 @@ function Usuarios() {
     const [enviando, setEnviando] = useState(false);
     const [mensagem, setMensagem] = useState("");
     const [erro, setErro] = useState("");
+    const [listaFadeOut, setListaFadeOut] = useState(false);
+    const [cicloLista, setCicloLista] = useState(0);
 
     const carregar = useCallback(async () => {
         setCarregando(true);
@@ -44,6 +46,8 @@ function Usuarios() {
             setErro(getApiErrorMessage(error));
         } finally {
             setCarregando(false);
+            setListaFadeOut(false);
+            setCicloLista((c) => c + 1);
         }
     }, []);
 
@@ -53,17 +57,37 @@ function Usuarios() {
     }, [carregar]);
 
     function ciclarTipo() {
-        setFiltroTipo((atual) =>
-            atual === "Todos" ? "Admin" : atual === "Admin" ? "Usuario" : "Todos",
-        );
-        setPagina(1);
+        setListaFadeOut(true);
+        window.setTimeout(() => {
+            setFiltroTipo((atual) =>
+                atual === "Todos" ? "Admin" : atual === "Admin" ? "Usuario" : "Todos",
+            );
+            setPagina(1);
+            setListaFadeOut(false);
+            setCicloLista((c) => c + 1);
+        }, 280);
     }
 
     function ciclarStatus() {
-        setFiltroStatus((atual) =>
-            atual === "Todos" ? "Ativo" : atual === "Ativo" ? "Inativo" : "Todos",
-        );
-        setPagina(1);
+        setListaFadeOut(true);
+        window.setTimeout(() => {
+            setFiltroStatus((atual) =>
+                atual === "Todos" ? "Ativo" : atual === "Ativo" ? "Inativo" : "Todos",
+            );
+            setPagina(1);
+            setListaFadeOut(false);
+            setCicloLista((c) => c + 1);
+        }, 280);
+    }
+
+    function mudarPaginaComFade(novaPagina: number) {
+        if (novaPagina === paginaSegura) return;
+        setListaFadeOut(true);
+        window.setTimeout(() => {
+            setPagina(novaPagina);
+            setListaFadeOut(false);
+            setCicloLista((c) => c + 1);
+        }, 280);
     }
 
     async function alternarTipoRapido(alvo: Usuario) {
@@ -135,7 +159,7 @@ function Usuarios() {
 
     return (
         <div
-            className="om-app-shell"
+            className="om-app-shell om-fade-in-page"
             data-node-id="2:7027"
             data-name="Gerenciamento de usuários"
         >
@@ -145,9 +169,12 @@ function Usuarios() {
                 <Header />
 
                 <main className="om-page-content om-usuarios">
-                    <AdminSubnav ativo="usuarios" />
+                    <AdminSubnav ativo="usuarios" className="om-stagger-1" />
 
-                    <section className="om-usuarios__cabecalho" data-node-id="2:7065">
+                    <section
+                        className="om-usuarios__cabecalho om-stagger-2"
+                        data-node-id="2:7065"
+                    >
                         <div className="om-usuarios__apresentacao" data-node-id="2:7066">
                             <p className="om-usuarios__contexto" data-node-id="2:7067">
                                 CONTROLE DE ACESSO
@@ -166,8 +193,14 @@ function Usuarios() {
                         />
                     </section>
 
-                    <section className="om-usuarios__resumo" data-node-id="2:7073">
-                        <div className="om-usuarios__indicador" data-node-id="2:7074">
+                    <section
+                        className="om-usuarios__resumo om-stagger-3 om-stagger-cards"
+                        data-node-id="2:7073"
+                    >
+                        <div
+                            className="om-usuarios__indicador om-hover-lift"
+                            data-node-id="2:7074"
+                        >
                             <span className="om-usuarios__indicador-qtd">
                                 {usuarios.length}
                             </span>
@@ -176,7 +209,10 @@ function Usuarios() {
                             </span>
                         </div>
 
-                        <div className="om-usuarios__indicador" data-node-id="2:7077">
+                        <div
+                            className="om-usuarios__indicador om-hover-lift"
+                            data-node-id="2:7077"
+                        >
                             <span className="om-usuarios__indicador-qtd">
                                 {totalAdmins}
                             </span>
@@ -185,7 +221,10 @@ function Usuarios() {
                             </span>
                         </div>
 
-                        <div className="om-usuarios__indicador" data-node-id="2:7080">
+                        <div
+                            className="om-usuarios__indicador om-hover-lift"
+                            data-node-id="2:7080"
+                        >
                             <span className="om-usuarios__indicador-qtd">
                                 {totalComuns}
                             </span>
@@ -208,6 +247,7 @@ function Usuarios() {
                     ) : null}
 
                     <ListaUsuarios
+                        className="om-stagger-4"
                         usuarios={usuariosPaginados}
                         idUsuarioLogado={usuarioLogado?.idUsuario}
                         busca={busca}
@@ -219,28 +259,42 @@ function Usuarios() {
                         inicioIntervalo={inicioIntervalo}
                         fimIntervalo={fimIntervalo}
                         carregando={carregando}
+                        fadeOut={listaFadeOut}
+                        cicloAnimacao={cicloLista}
                         onBuscaChange={(valor) => {
                             setBusca(valor);
                             setPagina(1);
+                            setCicloLista((c) => c + 1);
                         }}
                         onCiclarTipo={ciclarTipo}
                         onCiclarStatus={ciclarStatus}
-                        onPaginaAnterior={() => setPagina((p) => Math.max(1, p - 1))}
+                        onPaginaAnterior={() =>
+                            mudarPaginaComFade(Math.max(1, paginaSegura - 1))
+                        }
                         onProximaPagina={() =>
-                            setPagina((p) => Math.min(totalPaginas, p + 1))
+                            mudarPaginaComFade(Math.min(totalPaginas, paginaSegura + 1))
                         }
                         onEditar={(u) => navigate(`/usuarios/editar/${u.idUsuario}`)}
                         onDesativar={(u) => setSelecionado(u)}
                         onAlternarTipoRapido={(u) => void alternarTipoRapido(u)}
                     />
 
-                    <section className="om-usuarios__guia" data-node-id="2:7205">
+                    <section
+                        className="om-usuarios__guia om-stagger-5"
+                        data-node-id="2:7205"
+                    >
                         <h2 className="om-usuarios__guia-titulo" data-node-id="2:7206">
                             Cada perfil, seu espaço.
                         </h2>
 
-                        <div className="om-usuarios__perfis" data-node-id="2:7207">
-                            <div className="om-usuarios__perfil-card" data-node-id="2:7208">
+                        <div
+                            className="om-usuarios__perfis om-stagger-cards"
+                            data-node-id="2:7207"
+                        >
+                            <div
+                                className="om-usuarios__perfil-card om-hover-lift"
+                                data-node-id="2:7208"
+                            >
                                 <span className="om-usuarios__perfil-icone">
                                     <img src={headphonesLg} alt="" />
                                 </span>
@@ -254,7 +308,10 @@ function Usuarios() {
                                 </div>
                             </div>
 
-                            <div className="om-usuarios__perfil-card" data-node-id="2:7213">
+                            <div
+                                className="om-usuarios__perfil-card om-hover-lift"
+                                data-node-id="2:7213"
+                            >
                                 <span className="om-usuarios__perfil-icone">
                                     <img src={shieldCheckLg} alt="" />
                                 </span>

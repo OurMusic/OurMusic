@@ -9,11 +9,15 @@ import "./AdminSubnav.css";
 
 interface AdminSubnavProps {
     ativo: "musicas" | "usuarios" | "generos";
+    className?: string;
 }
 
-function AdminSubnav({ ativo }: AdminSubnavProps) {
+function AdminSubnav({ ativo, className = "" }: AdminSubnavProps) {
     return (
-        <nav className="om-admin-subnav" aria-label="Áreas de administração">
+        <nav
+            className={`om-admin-subnav ${className}`.trim()}
+            aria-label="Áreas de administração"
+        >
             <Link
                 to="/admin/musicas"
                 className={`om-admin-subnav__item ${ativo === "musicas" ? "om-admin-subnav__item--ativo" : ""}`}

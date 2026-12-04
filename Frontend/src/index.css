@@ -116,6 +116,181 @@ a {
   color: var(--cor-primaria);
 }
 
+/* ==========================================================================
+   Sistema global de animações e transições (padrão Catálogo OurMusic)
+   ========================================================================== */
+@keyframes om-fade-in-up {
+  0% {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes om-fade-in-up-soft {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes om-fade-in-sidebar {
+  0% {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes om-fade-in-topbar {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes om-scale-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.om-fade-in-page .om-sidebar {
+  animation: om-fade-in-sidebar 1300ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+.om-fade-in-page .om-topbar,
+.om-fade-in-page .om-mobile-topbar {
+  animation: om-fade-in-topbar 1200ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+
+.om-stagger-1 {
+  animation: om-fade-in-up 1400ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+}
+
+.om-stagger-2 {
+  animation: om-fade-in-up 1550ms cubic-bezier(0.16, 1, 0.3, 1) 620ms both;
+}
+
+.om-stagger-3 {
+  animation: om-fade-in-up 1500ms cubic-bezier(0.16, 1, 0.3, 1) 1020ms both;
+}
+
+.om-stagger-4 {
+  animation: om-fade-in-up 1550ms cubic-bezier(0.16, 1, 0.3, 1) 1380ms both;
+}
+
+.om-stagger-5 {
+  animation: om-fade-in-up 1550ms cubic-bezier(0.16, 1, 0.3, 1) 1720ms both;
+}
+
+.om-fade-transition {
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.om-is-fading-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.om-is-fading-out {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* Cascata para cards de KPI, grades, sugestões e blocos internos */
+.om-stagger-cards > * {
+  animation: om-fade-in-up 1300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.om-stagger-cards > *:nth-child(1) {
+  animation-delay: 150ms;
+}
+.om-stagger-cards > *:nth-child(2) {
+  animation-delay: 340ms;
+}
+.om-stagger-cards > *:nth-child(3) {
+  animation-delay: 530ms;
+}
+.om-stagger-cards > *:nth-child(4) {
+  animation-delay: 720ms;
+}
+.om-stagger-cards > *:nth-child(5) {
+  animation-delay: 910ms;
+}
+.om-stagger-cards > *:nth-child(6) {
+  animation-delay: 1100ms;
+}
+
+/* Cascata suave para linhas de tabelas e listas */
+.om-stagger-rows > * {
+  animation: om-fade-in-up-soft 1050ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.om-stagger-rows > *:nth-child(1) {
+  animation-delay: 100ms;
+}
+.om-stagger-rows > *:nth-child(2) {
+  animation-delay: 220ms;
+}
+.om-stagger-rows > *:nth-child(3) {
+  animation-delay: 340ms;
+}
+.om-stagger-rows > *:nth-child(4) {
+  animation-delay: 460ms;
+}
+.om-stagger-rows > *:nth-child(5) {
+  animation-delay: 580ms;
+}
+.om-stagger-rows > *:nth-child(6) {
+  animation-delay: 700ms;
+}
+.om-stagger-rows > *:nth-child(7) {
+  animation-delay: 820ms;
+}
+.om-stagger-rows > *:nth-child(8) {
+  animation-delay: 940ms;
+}
+
+/* Microinteração de elevação suave nos cards (mesmo padrão do CardMusica) */
+.om-hover-lift {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+.om-hover-lift:hover {
+  transform: translateY(-2px);
+  border-color: rgba(183, 232, 135, 0.32);
+}
+
+.om-alert {
+  animation: om-fade-in-up-soft 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (max-width: 900px) {
   .om-app-shell {
     flex-direction: column;

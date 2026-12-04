@@ -29,6 +29,8 @@ function Generos() {
     const tamanhoPagina = 6;
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
+    const [listaFadeOut, setListaFadeOut] = useState(false);
+    const [cicloLista, setCicloLista] = useState(0);
 
     const carregar = useCallback(async () => {
         setCarregando(true);
@@ -44,6 +46,8 @@ function Generos() {
             setErro(getApiErrorMessage(error));
         } finally {
             setCarregando(false);
+            setListaFadeOut(false);
+            setCicloLista((c) => c + 1);
         }
     }, []);
 
@@ -51,6 +55,16 @@ function Generos() {
         const timeout = window.setTimeout(() => void carregar(), 0);
         return () => window.clearTimeout(timeout);
     }, [carregar]);
+
+    function mudarPaginaComFade(novaPagina: number) {
+        if (novaPagina === paginaSegura) return;
+        setListaFadeOut(true);
+        window.setTimeout(() => {
+            setPagina(novaPagina);
+            setListaFadeOut(false);
+            setCicloLista((c) => c + 1);
+        }, 280);
+    }
 
     function alternarSelecao(idGenero: number) {
         setSelecionadosIds((atuais) =>
@@ -95,7 +109,7 @@ function Generos() {
 
     return (
         <div
-            className="om-app-shell"
+            className="om-app-shell om-fade-in-page"
             data-node-id={administrador ? "13:4" : "67:2"}
             data-name="Gerenciamento de gêneros"
         >
@@ -105,10 +119,12 @@ function Generos() {
                 <Header />
 
                 <main className="om-page-content om-generos">
-                    {administrador ? <AdminSubnav ativo="generos" /> : null}
+                    {administrador ? (
+                        <AdminSubnav ativo="generos" className="om-stagger-1" />
+                    ) : null}
 
                     <section
-                        className="om-generos__cabecalho"
+                        className={`om-generos__cabecalho ${administrador ? "om-stagger-2" : "om-stagger-1"}`}
                         data-node-id={administrador ? "13:49" : "67:61"}
                     >
                         <div
@@ -151,8 +167,14 @@ function Generos() {
                     </section>
 
                     {administrador ? (
-                        <section className="om-generos__kpis" data-node-id="13:58">
-                            <div className="om-generos__kpi-card" data-node-id="13:59">
+                        <section
+                            className="om-generos__kpis om-stagger-3 om-stagger-cards"
+                            data-node-id="13:58"
+                        >
+                            <div
+                                className="om-generos__kpi-card om-hover-lift"
+                                data-node-id="13:59"
+                            >
                                 <div className="om-generos__kpi-info">
                                     <span className="om-generos__kpi-valor">
                                         {generos.length}
@@ -166,7 +188,10 @@ function Generos() {
                                 </span>
                             </div>
 
-                            <div className="om-generos__kpi-card" data-node-id="13:65">
+                            <div
+                                className="om-generos__kpi-card om-hover-lift"
+                                data-node-id="13:65"
+                            >
                                 <div className="om-generos__kpi-info">
                                     <span className="om-generos__kpi-valor">
                                         {totalMusicasVinculadas}
@@ -180,7 +205,10 @@ function Generos() {
                                 </span>
                             </div>
 
-                            <div className="om-generos__kpi-card" data-node-id="13:71">
+                            <div
+                                className="om-generos__kpi-card om-hover-lift"
+                                data-node-id="13:71"
+                            >
                                 <div className="om-generos__kpi-info">
                                     <span className="om-generos__kpi-valor">100%</span>
                                     <span className="om-generos__kpi-rotulo">Nomes únicos</span>
@@ -199,7 +227,7 @@ function Generos() {
                     ) : null}
 
                     <section
-                        className="om-generos__gestao"
+                        className={`om-generos__gestao ${administrador ? "om-stagger-4" : "om-stagger-2"}`}
                         data-node-id={administrador ? "13:77" : "67:89"}
                     >
                         <div
@@ -219,6 +247,7 @@ function Generos() {
                                     onChange={(e) => {
                                         setBusca(e.target.value);
                                         setPagina(1);
+                                        setCicloLista((c) => c + 1);
                                     }}
                                     maxLength={50}
                                     placeholder="Digite o nome do gênero..."
@@ -228,7 +257,7 @@ function Generos() {
                         </div>
 
                         <div
-                            className="om-generos__tabela"
+                            className={`om-generos__tabela om-fade-transition ${listaFadeOut ? "om-is-fading-out" : "om-is-fading-in"}`}
                             data-node-id={administrador ? "13:91" : "67:99"}
                         >
                             <div
@@ -277,109 +306,111 @@ function Generos() {
                                     Nenhum gênero encontrado.
                                 </div>
                             ) : (
-                                generosPaginados.map((genero, idx) => {
-                                    const marcado = selecionadosIds.includes(genero.idGenero);
-                                    const ativo = idx === 0;
-                                    const qtdMusicas =
-                                        contagemPorGenero[genero.idGenero] ?? 0;
+                                <div key={cicloLista} className="om-stagger-rows">
+                                    {generosPaginados.map((genero, idx) => {
+                                        const marcado = selecionadosIds.includes(genero.idGenero);
+                                        const ativo = idx === 0;
+                                        const qtdMusicas =
+                                            contagemPorGenero[genero.idGenero] ?? 0;
 
-                                    let imagemSalva: string | null = null;
-                                    let descSalva: string | null = null;
-                                    try {
-                                        imagemSalva = localStorage.getItem(
-                                            `ourmusic_genero_img_${genero.idGenero}`,
-                                        );
-                                        descSalva = localStorage.getItem(
-                                            `ourmusic_genero_desc_${genero.idGenero}`,
-                                        );
-                                    } catch {
-                                        // Ignora leitura local
-                                    }
+                                        let imagemSalva: string | null = null;
+                                        let descSalva: string | null = null;
+                                        try {
+                                            imagemSalva = localStorage.getItem(
+                                                `ourmusic_genero_img_${genero.idGenero}`,
+                                            );
+                                            descSalva = localStorage.getItem(
+                                                `ourmusic_genero_desc_${genero.idGenero}`,
+                                            );
+                                        } catch {
+                                            // Ignora leitura local
+                                        }
 
-                                    const urlCatalogoGenero = `/catalogo?idGenero=${genero.idGenero}`;
+                                        const urlCatalogoGenero = `/catalogo?idGenero=${genero.idGenero}`;
 
-                                    return (
-                                        <div
-                                            key={genero.idGenero}
-                                            className={`om-generos__linha ${ativo ? "om-generos__linha--ativa" : ""}`}
-                                            data-name="Linha de gênero"
-                                        >
-                                            {administrador ? (
-                                                <div className="om-generos__col-check">
-                                                    <button
-                                                        type="button"
-                                                        className={`om-generos__checkbox ${marcado ? "om-generos__checkbox--marcado" : ""}`}
-                                                        onClick={() =>
-                                                            alternarSelecao(genero.idGenero)
-                                                        }
-                                                        aria-label={`Selecionar ${genero.nome}`}
-                                                    />
-                                                </div>
-                                            ) : null}
-
-                                            <Link
-                                                to={urlCatalogoGenero}
-                                                className="om-generos__genero-info om-generos__genero-link"
-                                                title={`Ver músicas de ${genero.nome} no catálogo`}
+                                        return (
+                                            <div
+                                                key={genero.idGenero}
+                                                className={`om-generos__linha ${ativo ? "om-generos__linha--ativa" : ""}`}
+                                                data-name="Linha de gênero"
                                             >
-                                                <div className="om-generos__capa">
-                                                    <img
-                                                        src={
-                                                            imagemSalva ||
-                                                            obterCapaMusica(null, idx)
-                                                        }
-                                                        alt={genero.nome}
-                                                    />
-                                                </div>
-                                                <div className="om-generos__identificacao">
-                                                    <span className="om-generos__nome">
-                                                        {genero.nome}
-                                                    </span>
-                                                    {administrador ? (
-                                                        <span className="om-generos__sub">
-                                                            {descSalva ||
-                                                                (genero.idGenero <= 3
-                                                                    ? "Gênero inicial do banco OurMusicDB.sql"
-                                                                    : "Cadastrado pelo Administrador")}
-                                                        </span>
-                                                    ) : null}
-                                                </div>
-                                            </Link>
-
-                                            <span className="om-generos__cel-id">
-                                                #{String(genero.idGenero).padStart(2, "0")}
-                                            </span>
-
-                                            <span className="om-generos__cel-musicas">
-                                                {qtdMusicas}{" "}
-                                                {qtdMusicas === 1 ? "música" : "músicas"}
-                                            </span>
-
-                                            {administrador ? (
-                                                <>
-                                                    <span className="om-generos__cel-unicidade">
-                                                        Nome único validado
-                                                    </span>
-
-                                                    <div className="om-generos__acoes">
+                                                {administrador ? (
+                                                    <div className="om-generos__col-check">
                                                         <button
                                                             type="button"
-                                                            className="om-generos__acao-btn"
-                                                            aria-label={`Editar ${genero.nome}`}
+                                                            className={`om-generos__checkbox ${marcado ? "om-generos__checkbox--marcado" : ""}`}
                                                             onClick={() =>
-                                                                navigate(
-                                                                    `/generos/editar/${genero.idGenero}`,
-                                                                )
+                                                                alternarSelecao(genero.idGenero)
                                                             }
-                                                        >
-                                                            <img src={pencilIcon} alt="" />
-                                                        </button>
+                                                            aria-label={`Selecionar ${genero.nome}`}
+                                                        />
                                                     </div>
-                                                </>
-                                            ) : null}
-                                        </div>
-                                    );
-                                })
+                                                ) : null}
+
+                                                <Link
+                                                    to={urlCatalogoGenero}
+                                                    className="om-generos__genero-info om-generos__genero-link"
+                                                    title={`Ver músicas de ${genero.nome} no catálogo`}
+                                                >
+                                                    <div className="om-generos__capa">
+                                                        <img
+                                                            src={
+                                                                imagemSalva ||
+                                                                obterCapaMusica(null, idx)
+                                                            }
+                                                            alt={genero.nome}
+                                                        />
+                                                    </div>
+                                                    <div className="om-generos__identificacao">
+                                                        <span className="om-generos__nome">
+                                                            {genero.nome}
+                                                        </span>
+                                                        {administrador ? (
+                                                            <span className="om-generos__sub">
+                                                                {descSalva ||
+                                                                    (genero.idGenero <= 3
+                                                                        ? "Gênero inicial do banco OurMusicDB.sql"
+                                                                        : "Cadastrado pelo Administrador")}
+                                                            </span>
+                                                        ) : null}
+                                                    </div>
+                                                </Link>
+
+                                                <span className="om-generos__cel-id">
+                                                    #{String(genero.idGenero).padStart(2, "0")}
+                                                </span>
+
+                                                <span className="om-generos__cel-musicas">
+                                                    {qtdMusicas}{" "}
+                                                    {qtdMusicas === 1 ? "música" : "músicas"}
+                                                </span>
+
+                                                {administrador ? (
+                                                    <>
+                                                        <span className="om-generos__cel-unicidade">
+                                                            Nome único validado
+                                                        </span>
+
+                                                        <div className="om-generos__acoes">
+                                                            <button
+                                                                type="button"
+                                                                className="om-generos__acao-btn"
+                                                                aria-label={`Editar ${genero.nome}`}
+                                                                onClick={() =>
+                                                                    navigate(
+                                                                        `/generos/editar/${genero.idGenero}`,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <img src={pencilIcon} alt="" />
+                                                            </button>
+                                                        </div>
+                                                    </>
+                                                ) : null}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
                             )}
 
                             <div
@@ -395,7 +426,9 @@ function Generos() {
                                     <button
                                         type="button"
                                         className="om-generos__pag-btn"
-                                        onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                                        onClick={() =>
+                                            mudarPaginaComFade(Math.max(1, paginaSegura - 1))
+                                        }
                                         disabled={paginaSegura <= 1}
                                     >
                                         Anterior
@@ -407,7 +440,9 @@ function Generos() {
                                         type="button"
                                         className="om-generos__pag-btn"
                                         onClick={() =>
-                                            setPagina((p) => Math.min(totalPaginas, p + 1))
+                                            mudarPaginaComFade(
+                                                Math.min(totalPaginas, paginaSegura + 1),
+                                            )
                                         }
                                         disabled={paginaSegura >= totalPaginas}
                                     >

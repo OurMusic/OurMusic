@@ -1,4 +1,5 @@
 import {
+    Fragment,
     useRef,
     useState,
     type ChangeEvent,
@@ -139,7 +140,7 @@ function MeuPerfil() {
 
     return (
         <div
-            className="om-app-shell"
+            className="om-app-shell om-fade-in-page"
             data-node-id={nodeIdRaiz}
             data-name={emEdicao ? "Editar meu perfil" : "Meu perfil"}
         >
@@ -162,9 +163,9 @@ function MeuPerfil() {
                     ) : null}
 
                     {!emEdicao ? (
-                        <>
+                        <Fragment key="perfil-visao">
                             <section
-                                className="om-perfil__topo"
+                                className="om-perfil__topo om-stagger-1"
                                 data-node-id={ehAdmin ? "21:844" : "21:650"}
                             >
                                 <div
@@ -207,7 +208,7 @@ function MeuPerfil() {
                                 data-node-id={ehAdmin ? "21:851" : "21:657"}
                             >
                                 <aside
-                                    className="om-perfil__card-identificacao"
+                                    className="om-perfil__card-identificacao om-stagger-2 om-hover-lift"
                                     data-node-id={ehAdmin ? "21:852" : "21:658"}
                                 >
                                     <div
@@ -259,11 +260,11 @@ function MeuPerfil() {
                                 </aside>
 
                                 <div
-                                    className="om-perfil__col-direita"
+                                    className="om-perfil__col-direita om-stagger-3 om-stagger-cards"
                                     data-node-id={ehAdmin ? "21:861" : "21:667"}
                                 >
                                     <section
-                                        className="om-perfil__card"
+                                        className="om-perfil__card om-hover-lift"
                                         data-node-id={ehAdmin ? "21:862" : "21:668"}
                                     >
                                         <h2
@@ -324,7 +325,7 @@ function MeuPerfil() {
                                     </section>
 
                                     <section
-                                        className="om-perfil__card om-perfil__card--permissoes"
+                                        className="om-perfil__card om-perfil__card--permissoes om-hover-lift"
                                         data-node-id={ehAdmin ? "21:879" : "21:685"}
                                     >
                                         <h2
@@ -403,15 +404,16 @@ function MeuPerfil() {
                                     </section>
                                 </div>
                             </section>
-                        </>
+                        </Fragment>
                     ) : (
                         <form
+                            key="perfil-edicao"
                             className="om-perfil__edicao-form"
                             onSubmit={salvarPerfil}
                             data-node-id={ehAdmin ? "21:935" : "21:740"}
                         >
                             <div
-                                className="om-perfil__edicao-cabecalho"
+                                className="om-perfil__edicao-cabecalho om-stagger-1"
                                 data-node-id={ehAdmin ? "21:936" : "21:741"}
                             >
                                 <Link
@@ -445,11 +447,11 @@ function MeuPerfil() {
                                 data-node-id={ehAdmin ? "21:943" : "21:748"}
                             >
                                 <aside
-                                    className="om-perfil__col-esquerda-edicao"
+                                    className="om-perfil__col-esquerda-edicao om-stagger-2 om-stagger-cards"
                                     data-node-id={ehAdmin ? "21:944" : "21:749"}
                                 >
                                     <div
-                                        className="om-perfil__card"
+                                        className="om-perfil__card om-hover-lift"
                                         data-node-id={ehAdmin ? "21:945" : "21:750"}
                                     >
                                         <h2
@@ -510,7 +512,7 @@ function MeuPerfil() {
                                     </div>
 
                                     <div
-                                        className="om-perfil__card"
+                                        className="om-perfil__card om-hover-lift"
                                         data-node-id={ehAdmin ? "21:953" : "21:758"}
                                     >
                                         <h2
@@ -539,11 +541,11 @@ function MeuPerfil() {
                                 </aside>
 
                                 <div
-                                    className="om-perfil__col-direita"
+                                    className="om-perfil__col-direita om-stagger-3 om-stagger-cards"
                                     data-node-id={ehAdmin ? "21:957" : "21:762"}
                                 >
                                     <section
-                                        className="om-perfil__card"
+                                        className="om-perfil__card om-hover-lift"
                                         data-node-id={ehAdmin ? "21:958" : "21:763"}
                                     >
                                         <div
@@ -598,7 +600,7 @@ function MeuPerfil() {
                                     </section>
 
                                     <section
-                                        className="om-perfil__card"
+                                        className="om-perfil__card om-hover-lift"
                                         data-node-id={ehAdmin ? "21:971" : "21:776"}
                                     >
                                         <h2
@@ -676,12 +678,12 @@ function MeuPerfil() {
                             </div>
 
                             <div
-                                className="om-perfil__divisor"
+                                className="om-perfil__divisor om-stagger-4"
                                 data-node-id={ehAdmin ? "21:989" : "21:794"}
                             />
 
                             <div
-                                className="om-perfil__edicao-acoes"
+                                className="om-perfil__edicao-acoes om-stagger-4"
                                 data-node-id={ehAdmin ? "21:990" : "21:795"}
                             >
                                 <p

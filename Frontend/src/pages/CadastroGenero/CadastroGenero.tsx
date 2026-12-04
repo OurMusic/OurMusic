@@ -133,7 +133,7 @@ function CadastroGenero() {
 
     return (
         <div
-            className="om-app-shell"
+            className="om-app-shell om-fade-in-page"
             data-node-id={emEdicao ? "21:442" : "21:269"}
             data-name={emEdicao ? "Edição de genero" : "Cadastro de genero"}
         >
@@ -145,7 +145,7 @@ function CadastroGenero() {
                 <main className="om-page-content om-cadastro-genero">
                     <Link
                         to="/generos"
-                        className="om-cadastro-genero__voltar"
+                        className="om-cadastro-genero__voltar om-stagger-1"
                         data-node-id={emEdicao ? "21:487" : "21:314"}
                     >
                         <img src={arrowLeft} alt="" />
@@ -155,7 +155,7 @@ function CadastroGenero() {
                     </Link>
 
                     <section
-                        className="om-cadastro-genero__cabecalho"
+                        className="om-cadastro-genero__cabecalho om-stagger-1"
                         data-node-id={emEdicao ? "21:491" : "21:318"}
                     >
                         <h1
@@ -179,11 +179,11 @@ function CadastroGenero() {
                     >
                         <div className="om-cadastro-genero__colunas">
                             <aside
-                                className="om-cadastro-genero__col-capa"
+                                className="om-cadastro-genero__col-capa om-stagger-2"
                                 data-node-id={emEdicao ? "21:495" : "21:322"}
                             >
                                 <div
-                                    className="om-cadastro-genero__card-capa"
+                                    className="om-cadastro-genero__card-capa om-hover-lift"
                                     data-node-id={emEdicao ? "21:496" : "21:323"}
                                 >
                                     <h2
@@ -221,7 +221,7 @@ function CadastroGenero() {
                             </aside>
 
                             <div
-                                className="om-cadastro-genero__col-dados"
+                                className="om-cadastro-genero__col-dados om-stagger-3"
                                 data-node-id={emEdicao ? "21:503" : "21:331"}
                             >
                                 <section
@@ -283,7 +283,7 @@ function CadastroGenero() {
                         </div>
 
                         <div
-                            className="om-cadastro-genero__acoes-rodape"
+                            className="om-cadastro-genero__acoes-rodape om-stagger-4"
                             data-node-id={emEdicao ? "21:538" : "21:393"}
                         >
                             <div

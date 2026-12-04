@@ -196,7 +196,7 @@ function CadastroUsuario() {
 
     return (
         <div
-            className="om-app-shell"
+            className="om-app-shell om-fade-in-page"
             data-node-id={emEdicao ? "21:126" : "13:249"}
             data-name={emEdicao ? "Edição de usuário" : "Cadastro de usuário"}
         >
@@ -208,7 +208,7 @@ function CadastroUsuario() {
                 <main className="om-page-content om-cadastro-usuario">
                     <Link
                         to="/usuarios"
-                        className="om-cadastro-usuario__voltar"
+                        className="om-cadastro-usuario__voltar om-stagger-1"
                         data-node-id={emEdicao ? "21:176" : "13:294"}
                     >
                         <img src={arrowLeft} alt="" />
@@ -216,7 +216,7 @@ function CadastroUsuario() {
                     </Link>
 
                     <section
-                        className="om-cadastro-usuario__cabecalho"
+                        className="om-cadastro-usuario__cabecalho om-stagger-1"
                         data-node-id={emEdicao ? "21:180" : "13:298"}
                     >
                         <h1
@@ -246,11 +246,11 @@ function CadastroUsuario() {
                     >
                         <div className="om-cadastro-usuario__colunas">
                             <aside
-                                className="om-cadastro-usuario__col-identidade"
+                                className="om-cadastro-usuario__col-identidade om-stagger-2"
                                 data-node-id={emEdicao ? "21:184" : "13:307"}
                             >
                                 <div
-                                    className="om-cadastro-usuario__card-identidade"
+                                    className="om-cadastro-usuario__card-identidade om-hover-lift"
                                     data-node-id={emEdicao ? "21:185" : "13:308"}
                                 >
                                     <h2 className="om-cadastro-usuario__card-titulo">
@@ -287,7 +287,7 @@ function CadastroUsuario() {
                             </aside>
 
                             <div
-                                className="om-cadastro-usuario__col-dados"
+                                className="om-cadastro-usuario__col-dados om-stagger-3"
                                 data-node-id={emEdicao ? "21:193" : "13:323"}
                             >
                                 <section
@@ -399,7 +399,7 @@ function CadastroUsuario() {
                         </div>
 
                         <div
-                            className={`om-cadastro-usuario__acoes-rodape ${!emEdicao ? "om-cadastro-usuario__acoes-rodape--somente-direita" : ""}`}
+                            className={`om-cadastro-usuario__acoes-rodape om-stagger-4 ${!emEdicao ? "om-cadastro-usuario__acoes-rodape--somente-direita" : ""}`}
                             data-node-id={emEdicao ? "21:255" : "13:385"}
                         >
                             {emEdicao ? (

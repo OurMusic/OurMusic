@@ -41,6 +41,8 @@ function AdministracaoMusicas() {
     const [excluindo, setExcluindo] = useState(false);
     const [mensagem, setMensagem] = useState("");
     const [erro, setErro] = useState("");
+    const [listaFadeOut, setListaFadeOut] = useState(false);
+    const [cicloLista, setCicloLista] = useState(0);
 
     const carregar = useCallback(async () => {
         setCarregando(true);
@@ -65,27 +67,40 @@ function AdministracaoMusicas() {
             setErro(getApiErrorMessage(error));
         } finally {
             setCarregando(false);
+            setListaFadeOut(false);
+            setCicloLista((c) => c + 1);
         }
     }, [pagina, tamanhoPagina, busca, idGeneroFiltro]);
 
     useEffect(() => {
-        const timeout = window.setTimeout(() => void carregar(), 120);
+        const timeout = window.setTimeout(() => void carregar(), 180);
         return () => window.clearTimeout(timeout);
     }, [carregar]);
 
     function ciclarFiltroGenero() {
         if (generos.length === 0) return;
-        if (idGeneroFiltro === null) {
-            setIdGeneroFiltro(generos[0].idGenero);
-        } else {
-            const idx = generos.findIndex((g) => g.idGenero === idGeneroFiltro);
-            if (idx === -1 || idx + 1 >= generos.length) {
-                setIdGeneroFiltro(null);
+        setListaFadeOut(true);
+        window.setTimeout(() => {
+            if (idGeneroFiltro === null) {
+                setIdGeneroFiltro(generos[0].idGenero);
             } else {
-                setIdGeneroFiltro(generos[idx + 1].idGenero);
+                const idx = generos.findIndex((g) => g.idGenero === idGeneroFiltro);
+                if (idx === -1 || idx + 1 >= generos.length) {
+                    setIdGeneroFiltro(null);
+                } else {
+                    setIdGeneroFiltro(generos[idx + 1].idGenero);
+                }
             }
-        }
-        setPagina(1);
+            setPagina(1);
+        }, 320);
+    }
+
+    function mudarPaginaComFade(novaPagina: number) {
+        if (novaPagina === pagina) return;
+        setListaFadeOut(true);
+        window.setTimeout(() => {
+            setPagina(novaPagina);
+        }, 320);
     }
 
     function alternarSelecao(idMusica: number) {
@@ -131,7 +146,7 @@ function AdministracaoMusicas() {
 
     return (
         <div
-            className="om-app-shell"
+            className="om-app-shell om-fade-in-page"
             data-node-id="2:6687"
             data-name="Administração de músicas"
         >
@@ -141,9 +156,12 @@ function AdministracaoMusicas() {
                 <Header />
 
                 <main className="om-page-content om-admin-musicas">
-                    <AdminSubnav ativo="musicas" />
+                    <AdminSubnav ativo="musicas" className="om-stagger-1" />
 
-                    <section className="om-admin-musicas__cabecalho" data-node-id="2:6725">
+                    <section
+                        className="om-admin-musicas__cabecalho om-stagger-2"
+                        data-node-id="2:6725"
+                    >
                         <div
                             className="om-admin-musicas__apresentacao"
                             data-node-id="2:6726"
@@ -169,8 +187,14 @@ function AdministracaoMusicas() {
                         />
                     </section>
 
-                    <section className="om-admin-musicas__kpis" data-node-id="2:6733">
-                        <div className="om-admin-musicas__kpi-card" data-node-id="2:6734">
+                    <section
+                        className="om-admin-musicas__kpis om-stagger-3 om-stagger-cards"
+                        data-node-id="2:6733"
+                    >
+                        <div
+                            className="om-admin-musicas__kpi-card om-hover-lift"
+                            data-node-id="2:6734"
+                        >
                             <div className="om-admin-musicas__kpi-info">
                                 <span className="om-admin-musicas__kpi-valor">
                                     {totalExibido}
@@ -184,7 +208,10 @@ function AdministracaoMusicas() {
                             </span>
                         </div>
 
-                        <div className="om-admin-musicas__kpi-card" data-node-id="2:6739">
+                        <div
+                            className="om-admin-musicas__kpi-card om-hover-lift"
+                            data-node-id="2:6739"
+                        >
                             <div className="om-admin-musicas__kpi-info">
                                 <span className="om-admin-musicas__kpi-valor">
                                     {generos.length}
@@ -198,7 +225,10 @@ function AdministracaoMusicas() {
                             </span>
                         </div>
 
-                        <div className="om-admin-musicas__kpi-card" data-node-id="2:6744">
+                        <div
+                            className="om-admin-musicas__kpi-card om-hover-lift"
+                            data-node-id="2:6744"
+                        >
                             <div className="om-admin-musicas__kpi-info">
                                 <span className="om-admin-musicas__kpi-valor">
                                     {estimativaComLetra}
@@ -225,7 +255,10 @@ function AdministracaoMusicas() {
                         </p>
                     ) : null}
 
-                    <section className="om-admin-musicas__gestao" data-node-id="2:6749">
+                    <section
+                        className="om-admin-musicas__gestao om-stagger-4"
+                        data-node-id="2:6749"
+                    >
                         <div className="om-admin-musicas__filtros" data-node-id="2:6750">
                             <div className="om-admin-musicas__busca" data-node-id="2:6751">
                                 <span className="om-admin-musicas__busca-icone">
@@ -235,6 +268,7 @@ function AdministracaoMusicas() {
                                     type="search"
                                     value={busca}
                                     onChange={(e) => {
+                                        setListaFadeOut(true);
                                         setBusca(e.target.value);
                                         setPagina(1);
                                     }}
@@ -256,7 +290,10 @@ function AdministracaoMusicas() {
                             </button>
                         </div>
 
-                        <div className="om-admin-musicas__tabela" data-node-id="2:6760">
+                        <div
+                            className={`om-admin-musicas__tabela om-fade-transition ${listaFadeOut ? "om-is-fading-out" : "om-is-fading-in"}`}
+                            data-node-id="2:6760"
+                        >
                             <div
                                 className="om-admin-musicas__tabela-cabecalho"
                                 data-node-id="2:6761"
@@ -291,83 +328,85 @@ function AdministracaoMusicas() {
                                     Nenhuma música encontrada.
                                 </div>
                             ) : (
-                                musicas.map((musica, idx) => {
-                                    const marcada = selecionadasIds.includes(musica.idMusica);
-                                    const destacada = idx === 0 || marcada;
-                                    const capa = obterCapaMusica(musica.imagemCapa, idx);
+                                <div key={cicloLista} className="om-stagger-rows">
+                                    {musicas.map((musica, idx) => {
+                                        const marcada = selecionadasIds.includes(musica.idMusica);
+                                        const destacada = idx === 0 || marcada;
+                                        const capa = obterCapaMusica(musica.imagemCapa, idx);
 
-                                    return (
-                                        <div
-                                            key={musica.idMusica}
-                                            className={`om-admin-musicas__linha ${destacada ? "om-admin-musicas__linha--destaque" : ""}`}
-                                            data-name="Linha de música"
-                                        >
-                                            <div className="om-admin-musicas__col-check">
-                                                <button
-                                                    type="button"
-                                                    className={`om-admin-musicas__checkbox ${marcada ? "om-admin-musicas__checkbox--marcado" : ""}`}
-                                                    onClick={() =>
-                                                        alternarSelecao(musica.idMusica)
-                                                    }
-                                                    aria-label={`Selecionar ${musica.titulo}`}
-                                                />
-                                            </div>
-
-                                            <div className="om-admin-musicas__musica-info">
-                                                <div className="om-admin-musicas__capa">
-                                                    <img src={capa} alt={musica.titulo} />
+                                        return (
+                                            <div
+                                                key={musica.idMusica}
+                                                className={`om-admin-musicas__linha ${destacada ? "om-admin-musicas__linha--destaque" : ""}`}
+                                                data-name="Linha de música"
+                                            >
+                                                <div className="om-admin-musicas__col-check">
+                                                    <button
+                                                        type="button"
+                                                        className={`om-admin-musicas__checkbox ${marcada ? "om-admin-musicas__checkbox--marcado" : ""}`}
+                                                        onClick={() =>
+                                                            alternarSelecao(musica.idMusica)
+                                                        }
+                                                        aria-label={`Selecionar ${musica.titulo}`}
+                                                    />
                                                 </div>
-                                                <div className="om-admin-musicas__identificacao">
-                                                    <span className="om-admin-musicas__nome">
-                                                        {musica.titulo}
-                                                    </span>
-                                                    <span className="om-admin-musicas__sub">
-                                                        {musica.artista} · Cadastrada no acervo
-                                                    </span>
+
+                                                <div className="om-admin-musicas__musica-info">
+                                                    <div className="om-admin-musicas__capa">
+                                                        <img src={capa} alt={musica.titulo} />
+                                                    </div>
+                                                    <div className="om-admin-musicas__identificacao">
+                                                        <span className="om-admin-musicas__nome">
+                                                            {musica.titulo}
+                                                        </span>
+                                                        <span className="om-admin-musicas__sub">
+                                                            {musica.artista} · Cadastrada no acervo
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <span className="om-admin-musicas__cel-genero">
+                                                    {musica.generos[0]?.nome || "Sem gênero"}
+                                                </span>
+
+                                                <span className="om-admin-musicas__cel-lancamento">
+                                                    {formatarDataBr(musica.dataLancamento)}
+                                                </span>
+
+                                                <span className="om-admin-musicas__cel-duracao">
+                                                    {formatarDuracao(musica.duracao, false)}
+                                                </span>
+
+                                                <div className="om-admin-musicas__acoes">
+                                                    <Link
+                                                        to={`/musicas/${musica.idMusica}`}
+                                                        className="om-admin-musicas__acao-btn"
+                                                        aria-label={`Visualizar ${musica.titulo}`}
+                                                    >
+                                                        <img src={eyeIcon} alt="" />
+                                                    </Link>
+                                                    <Link
+                                                        to={`/musicas/editar/${musica.idMusica}`}
+                                                        className="om-admin-musicas__acao-btn"
+                                                        aria-label={`Editar ${musica.titulo}`}
+                                                    >
+                                                        <img src={pencilIcon} alt="" />
+                                                    </Link>
+                                                    <button
+                                                        type="button"
+                                                        className="om-admin-musicas__acao-btn"
+                                                        aria-label={`Excluir ${musica.titulo}`}
+                                                        onClick={() =>
+                                                            setMusicaParaExcluir(musica)
+                                                        }
+                                                    >
+                                                        <img src={trashIcon} alt="" />
+                                                    </button>
                                                 </div>
                                             </div>
-
-                                            <span className="om-admin-musicas__cel-genero">
-                                                {musica.generos[0]?.nome || "Sem gênero"}
-                                            </span>
-
-                                            <span className="om-admin-musicas__cel-lancamento">
-                                                {formatarDataBr(musica.dataLancamento)}
-                                            </span>
-
-                                            <span className="om-admin-musicas__cel-duracao">
-                                                {formatarDuracao(musica.duracao, false)}
-                                            </span>
-
-                                            <div className="om-admin-musicas__acoes">
-                                                <Link
-                                                    to={`/musicas/${musica.idMusica}`}
-                                                    className="om-admin-musicas__acao-btn"
-                                                    aria-label={`Visualizar ${musica.titulo}`}
-                                                >
-                                                    <img src={eyeIcon} alt="" />
-                                                </Link>
-                                                <Link
-                                                    to={`/musicas/editar/${musica.idMusica}`}
-                                                    className="om-admin-musicas__acao-btn"
-                                                    aria-label={`Editar ${musica.titulo}`}
-                                                >
-                                                    <img src={pencilIcon} alt="" />
-                                                </Link>
-                                                <button
-                                                    type="button"
-                                                    className="om-admin-musicas__acao-btn"
-                                                    aria-label={`Excluir ${musica.titulo}`}
-                                                    onClick={() =>
-                                                        setMusicaParaExcluir(musica)
-                                                    }
-                                                >
-                                                    <img src={trashIcon} alt="" />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    );
-                                })
+                                        );
+                                    })}
+                                </div>
                             )}
 
                             <div
@@ -384,7 +423,9 @@ function AdministracaoMusicas() {
                                     <button
                                         type="button"
                                         className="om-admin-musicas__pag-btn"
-                                        onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                                        onClick={() =>
+                                            mudarPaginaComFade(Math.max(1, pagina - 1))
+                                        }
                                         disabled={pagina <= 1}
                                     >
                                         Anterior
@@ -396,7 +437,9 @@ function AdministracaoMusicas() {
                                         type="button"
                                         className="om-admin-musicas__pag-btn"
                                         onClick={() =>
-                                            setPagina((p) => Math.min(totalPaginas, p + 1))
+                                            mudarPaginaComFade(
+                                                Math.min(totalPaginas, pagina + 1),
+                                            )
                                         }
                                         disabled={pagina >= totalPaginas}
                                     >

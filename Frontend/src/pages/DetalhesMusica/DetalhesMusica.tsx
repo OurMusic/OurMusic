@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import {
+    Fragment,
+    useCallback,
+    useEffect,
+    useState,
+    type CSSProperties,
+    type FormEvent,
+} from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Header from "../../components/header/Header";
@@ -225,7 +232,11 @@ function DetalhesMusica() {
     const listaComentarios = [...comentariosApi, ...comentariosBase];
 
     return (
-        <div className="om-app-shell" data-node-id="52:2" data-name="Detalhes da música">
+        <div
+            className="om-app-shell om-fade-in-page"
+            data-node-id="52:2"
+            data-name="Detalhes da música"
+        >
             <Sidebar itemAtivo="catalogo" />
 
             <div className="om-main-area">
@@ -234,7 +245,7 @@ function DetalhesMusica() {
                 <main className="om-page-content om-detalhes">
                     <Link
                         to="/catalogo"
-                        className="om-detalhes__voltar"
+                        className="om-detalhes__voltar om-stagger-1"
                         aria-label="Voltar ao catálogo"
                         data-node-id="2:6612"
                     >
@@ -248,11 +259,13 @@ function DetalhesMusica() {
                     ) : null}
 
                     {carregando && !musica ? (
-                        <p className="om-detalhes__estado">Carregando detalhes da música...</p>
+                        <p className="om-detalhes__estado om-stagger-2">
+                            Carregando detalhes da música...
+                        </p>
                     ) : musica ? (
-                        <>
+                        <Fragment key={musica.idMusica}>
                             <section
-                                className="om-detalhes__identidade"
+                                className="om-detalhes__identidade om-stagger-1"
                                 data-node-id="2:6615"
                                 data-name="Identidade da música"
                             >
@@ -426,7 +439,7 @@ function DetalhesMusica() {
 
                             <section
                                 id="letra"
-                                className="om-detalhes__informacoes"
+                                className="om-detalhes__informacoes om-stagger-2"
                                 data-node-id="52:88"
                                 data-name="Informações detalhadas"
                             >
@@ -468,7 +481,10 @@ function DetalhesMusica() {
                                     </div>
                                 </div>
 
-                                <aside className="om-detalhes__ficha" data-node-id="2:6646">
+                                <aside
+                                    className="om-detalhes__ficha om-hover-lift"
+                                    data-node-id="2:6646"
+                                >
                                     <h3 className="om-detalhes__ficha-titulo" data-node-id="2:6647">
                                         Dados do banco
                                     </h3>
@@ -505,7 +521,7 @@ function DetalhesMusica() {
                             </section>
 
                             <section
-                                className="om-detalhes__comentarios-card"
+                                className="om-detalhes__comentarios-card om-stagger-3"
                                 data-node-id="39:2"
                                 data-name="Caixa de comentários"
                             >
@@ -597,7 +613,7 @@ function DetalhesMusica() {
                                 </div>
 
                                 <div
-                                    className="om-detalhes__comentarios-lista"
+                                    className="om-detalhes__comentarios-lista om-stagger-rows"
                                     data-node-id="39:19"
                                 >
                                     {listaComentarios.length === 0 ? (
@@ -660,7 +676,7 @@ function DetalhesMusica() {
                             </section>
 
                             <section
-                                className="om-detalhes__relacionadas"
+                                className="om-detalhes__relacionadas om-stagger-4"
                                 data-node-id="2:6663"
                                 data-name="Músicas relacionadas"
                             >
@@ -684,14 +700,14 @@ function DetalhesMusica() {
                                 </div>
 
                                 <div
-                                    className="om-detalhes__sugestoes"
+                                    className="om-detalhes__sugestoes om-stagger-cards"
                                     data-node-id="2:6667"
                                 >
                                     {relacionadas.map((rel, idx) => (
                                         <Link
                                             key={rel.idMusica}
                                             to={`/musicas/${rel.idMusica}`}
-                                            className="om-detalhes__sugestao"
+                                            className="om-detalhes__sugestao om-hover-lift"
                                         >
                                             <div className="om-detalhes__sugestao-capa">
                                                 <img
@@ -717,7 +733,7 @@ function DetalhesMusica() {
                                     ))}
                                 </div>
                             </section>
-                        </>
+                        </Fragment>
                     ) : null}
 
                     <ModalConfirmacao
