@@ -6,8 +6,9 @@ import AdminSubnav from "../../components/adminSubnav/AdminSubnav";
 import Botao from "../../components/botao/Botao";
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
 import { generoService, musicaService } from "../../services/ourMusicService";
-import { getApiErrorMessage } from "../../services/api";
+import { ApiError, getApiErrorMessage } from "../../services/api";
 import type { Genero, MusicaResumo } from "../../types/api";
+import { GENEROS_DEMO, MUSICAS_DEMO } from "../../utils/demoCatalog";
 import { obterCapaMusica } from "../../utils/formatters";
 import plusIcon from "../../assets/icons/plus.svg";
 import discStat from "../../assets/icons/disc-stat.svg";
@@ -19,8 +20,8 @@ import "./Generos.css";
 
 function Generos() {
     const navigate = useNavigate();
-    const { perfil } = useAuth();
-    const administrador = perfilEhAdministrador(perfil);
+    const { perfil, autenticado } = useAuth();
+    const administrador = autenticado && perfilEhAdministrador(perfil);
     const [generos, setGeneros] = useState<Genero[]>([]);
     const [musicas, setMusicas] = useState<MusicaResumo[]>([]);
     const [busca, setBusca] = useState("");
@@ -43,13 +44,18 @@ function Generos() {
             setGeneros(listaGeneros);
             setMusicas(respostaMusicas.items);
         } catch (error) {
-            setErro(getApiErrorMessage(error));
+            if (!autenticado && error instanceof ApiError && error.status === 401) {
+                setGeneros(GENEROS_DEMO);
+                setMusicas(MUSICAS_DEMO);
+            } else {
+                setErro(getApiErrorMessage(error));
+            }
         } finally {
             setCarregando(false);
             setListaFadeOut(false);
             setCicloLista((c) => c + 1);
         }
-    }, []);
+    }, [autenticado]);
 
     useEffect(() => {
         const timeout = window.setTimeout(() => void carregar(), 0);

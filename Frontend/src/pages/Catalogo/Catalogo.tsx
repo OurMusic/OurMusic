@@ -6,8 +6,9 @@ import CardMusica from "../../components/cardMusica/CardMusica";
 import { useAuth } from "../../context/auth";
 import { usePlayer } from "../../context/player";
 import { generoService, musicaService } from "../../services/ourMusicService";
-import { getApiErrorMessage } from "../../services/api";
+import { ApiError, getApiErrorMessage } from "../../services/api";
 import type { Genero, MusicaResumo } from "../../types/api";
+import { GENEROS_DEMO, MUSICAS_DEMO } from "../../utils/demoCatalog";
 import {
     CAPAS_PADRAO,
     formatarDuracao,
@@ -62,7 +63,7 @@ const DESTAQUES_EDITORIAIS = [
 ];
 
 function Catalogo() {
-    const { usuario } = useAuth();
+    const { usuario, autenticado } = useAuth();
     const { definirFila } = usePlayer();
     const [searchParams, setSearchParams] = useSearchParams();
     const idGeneroParamRaw = searchParams.get("idGenero");
@@ -99,10 +100,12 @@ function Catalogo() {
         try {
             const lista = await generoService.listar();
             setGeneros(lista);
-        } catch {
-            // Mantém lista complementar caso falhe
+        } catch (error) {
+            if (!autenticado && error instanceof ApiError && error.status === 401) {
+                setGeneros(GENEROS_DEMO);
+            }
         }
-    }, []);
+    }, [autenticado]);
 
     const carregarMusicas = useCallback(async () => {
         setCarregando(true);
@@ -121,13 +124,33 @@ function Catalogo() {
                 setTotalGeral(resposta.total);
             }
         } catch (error) {
-            setErro(getApiErrorMessage(error));
+            if (!autenticado && error instanceof ApiError && error.status === 401) {
+                const termo = busca.trim().toLowerCase();
+                const filtradas = MUSICAS_DEMO.filter((m) => {
+                    const bateGenero =
+                        !idGeneroSelecionado ||
+                        m.generos.some((g) => g.idGenero === idGeneroSelecionado);
+                    const bateBusca =
+                        !termo ||
+                        m.titulo.toLowerCase().includes(termo) ||
+                        m.artista.toLowerCase().includes(termo);
+                    return bateGenero && bateBusca;
+                });
+                setMusicas(filtradas);
+                definirFila(filtradas);
+                setTotal(filtradas.length);
+                if (!termo && !idGeneroSelecionado) {
+                    setTotalGeral(MUSICAS_DEMO.length);
+                }
+            } else {
+                setErro(getApiErrorMessage(error));
+            }
         } finally {
             setCarregando(false);
             setGradeFadeOut(false);
             setCicloGrade((c) => c + 1);
         }
-    }, [pagina, tamanhoPagina, busca, idGeneroSelecionado, definirFila]);
+    }, [pagina, tamanhoPagina, busca, idGeneroSelecionado, definirFila, autenticado]);
 
     useEffect(() => {
         const timeout = window.setTimeout(() => void carregarGeneros(), 0);
@@ -206,7 +229,15 @@ function Catalogo() {
             <Sidebar modo="descoberta" itemAtivo="catalogo" />
 
             <div className="om-main-area">
-                <Header />
+                <Header
+                    buscaValor={busca}
+                    buscaPlaceholder="Buscar músicas pelo título..."
+                    onBuscaChange={(valor) => {
+                        setGradeFadeOut(true);
+                        setBusca(valor);
+                        setPaginacaoEstado({ filtro: filtroChave, pagina: 1 });
+                    }}
+                />
 
                 <main className="om-page-content om-catalogo">
                     <section
@@ -214,9 +245,11 @@ function Catalogo() {
                         data-node-id="2:6458"
                     >
                         <div className="om-catalogo__saudacao" data-node-id="2:6459">
-                            <p className="om-catalogo__boas-vindas" data-node-id="2:6460">
-                                BOM TE VER POR AQUI, {primeiroNome}
-                            </p>
+                            {autenticado ? (
+                                <p className="om-catalogo__boas-vindas" data-node-id="2:6460">
+                                    BOM TE VER POR AQUI, {primeiroNome}
+                                </p>
+                            ) : null}
                             <h1 className="om-catalogo__titulo" data-node-id="2:6461">
                                 Seu próximo som favorito.
                             </h1>
@@ -313,7 +346,10 @@ function Catalogo() {
                         className="om-catalogo__pesquisa-generos om-stagger-3"
                         data-node-id="2:6477"
                     >
-                        <div className="om-catalogo__busca-wrapper" data-node-id="2:6478">
+                        <div
+                            className="om-catalogo__busca-wrapper om-only-mobile"
+                            data-node-id="2:6478"
+                        >
                             <div className="om-catalogo__busca" data-node-id="2:6479">
                                 <span className="om-catalogo__busca-icone">
                                     <img src={searchIcon} alt="" />

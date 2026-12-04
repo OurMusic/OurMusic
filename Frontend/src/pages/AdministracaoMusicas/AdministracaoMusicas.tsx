@@ -153,7 +153,15 @@ function AdministracaoMusicas() {
             <Sidebar itemAtivo="admin-musicas" />
 
             <div className="om-main-area">
-                <Header />
+                <Header
+                    buscaValor={busca}
+                    buscaPlaceholder="Pesquisar música por título..."
+                    onBuscaChange={(valor) => {
+                        setListaFadeOut(true);
+                        setBusca(valor);
+                        setPagina(1);
+                    }}
+                />
 
                 <main className="om-page-content om-admin-musicas">
                     <AdminSubnav ativo="musicas" className="om-stagger-1" />
@@ -260,7 +268,10 @@ function AdministracaoMusicas() {
                         data-node-id="2:6749"
                     >
                         <div className="om-admin-musicas__filtros" data-node-id="2:6750">
-                            <div className="om-admin-musicas__busca" data-node-id="2:6751">
+                            <div
+                                className="om-admin-musicas__busca om-only-mobile"
+                                data-node-id="2:6751"
+                            >
                                 <span className="om-admin-musicas__busca-icone">
                                     <img src={searchIcon} alt="" />
                                 </span>

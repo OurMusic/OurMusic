@@ -82,7 +82,7 @@ axiosInstance.interceptors.response.use(
         const status = motivo.response?.status;
         const data = motivo.response?.data as ValidationProblem | undefined;
 
-        if (status === 401) {
+        if (status === 401 && readToken()) {
             localStorage.removeItem(SESSION_STORAGE_KEY);
             window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
         }

@@ -13,8 +13,9 @@ import ModalConfirmacao from "../../components/modalConfirmacao/ModalConfirmacao
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
 import { usePlayer } from "../../context/player";
 import { comentarioService, musicaService } from "../../services/ourMusicService";
-import { getApiErrorMessage } from "../../services/api";
+import { ApiError, getApiErrorMessage } from "../../services/api";
 import type { Comentario, Musica, MusicaResumo } from "../../types/api";
+import { MUSICAS_DEMO } from "../../utils/demoCatalog";
 import { extrairYouTubeId } from "../../utils/youtube";
 import {
     formatarDataBr,
@@ -59,7 +60,7 @@ function DetalhesMusica() {
     const { id = "" } = useParams();
     const location = useLocation();
     const navigate = useNavigate();
-    const { usuario, perfil } = useAuth();
+    const { usuario, perfil, autenticado } = useAuth();
     const isAdmin = perfilEhAdministrador(perfil);
     const {
         musicaAtual,
@@ -109,11 +110,27 @@ function DetalhesMusica() {
                 setErroComentario(getApiErrorMessage(error));
             }
         } catch (error) {
-            setErro(getApiErrorMessage(error));
+            if (!autenticado && error instanceof ApiError && error.status === 401) {
+                const detalheDemo =
+                    MUSICAS_DEMO.find((item) => String(item.idMusica) === String(id)) ??
+                    MUSICAS_DEMO[0];
+                setMusica(detalheDemo);
+                setRelacionadas(
+                    MUSICAS_DEMO.filter((item) => item.idMusica !== detalheDemo.idMusica).slice(
+                        0,
+                        3,
+                    ),
+                );
+                carregarMusicaSemTocar(detalheDemo, MUSICAS_DEMO);
+                setComentarios([]);
+                setErroComentario("");
+            } else {
+                setErro(getApiErrorMessage(error));
+            }
         } finally {
             setCarregando(false);
         }
-    }, [id, carregarMusicaSemTocar]);
+    }, [id, carregarMusicaSemTocar, autenticado]);
 
     useEffect(() => {
         const timeout = window.setTimeout(() => void carregar(), 0);
@@ -145,6 +162,10 @@ function DetalhesMusica() {
 
     async function publicarComentario(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (!autenticado) {
+            navigate("/login", { state: { from: location.pathname } });
+            return;
+        }
         const textoLimpo = novoComentario.trim();
         if (!textoLimpo || !musica || publicandoComentario) return;
 
@@ -174,7 +195,8 @@ function DetalhesMusica() {
     const temLetra = Boolean(musica?.letra && musica.letra.trim());
     const iniciaisUsuario = obterIniciais(usuario?.nome || "Ana Costa");
     const podeGerenciar = Boolean(
-        musica &&
+        autenticado &&
+            musica &&
             (isAdmin ||
                 musica.idUsuario === undefined ||
                 musica.idUsuario === usuario?.idUsuario),

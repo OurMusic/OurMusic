@@ -17,14 +17,7 @@ function AppRoutes() {
         <Routes>
             <Route path="/login" element={<Login />} />
 
-            <Route
-                path="/catalogo"
-                element={
-                    <ProtectedRoute>
-                        <Catalogo />
-                    </ProtectedRoute>
-                }
-            />
+            <Route path="/catalogo" element={<Catalogo />} />
 
             <Route
                 path="/home"
@@ -49,14 +42,7 @@ function AppRoutes() {
                 }
             />
 
-            <Route
-                path="/musicas/:id"
-                element={
-                    <ProtectedRoute>
-                        <DetalhesMusica />
-                    </ProtectedRoute>
-                }
-            />
+            <Route path="/musicas/:id" element={<DetalhesMusica />} />
 
             <Route
                 path="/perfil"
@@ -85,14 +71,7 @@ function AppRoutes() {
                 }
             />
 
-            <Route
-                path="/generos"
-                element={
-                    <ProtectedRoute>
-                        <Generos />
-                    </ProtectedRoute>
-                }
-            />
+            <Route path="/generos" element={<Generos />} />
 
             <Route
                 path="/generos/novo"

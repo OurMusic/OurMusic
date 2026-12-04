@@ -291,6 +291,20 @@ a {
   animation: om-fade-in-up-soft 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.om-only-mobile {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .om-only-desktop {
+    display: none !important;
+  }
+
+  .om-only-mobile {
+    display: flex !important;
+  }
+}
+
 @media (max-width: 900px) {
   .om-app-shell {
     flex-direction: column;

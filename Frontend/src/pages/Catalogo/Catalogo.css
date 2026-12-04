@@ -51,10 +51,6 @@
   animation-delay: 1070ms;
 }
 
-.om-only-mobile {
-  display: none !important;
-}
-
 .om-catalogo__apresentacao {
   display: flex;
   align-items: flex-end;
@@ -458,14 +454,6 @@
 }
 
 @media (max-width: 900px) {
-  .om-only-desktop {
-    display: none !important;
-  }
-
-  .om-only-mobile {
-    display: flex !important;
-  }
-
   .om-catalogo__apresentacao {
     flex-direction: column;
     align-items: flex-start;
