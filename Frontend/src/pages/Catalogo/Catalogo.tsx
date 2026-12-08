@@ -34,8 +34,7 @@ const GENEROS_FIGMA_COMPLEMENTARES = [
 
 const DESTAQUES_EDITORIAIS = [
     {
-        seloDesktop: "DESTAQUE DO CATÁLOGO",
-        seloMobile: "NO RADAR / MPB",
+        seloMobile: "DESTAQUE DO CATÁLOGO",
         titulo: "Deixe o som te levar.",
         descricao:
             "Explore as músicas disponíveis, filtre por gênero musical, pesquise pelo título e acesse os detalhes completos.",
@@ -43,8 +42,7 @@ const DESTAQUES_EDITORIAIS = [
         capa: CAPAS_PADRAO[0],
     },
     {
-        seloDesktop: "CURADORIA OURMUSIC",
-        seloMobile: "EM ALTA / TRIBAL",
+        seloMobile: "CURADORIA OURMUSIC",
         titulo: "Novas frequências no ar.",
         descricao:
             "Descubra faixas selecionadas do acervo, navegue pelos gêneros e acompanhe a ficha técnica e letra de cada obra.",
@@ -52,8 +50,7 @@ const DESTAQUES_EDITORIAIS = [
         capa: CAPAS_PADRAO[1],
     },
     {
-        seloDesktop: "SELEÇÃO DA SEMANA",
-        seloMobile: "ESCOLHA / SERTANEJO",
+        seloMobile: "SELEÇÃO DA SEMANA",
         titulo: "Cada faixa, uma história.",
         descricao:
             "Use a busca rápida por título ou selecione um gênero abaixo para filtrar o catálogo em tempo real.",
@@ -267,13 +264,11 @@ function Catalogo() {
                             className={`om-catalogo__destaque-chamada om-fade-transition ${destaqueFadeOut ? "om-is-fading-out" : "om-is-fading-in"}`}
                             data-node-id="2:6464"
                         >
-                            <p className="om-catalogo__destaque-selo" data-node-id="2:6465">
-                                <span className="om-only-desktop">
-                                    {slideEditorial.seloDesktop}
-                                </span>
-                                <span className="om-only-mobile">
-                                    {slideEditorial.seloMobile}
-                                </span>
+                            <p
+                                className="om-catalogo__destaque-selo om-only-mobile"
+                                data-node-id="2:6465"
+                            >
+                                {slideEditorial.seloMobile}
                             </p>
                             <h2
                                 className="om-catalogo__destaque-titulo"

@@ -241,7 +241,7 @@ function MeuPerfil() {
                                     data-node-id={ehAdmin ? "21:845" : "21:651"}
                                 >
                                     <p
-                                        className="om-perfil__contexto"
+                                        className={`om-perfil__contexto ${ehAdmin ? "om-only-mobile" : ""}`.trim()}
                                         data-node-id={ehAdmin ? "21:846" : "21:652"}
                                     >
                                         SUA CONTA
@@ -253,7 +253,7 @@ function MeuPerfil() {
                                         Meu perfil
                                     </h1>
                                     <p
-                                        className="om-perfil__subtitulo"
+                                        className={`om-perfil__subtitulo ${ehAdmin || minhasMusicas.length > 0 ? "om-only-mobile" : ""}`.trim()}
                                         data-node-id={ehAdmin ? "21:848" : "21:654"}
                                     >
                                         Seu espaço na OurMusic. Veja suas informações e
@@ -484,12 +484,14 @@ function MeuPerfil() {
                                         data-node-id={minhasMusicas.length > 0 ? "122:93" : "122:186"}
                                     >
                                         <div className="om-perfil__minhas-apresentacao">
-                                            <p
-                                                className="om-perfil__minhas-contexto"
-                                                data-node-id="122:95"
-                                            >
-                                                SEU REPERTÓRIO NA PLATAFORMA
-                                            </p>
+                                            {minhasMusicas.length === 0 ? (
+                                                <p
+                                                    className="om-perfil__minhas-contexto"
+                                                    data-node-id="122:95"
+                                                >
+                                                    SEU REPERTÓRIO NA PLATAFORMA
+                                                </p>
+                                            ) : null}
                                             <div className="om-perfil__minhas-titulo-linha">
                                                 <h2
                                                     className="om-perfil__minhas-titulo"
@@ -498,7 +500,7 @@ function MeuPerfil() {
                                                     Músicas cadastradas por você
                                                 </h2>
                                                 <span
-                                                    className={`om-perfil__minhas-badge ${minhasMusicas.length > 0 ? "om-perfil__minhas-badge--ativo" : ""}`}
+                                                    className={`om-perfil__minhas-badge ${minhasMusicas.length > 0 ? "om-perfil__minhas-badge--ativo om-only-mobile" : ""}`.trim()}
                                                     data-node-id="122:98"
                                                 >
                                                     {minhasMusicas.length}{" "}
@@ -752,7 +754,7 @@ function MeuPerfil() {
                                 </h1>
 
                                 <p
-                                    className="om-perfil__subtitulo"
+                                    className="om-perfil__subtitulo om-only-mobile"
                                     data-node-id={ehAdmin ? "21:942" : "21:747"}
                                 >
                                     Mantenha seus dados atualizados e sua conta segura.

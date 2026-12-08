@@ -2,7 +2,7 @@ import "./ModalConfirmacao.css";
 import iconeTrashModal from "../../assets/icons/trash-2-modal.svg";
 import iconeTrashBtn from "../../assets/icons/trash-2-btn.svg";
 import iconeX from "../../assets/icons/x.svg";
-import capaPadrao from "../../assets/capa-1.png";
+import capaPadrao from "../../assets/capa-musica-padrao.png";
 
 interface ModalConfirmacaoProps {
     show: boolean;

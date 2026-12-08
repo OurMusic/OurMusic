@@ -299,7 +299,10 @@ function DetalhesMusica() {
                                 </div>
 
                                 <div className="om-detalhes__apresentacao" data-node-id="2:6617">
-                                    <div className="om-detalhes__classificacao" data-node-id="2:6618">
+                                    <div
+                                        className="om-detalhes__classificacao om-only-mobile"
+                                        data-node-id="2:6618"
+                                    >
                                         <span className="om-detalhes__badge-ano" data-node-id="2:6619">
                                             {obterAnoLancamento(musica.dataLancamento)}
                                         </span>

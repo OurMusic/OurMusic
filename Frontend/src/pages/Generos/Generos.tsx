@@ -138,7 +138,10 @@ function Generos() {
                             data-node-id={administrador ? "13:50" : "67:62"}
                         >
                             {administrador ? (
-                                <p className="om-generos__contexto" data-node-id="13:51">
+                                <p
+                                    className="om-generos__contexto om-only-mobile"
+                                    data-node-id="13:51"
+                                >
                                     GESTÃO DE GÊNEROS
                                 </p>
                             ) : null}
@@ -149,7 +152,7 @@ function Generos() {
                                 Gêneros musicais
                             </h1>
                             <p
-                                className="om-generos__descricao"
+                                className="om-generos__descricao om-only-mobile"
                                 data-node-id={administrador ? "13:53" : "67:65"}
                             >
                                 {administrador

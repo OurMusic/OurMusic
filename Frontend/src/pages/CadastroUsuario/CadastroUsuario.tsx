@@ -21,7 +21,6 @@ import chevronDown from "../../assets/icons/chevron-down.svg";
 import trashBtnIcon from "../../assets/icons/trash-2-btn.svg";
 import checkBtnIcon from "../../assets/icons/check-btn.svg";
 import identificacaoUsuario from "../../assets/identificacao-usuario.png";
-import capaPadrao from "../../assets/capa-1.png";
 import "./CadastroUsuario.css";
 
 interface FormularioUsuarioState {
@@ -192,7 +191,7 @@ function CadastroUsuario() {
     }
 
     const imagemExibida = previewImagem || identificacaoUsuario;
-    const imagemModal = previewImagem || capaPadrao;
+    const imagemModal = previewImagem || identificacaoUsuario;
 
     return (
         <div

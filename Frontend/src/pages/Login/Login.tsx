@@ -81,6 +81,7 @@ function Login() {
     const [senha, setSenha] = useState("admin123");
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [erro, setErro] = useState("");
+    const [avisoRecuperacao, setAvisoRecuperacao] = useState(false);
     const [enviando, setEnviando] = useState(false);
 
     // Estado único sincronizado para transição de imagem e texto do manifesto
@@ -208,7 +209,7 @@ function Login() {
                     data-name="Formulário de entrada"
                 >
                     <div className="om-login__boas-vindas" data-node-id="2:6387">
-                        <p className="om-login__contexto" data-node-id="2:6388">
+                        <p className="om-login__contexto om-only-mobile" data-node-id="2:6388">
                             ACESSO À PLATAFORMA
                         </p>
                         <h2 className="om-login__titulo" data-node-id="2:6389">
@@ -278,6 +279,22 @@ function Login() {
                         disabled={enviando}
                         data-node-id="2:6408"
                     />
+
+                    <button
+                        type="button"
+                        className="om-login__botao-esqueci"
+                        onClick={() => setAvisoRecuperacao((atual) => !atual)}
+                        data-node-id="142:2"
+                    >
+                        <span data-node-id="142:5">Esqueci minha senha</span>
+                    </button>
+
+                    {avisoRecuperacao ? (
+                        <p className="om-login__recuperacao-aviso" role="status">
+                            Para redefinir sua senha, entre em contato com um administrador da
+                            plataforma OurMusic para atualizar o acesso da sua conta.
+                        </p>
+                    ) : null}
 
                     {erro ? (
                         <p className="om-alert om-alert-error" role="alert">

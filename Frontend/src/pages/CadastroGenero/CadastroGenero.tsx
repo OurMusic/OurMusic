@@ -13,7 +13,7 @@ import Campo from "../../components/campo/Campo";
 import Botao from "../../components/botao/Botao";
 import { generoService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
-import { obterCapaMusica } from "../../utils/formatters";
+import capaGeneroPadrao from "../../assets/capa-genero-padrao.jpg";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
 import uploadIcon from "../../assets/icons/upload.svg";
 import checkBtnIcon from "../../assets/icons/check-btn.svg";
@@ -128,8 +128,7 @@ function CadastroGenero() {
         }
     }
 
-    const capaExibida =
-        previewImagem || obterCapaMusica(null, id ? Math.max(0, Number(id) - 1) : 0);
+    const capaExibida = previewImagem || capaGeneroPadrao;
 
     return (
         <div
