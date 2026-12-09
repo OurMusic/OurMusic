@@ -3,32 +3,29 @@
 }
 
 /* Cascata específica das pílulas de gênero e cards da grade do Catálogo */
-.om-catalogo__generos-lista .om-catalogo__genero-pill {
+.om-catalogo__generos-rapidos .om-catalogo__genero-pill {
   animation: om-fade-in-up 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.om-catalogo__generos-lista .om-catalogo__genero-pill:nth-child(1) {
+.om-catalogo__generos-rapidos .om-catalogo__genero-pill:nth-child(1) {
   animation-delay: 1120ms;
 }
-.om-catalogo__generos-lista .om-catalogo__genero-pill:nth-child(2) {
+.om-catalogo__generos-rapidos .om-catalogo__genero-pill:nth-child(2) {
   animation-delay: 1240ms;
 }
-.om-catalogo__generos-lista .om-catalogo__genero-pill:nth-child(3) {
+.om-catalogo__generos-rapidos .om-catalogo__genero-pill:nth-child(3) {
   animation-delay: 1360ms;
 }
-.om-catalogo__generos-lista .om-catalogo__genero-pill:nth-child(4) {
+.om-catalogo__generos-rapidos .om-catalogo__genero-pill:nth-child(4) {
   animation-delay: 1480ms;
 }
-.om-catalogo__generos-lista .om-catalogo__genero-pill:nth-child(5) {
+.om-catalogo__generos-rapidos .om-catalogo__genero-pill:nth-child(5) {
   animation-delay: 1600ms;
 }
-.om-catalogo__generos-lista .om-catalogo__genero-pill:nth-child(6) {
+.om-catalogo__generos-rapidos .om-catalogo__genero-pill:nth-child(6) {
   animation-delay: 1720ms;
 }
-.om-catalogo__generos-lista .om-catalogo__genero-pill:nth-child(7) {
+.om-catalogo__generos-rapidos .om-catalogo__genero-pill:nth-child(7) {
   animation-delay: 1840ms;
-}
-.om-catalogo__generos-lista .om-catalogo__genero-pill:nth-child(8) {
-  animation-delay: 1960ms;
 }
 
 .om-catalogo__grade .card-musica {
@@ -110,14 +107,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
-}
-
-.om-catalogo__destaque-selo {
-  margin: 0;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1.8px;
-  color: #b7e887;
 }
 
 .om-catalogo__destaque-titulo {
@@ -208,9 +197,11 @@
 }
 
 .om-catalogo__pesquisa-generos {
+  position: relative;
+  z-index: 40;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   width: 100%;
 }
 
@@ -254,12 +245,197 @@
   color: #a2ada3;
 }
 
-.om-catalogo__generos-lista {
+.om-catalogo__generos-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.om-catalogo__generos-rapidos {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.om-catalogo__generos-rapidos::-webkit-scrollbar {
+  display: none;
+}
+
+.om-catalogo__generos-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.om-catalogo__genero-dropdown-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 100px;
+  background: #191d1a;
+  border: 1px solid #303831;
+  color: #f2f4ed;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.om-catalogo__genero-dropdown-btn:hover,
+.om-catalogo__genero-dropdown-btn--aberto {
+  border-color: #b7e887;
+  background: #1f2620;
+}
+
+.om-catalogo__genero-dropdown-btn--ativo {
+  background: #253b24;
+  border-color: #b7e887;
+  color: #b7e887;
+  font-weight: 600;
+}
+
+.om-catalogo__genero-dropdown-icone {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.om-catalogo__genero-dropdown-seta {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 200ms ease;
+}
+
+.om-catalogo__genero-dropdown-seta--aberta {
+  transform: rotate(180deg);
+}
+
+.om-catalogo__genero-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 268px;
+  background: #141815;
+  border: 1px solid #303831;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 120;
+  animation: om-fade-in-up-soft 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.om-catalogo__genero-popover-busca {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #101311;
+  border: 1px solid #303831;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.om-catalogo__genero-popover-busca:focus-within {
+  border-color: #b7e887;
+}
+
+.om-catalogo__genero-popover-busca img {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.om-catalogo__genero-popover-busca input {
+  flex: 1 1 0;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f2f4ed;
+  font-size: 12px;
+}
+
+.om-catalogo__genero-popover-busca input::placeholder {
+  color: #748176;
+}
+
+.om-catalogo__genero-popover-lista {
+  max-height: 252px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #303831 transparent;
+}
+
+.om-catalogo__genero-popover-lista::-webkit-scrollbar {
+  width: 5px;
+}
+
+.om-catalogo__genero-popover-lista::-webkit-scrollbar-thumb {
+  background: #303831;
+  border-radius: 999px;
+}
+
+.om-catalogo__genero-opcao {
   width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #cad6c8;
+  font-size: 13px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.om-catalogo__genero-opcao:hover {
+  background: #222823;
+  color: #f2f4ed;
+}
+
+.om-catalogo__genero-opcao--ativo,
+.om-catalogo__genero-opcao--ativo:hover {
+  background: #253b24;
+  color: #b7e887;
+  font-weight: 600;
+}
+
+.om-catalogo__genero-opcao-ponto {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #b7e887;
+  flex-shrink: 0;
+}
+
+.om-catalogo__genero-popover-vazio {
+  margin: 0;
+  padding: 12px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: #748176;
 }
 
 .om-catalogo__genero-pill {
@@ -298,6 +474,8 @@
 }
 
 .om-catalogo__resultados {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -484,11 +662,6 @@
     gap: 12px;
   }
 
-  .om-catalogo__destaque-selo {
-    font-size: 9px;
-    letter-spacing: 1px;
-  }
-
   .om-catalogo__destaque-titulo {
     font-size: 23px;
     letter-spacing: -0.6px;
@@ -516,11 +689,31 @@
     border-radius: 7px;
   }
 
+  .om-catalogo__generos-barra {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
   .om-catalogo__genero-pill {
     height: 32px;
     padding: 0 14px;
     font-size: 11px;
     font-weight: 500;
+  }
+
+  .om-catalogo__genero-dropdown-btn {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    justify-content: space-between;
+  }
+
+  .om-catalogo__genero-popover {
+    left: 0;
+    right: 0;
+    width: 100%;
   }
 
   .om-catalogo__resultados-resumo {

@@ -24,10 +24,12 @@ public class GeneroController : ControllerBase
     /// Lista todos os gêneros em ordem de nome (qualquer usuário autenticado).
     /// </summary>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Listar() =>
         Ok((await _generoRepository.Listar()).Select(GeneroRespostaDTO.Converter));
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<IActionResult> BuscarPorId(int id)
     {
         var genero = await _generoRepository.BuscarPorId(id);

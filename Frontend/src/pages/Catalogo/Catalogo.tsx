@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Header from "../../components/header/Header";
@@ -19,22 +19,23 @@ import {
 import arrowUpRightDark from "../../assets/icons/arrow-up-right-dark.svg";
 import arrowUpRightGreen from "../../assets/icons/arrow-up-right-green.svg";
 import searchIcon from "../../assets/icons/search.svg";
+import chevronDown from "../../assets/icons/chevron-down.svg";
 import chevronRight from "../../assets/icons/chevron-right.svg";
+import tagIcon from "../../assets/icons/tag.svg";
+import tagActive from "../../assets/icons/tag-active.svg";
 import "./Catalogo.css";
 
-const GENEROS_FIGMA_COMPLEMENTARES = [
-    "Maid Core",
-    "Tribal",
-    "Sertanejo",
-    "Eletrônica",
-    "Indie",
+const NOMES_GENEROS_RAPIDOS = [
     "MPB",
-    "Ambiente",
+    "Rock",
+    "Pop",
+    "Sertanejo",
+    "Samba",
+    "Eletrônica",
 ];
 
 const DESTAQUES_EDITORIAIS = [
     {
-        seloMobile: "DESTAQUE DO CATÁLOGO",
         titulo: "Deixe o som te levar.",
         descricao:
             "Explore as músicas disponíveis, filtre por gênero musical, pesquise pelo título e acesse os detalhes completos.",
@@ -42,7 +43,6 @@ const DESTAQUES_EDITORIAIS = [
         capa: CAPAS_PADRAO[0],
     },
     {
-        seloMobile: "CURADORIA OURMUSIC",
         titulo: "Novas frequências no ar.",
         descricao:
             "Descubra faixas selecionadas do acervo, navegue pelos gêneros e acompanhe a ficha técnica e letra de cada obra.",
@@ -50,7 +50,6 @@ const DESTAQUES_EDITORIAIS = [
         capa: CAPAS_PADRAO[1],
     },
     {
-        seloMobile: "SELEÇÃO DA SEMANA",
         titulo: "Cada faixa, uma história.",
         descricao:
             "Use a busca rápida por título ou selecione um gênero abaixo para filtrar o catálogo em tempo real.",
@@ -92,6 +91,12 @@ function Catalogo() {
     const [destaqueFadeOut, setDestaqueFadeOut] = useState(false);
     const [gradeFadeOut, setGradeFadeOut] = useState(false);
     const [cicloGrade, setCicloGrade] = useState(0);
+
+    // Estado do menu suspenso de gêneros
+    const [menuGenerosAberto, setMenuGenerosAberto] = useState(false);
+    const [buscaGeneroMenu, setBuscaGeneroMenu] = useState("");
+    const menuGenerosRef = useRef<HTMLDivElement>(null);
+    const inputBuscaGeneroRef = useRef<HTMLInputElement>(null);
 
     const carregarGeneros = useCallback(async () => {
         try {
@@ -178,6 +183,36 @@ function Catalogo() {
         };
     }, [musicas.length]);
 
+    useEffect(() => {
+        if (!menuGenerosAberto) return;
+
+        const timeoutFoco = window.setTimeout(() => {
+            inputBuscaGeneroRef.current?.focus();
+        }, 40);
+
+        function aoClicarFora(event: MouseEvent) {
+            if (!menuGenerosRef.current?.contains(event.target as Node)) {
+                setMenuGenerosAberto(false);
+                setBuscaGeneroMenu("");
+            }
+        }
+
+        function aoPressionarEsc(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                setMenuGenerosAberto(false);
+                setBuscaGeneroMenu("");
+            }
+        }
+
+        document.addEventListener("mousedown", aoClicarFora);
+        document.addEventListener("keydown", aoPressionarEsc);
+        return () => {
+            window.clearTimeout(timeoutFoco);
+            document.removeEventListener("mousedown", aoClicarFora);
+            document.removeEventListener("keydown", aoPressionarEsc);
+        };
+    }, [menuGenerosAberto]);
+
     function selecionarGeneroComFade(idGenero: number | null) {
         if (idGenero === idGeneroSelecionado && !busca) return;
         setGradeFadeOut(true);
@@ -202,6 +237,29 @@ function Catalogo() {
     }
 
     const generoAtivo = generos.find((g) => g.idGenero === idGeneroSelecionado) ?? null;
+
+    const generosRapidos: Genero[] = [];
+    for (const nomePref of NOMES_GENEROS_RAPIDOS) {
+        const encontrado = generos.find(
+            (g) => g.nome.toLowerCase() === nomePref.toLowerCase(),
+        );
+        if (encontrado) generosRapidos.push(encontrado);
+    }
+    for (const g of generos) {
+        if (generosRapidos.length >= 6) break;
+        if (!generosRapidos.some((r) => r.idGenero === g.idGenero)) {
+            generosRapidos.push(g);
+        }
+    }
+
+    const generoAtivoNoDropdown =
+        generoAtivo && !generosRapidos.some((g) => g.idGenero === generoAtivo.idGenero)
+            ? generoAtivo
+            : null;
+    const qtdExtras = Math.max(0, generos.length - generosRapidos.length);
+    const generosFiltradosNoMenu = generos.filter((g) =>
+        g.nome.toLowerCase().includes(buscaGeneroMenu.trim().toLowerCase()),
+    );
     const totalPaginas = Math.max(1, Math.ceil(total / tamanhoPagina));
     const inicioItem = total === 0 ? 0 : (pagina - 1) * tamanhoPagina + 1;
     const fimItem = Math.min(total, pagina * tamanhoPagina);
@@ -264,12 +322,6 @@ function Catalogo() {
                             className={`om-catalogo__destaque-chamada om-fade-transition ${destaqueFadeOut ? "om-is-fading-out" : "om-is-fading-in"}`}
                             data-node-id="2:6464"
                         >
-                            <p
-                                className="om-catalogo__destaque-selo om-only-mobile"
-                                data-node-id="2:6465"
-                            >
-                                {slideEditorial.seloMobile}
-                            </p>
                             <h2
                                 className="om-catalogo__destaque-titulo"
                                 data-node-id="2:6466"
@@ -363,50 +415,167 @@ function Catalogo() {
                             </div>
                         </div>
 
-                        <div className="om-catalogo__generos-lista" data-node-id="2:6485">
-                            <button
-                                type="button"
-                                className={`om-catalogo__genero-pill ${idGeneroSelecionado === null ? "om-catalogo__genero-pill--ativo" : ""}`}
-                                onClick={() => selecionarGeneroComFade(null)}
-                                data-node-id="2:6486"
-                            >
-                                Todos
-                            </button>
-
-                            {generos.map((genero) => (
+                        <div className="om-catalogo__generos-barra" data-node-id="2:6485">
+                            <div className="om-catalogo__generos-rapidos">
                                 <button
-                                    key={genero.idGenero}
                                     type="button"
-                                    className={`om-catalogo__genero-pill ${idGeneroSelecionado === genero.idGenero ? "om-catalogo__genero-pill--ativo" : ""}`}
-                                    onClick={() => selecionarGeneroComFade(genero.idGenero)}
+                                    className={`om-catalogo__genero-pill ${idGeneroSelecionado === null ? "om-catalogo__genero-pill--ativo" : ""}`}
+                                    onClick={() => selecionarGeneroComFade(null)}
+                                    data-node-id="2:6486"
                                 >
-                                    {genero.nome}
+                                    Todos
                                 </button>
-                            ))}
 
-                            {GENEROS_FIGMA_COMPLEMENTARES.filter(
-                                (nomeFigma) =>
-                                    !generos.some(
-                                        (g) =>
-                                            g.nome.toLowerCase() === nomeFigma.toLowerCase(),
-                                    ),
-                            ).map((nomeExtra) => (
-                                <button
-                                    key={nomeExtra}
-                                    type="button"
-                                    className="om-catalogo__genero-pill"
-                                    onClick={() => {
-                                        setGradeFadeOut(true);
-                                        setBusca(nomeExtra);
-                                        setPaginacaoEstado({ filtro: "", pagina: 1 });
-                                        const proximo = new URLSearchParams(searchParams);
-                                        proximo.delete("idGenero");
-                                        setSearchParams(proximo, { replace: true });
-                                    }}
+                                {generosRapidos.map((genero) => (
+                                    <button
+                                        key={genero.idGenero}
+                                        type="button"
+                                        className={`om-catalogo__genero-pill ${idGeneroSelecionado === genero.idGenero ? "om-catalogo__genero-pill--ativo" : ""}`}
+                                        onClick={() =>
+                                            selecionarGeneroComFade(genero.idGenero)
+                                        }
+                                    >
+                                        {genero.nome}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {generos.length > 0 ? (
+                                <div
+                                    className="om-catalogo__generos-menu"
+                                    ref={menuGenerosRef}
                                 >
-                                    {nomeExtra}
-                                </button>
-                            ))}
+                                    <button
+                                        type="button"
+                                        className={`om-catalogo__genero-dropdown-btn ${
+                                            generoAtivoNoDropdown
+                                                ? "om-catalogo__genero-dropdown-btn--ativo"
+                                                : ""
+                                        } ${
+                                            menuGenerosAberto
+                                                ? "om-catalogo__genero-dropdown-btn--aberto"
+                                                : ""
+                                        }`}
+                                        onClick={() => {
+                                            setMenuGenerosAberto((aberto) => !aberto);
+                                            setBuscaGeneroMenu("");
+                                        }}
+                                        aria-haspopup="listbox"
+                                        aria-expanded={menuGenerosAberto}
+                                    >
+                                        <img
+                                            src={
+                                                generoAtivoNoDropdown || menuGenerosAberto
+                                                    ? tagActive
+                                                    : tagIcon
+                                            }
+                                            alt=""
+                                            className="om-catalogo__genero-dropdown-icone"
+                                        />
+                                        <span>
+                                            {generoAtivoNoDropdown
+                                                ? generoAtivoNoDropdown.nome
+                                                : qtdExtras > 0
+                                                  ? `Mais gêneros (+${qtdExtras})`
+                                                  : "Todos os gêneros"}
+                                        </span>
+                                        <img
+                                            src={chevronDown}
+                                            alt=""
+                                            className={`om-catalogo__genero-dropdown-seta ${
+                                                menuGenerosAberto
+                                                    ? "om-catalogo__genero-dropdown-seta--aberta"
+                                                    : ""
+                                            }`}
+                                        />
+                                    </button>
+
+                                    {menuGenerosAberto ? (
+                                        <div className="om-catalogo__genero-popover">
+                                            <div className="om-catalogo__genero-popover-busca">
+                                                <img src={searchIcon} alt="" />
+                                                <input
+                                                    ref={inputBuscaGeneroRef}
+                                                    type="search"
+                                                    value={buscaGeneroMenu}
+                                                    onChange={(e) =>
+                                                        setBuscaGeneroMenu(e.target.value)
+                                                    }
+                                                    placeholder="Filtrar gênero..."
+                                                    aria-label="Filtrar gênero"
+                                                />
+                                            </div>
+
+                                            <div
+                                                className="om-catalogo__genero-popover-lista"
+                                                role="listbox"
+                                                aria-label="Lista de gêneros musicais"
+                                            >
+                                                {!buscaGeneroMenu.trim() ? (
+                                                    <button
+                                                        type="button"
+                                                        role="option"
+                                                        aria-selected={
+                                                            idGeneroSelecionado === null
+                                                        }
+                                                        className={`om-catalogo__genero-opcao ${
+                                                            idGeneroSelecionado === null
+                                                                ? "om-catalogo__genero-opcao--ativo"
+                                                                : ""
+                                                        }`}
+                                                        onClick={() => {
+                                                            selecionarGeneroComFade(null);
+                                                            setMenuGenerosAberto(false);
+                                                            setBuscaGeneroMenu("");
+                                                        }}
+                                                    >
+                                                        <span>Todos os gêneros</span>
+                                                        {idGeneroSelecionado === null ? (
+                                                            <span className="om-catalogo__genero-opcao-ponto" />
+                                                        ) : null}
+                                                    </button>
+                                                ) : null}
+
+                                                {generosFiltradosNoMenu.length === 0 ? (
+                                                    <p className="om-catalogo__genero-popover-vazio">
+                                                        Nenhum gênero encontrado.
+                                                    </p>
+                                                ) : (
+                                                    generosFiltradosNoMenu.map((g) => {
+                                                        const ativo =
+                                                            idGeneroSelecionado === g.idGenero;
+                                                        return (
+                                                            <button
+                                                                key={g.idGenero}
+                                                                type="button"
+                                                                role="option"
+                                                                aria-selected={ativo}
+                                                                className={`om-catalogo__genero-opcao ${
+                                                                    ativo
+                                                                        ? "om-catalogo__genero-opcao--ativo"
+                                                                        : ""
+                                                                }`}
+                                                                onClick={() => {
+                                                                    selecionarGeneroComFade(
+                                                                        g.idGenero,
+                                                                    );
+                                                                    setMenuGenerosAberto(false);
+                                                                    setBuscaGeneroMenu("");
+                                                                }}
+                                                            >
+                                                                <span>{g.nome}</span>
+                                                                {ativo ? (
+                                                                    <span className="om-catalogo__genero-opcao-ponto" />
+                                                                ) : null}
+                                                            </button>
+                                                        );
+                                                    })
+                                                )}
+                                            </div>
+                                        </div>
+                                    ) : null}
+                                </div>
+                            ) : null}
                         </div>
                     </section>
 

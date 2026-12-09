@@ -72,7 +72,7 @@ function ListaUsuarios({
                         type="search"
                         value={busca}
                         onChange={(e) => onBuscaChange(e.target.value)}
-                        placeholder="Pesquisar usuário por nome ou e-mail único (RN03)..."
+                        placeholder="Pesquisar usuário por nome ou e-mail..."
                         aria-label="Pesquisar usuário por nome ou e-mail"
                     />
                 </div>
@@ -104,7 +104,7 @@ function ListaUsuarios({
             >
                 <div className="om-lista-usuarios__cabecalho" data-node-id="2:7095">
                     <span className="om-lista-usuarios__col-identidade">
-                        USUÁRIO (NOME E E-MAIL)
+                        USUÁRIO
                     </span>
                     <span className="om-lista-usuarios__col-tipo">TIPO</span>
                     <span className="om-lista-usuarios__col-status">STATUS</span>

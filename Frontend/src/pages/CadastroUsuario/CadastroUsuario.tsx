@@ -294,7 +294,7 @@ function CadastroUsuario() {
                                     data-node-id={emEdicao ? "21:194" : "13:324"}
                                 >
                                     <div className="om-cadastro-usuario__grupo-topo">
-                                        <h2>Dados da tabela Usuario</h2>
+                                        <h2>Dados do usuário</h2>
                                         <span>* Campos obrigatórios</span>
                                     </div>
 
@@ -435,7 +435,7 @@ function CadastroUsuario() {
                     <ModalConfirmacao
                         show={confirmandoDesativacao}
                         titulo="Desativar este usuário?"
-                        mensagem="O usuário terá seu campo Ativo alterado para 0 (Inativo) e não poderá autenticar-se, preservando o histórico no banco (RN04)."
+                        mensagem="O usuário será desativado e não poderá acessar a plataforma, mantendo seu histórico preservado."
                         itemTitulo={usuarioOriginal?.nome || formulario.nome}
                         itemSubtitulo={`${usuarioOriginal?.email || formulario.email} · Perfil: ${formulario.tipoUsuario} (ID #${id ? String(id).padStart(2, "0") : "01"})`}
                         itemImagem={imagemModal}

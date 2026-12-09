@@ -297,7 +297,11 @@ function Header({
             </header>
 
             <header className="om-mobile-topbar" data-name="Navegação mobile">
-                <Link to="/catalogo" className="om-mobile-topbar__marca">
+                <Link
+                    to="/catalogo"
+                    className="om-mobile-topbar__marca"
+                    aria-label="Ir para a página inicial da OurMusic"
+                >
                     <img src={audioLinesMobile} alt="" />
                     <span className="om-mobile-topbar__titulo">OurMusic</span>
                     <span className="om-mobile-topbar__ponto" />

@@ -16,19 +16,11 @@
   gap: 8px;
 }
 
-.om-usuarios__contexto {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  color: #b7e887;
-}
-
 .om-usuarios__titulo {
   margin: 0;
-  font-size: 34px;
+  font-size: clamp(26px, 2.6vw, 34px);
   font-weight: 600;
-  letter-spacing: -1.3px;
+  letter-spacing: -1.2px;
   line-height: 1.15;
   color: #f2f4ed;
 }
@@ -51,9 +43,9 @@
 }
 
 .om-usuarios__indicador-qtd {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 600;
-  letter-spacing: -1px;
+  letter-spacing: -0.8px;
   line-height: 1.2;
   color: #f2f4ed;
 }

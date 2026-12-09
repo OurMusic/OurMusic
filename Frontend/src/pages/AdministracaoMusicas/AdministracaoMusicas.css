@@ -18,29 +18,13 @@
   gap: 8px;
 }
 
-.om-admin-musicas__contexto {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  color: #b7e887;
-}
-
 .om-admin-musicas__titulo {
   margin: 0;
-  font-size: 34px;
+  font-size: clamp(26px, 2.6vw, 34px);
   font-weight: 600;
-  letter-spacing: -1.3px;
+  letter-spacing: -1.2px;
   line-height: 1.15;
   color: #f2f4ed;
-}
-
-.om-admin-musicas__descricao {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: #a2ada3;
 }
 
 .om-admin-musicas__kpis {
@@ -173,8 +157,9 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
   color: #a2ada3;
 }
 
@@ -276,7 +261,7 @@
 }
 
 .om-admin-musicas__nome {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: #f2f4ed;
   white-space: nowrap;
@@ -285,7 +270,7 @@
 }
 
 .om-admin-musicas__sub {
-  font-size: 11px;
+  font-size: 12px;
   color: #a2ada3;
   white-space: nowrap;
   overflow: hidden;
@@ -294,7 +279,7 @@
 
 .om-admin-musicas__cel-genero {
   width: 100px;
-  font-size: 12px;
+  font-size: 13px;
   color: #a2ada3;
   white-space: nowrap;
   flex-shrink: 0;
@@ -302,7 +287,7 @@
 
 .om-admin-musicas__cel-lancamento {
   width: 84px;
-  font-size: 12px;
+  font-size: 13px;
   color: #a2ada3;
   white-space: nowrap;
   flex-shrink: 0;
@@ -310,7 +295,7 @@
 
 .om-admin-musicas__cel-duracao {
   width: 64px;
-  font-size: 12px;
+  font-size: 13px;
   color: #a2ada3;
   white-space: nowrap;
   flex-shrink: 0;

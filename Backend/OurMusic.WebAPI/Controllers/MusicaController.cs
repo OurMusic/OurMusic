@@ -32,6 +32,7 @@ public class MusicaController : ControllerBase
     /// <param name="idGenero">Filtra as músicas que pertencem ao gênero informado.</param>
     /// <param name="idUsuario">Filtra as músicas enviadas pelo usuário informado.</param>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Lista([FromQuery] int pagina = 1, [FromQuery] int tamanhoPagina = 10, [FromQuery] string? busca = null, [FromQuery] int? idGenero = null, [FromQuery] int? idUsuario = null)
     {
         if (pagina < 1 || tamanhoPagina is < 1 or > 100)
@@ -46,6 +47,7 @@ public class MusicaController : ControllerBase
     /// RF06 - Detalhes de uma música (inclui a letra e os comentários).
     /// </summary>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<IActionResult> BuscarPorId(int id)
     {
         var musica = await _musicaRepository.BuscarPorId(id);

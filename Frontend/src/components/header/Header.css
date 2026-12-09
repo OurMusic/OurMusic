@@ -368,6 +368,11 @@
     align-items: center;
     gap: 6px;
     text-decoration: none;
+    transition: opacity 180ms ease;
+  }
+
+  .om-mobile-topbar__marca:hover {
+    opacity: 0.86;
   }
 
   .om-mobile-topbar__titulo {

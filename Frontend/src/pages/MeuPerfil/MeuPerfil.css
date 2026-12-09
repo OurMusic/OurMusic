@@ -21,28 +21,13 @@
   gap: 6px;
 }
 
-.om-perfil__contexto {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: #a2ada3;
-}
-
 .om-perfil__titulo {
   margin: 0;
-  font-size: 34px;
+  font-size: clamp(26px, 2.6vw, 34px);
   font-weight: 600;
-  line-height: 1.5;
+  letter-spacing: -1.2px;
+  line-height: 1.15;
   color: #f2f4ed;
-}
-
-.om-perfil__subtitulo {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: #a2ada3;
 }
 
 .om-perfil__btn-primario-topo {
@@ -438,7 +423,7 @@
 }
 
 .om-perfil__grupo-topo span {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   line-height: 1.5;
   color: #a2ada3;
@@ -561,15 +546,6 @@
   min-width: 0;
 }
 
-.om-perfil__minhas-contexto {
-  margin: 0;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #b7e887;
-  letter-spacing: 0.4px;
-}
-
 .om-perfil__minhas-titulo-linha {
   display: flex;
   align-items: center;
@@ -599,14 +575,6 @@
 .om-perfil__minhas-badge--ativo {
   background: #253b24;
   color: #b7e887;
-}
-
-.om-perfil__minhas-sub {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: #a2ada3;
 }
 
 .om-perfil__minhas-btn-novo,
@@ -702,6 +670,7 @@
   gap: 16px;
   font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.3px;
   color: #a2ada3;
 }
 

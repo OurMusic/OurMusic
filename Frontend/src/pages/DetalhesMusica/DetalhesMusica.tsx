@@ -574,14 +574,6 @@ function DetalhesMusica() {
                                                 : "comentários"}
                                         </span>
                                     </div>
-                                    <p
-                                        className="om-detalhes__comentarios-subtitulo"
-                                        data-node-id="39:8"
-                                    >
-                                        {isAdmin
-                                            ? "Compartilhe seu comentário sobre esta música"
-                                            : "Compartilhe sua avaliação ou comentário sobre esta música"}
-                                    </p>
                                 </div>
 
                                 <div
@@ -764,7 +756,7 @@ function DetalhesMusica() {
                     <ModalConfirmacao
                         show={confirmandoExclusao}
                         titulo="Excluir esta música?"
-                        mensagem="Esta ação removerá a música e seus vínculos em MusicaGenero (Admin exclui qualquer música; Usuário exclui apenas as próprias)."
+                        mensagem="Esta ação é permanente e removerá a música do catálogo."
                         itemTitulo={musica?.titulo}
                         itemSubtitulo={
                             musica

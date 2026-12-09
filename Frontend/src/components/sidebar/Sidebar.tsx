@@ -43,7 +43,12 @@ function Sidebar({ itemAtivo = "catalogo" }: SidebarProps) {
         <>
             <aside className="om-sidebar" data-name="Navegação lateral">
                 <div className="om-sidebar__topo">
-                    <Link to="/catalogo" className="om-sidebar__marca" data-name="Marca Pulso">
+                    <Link
+                        to="/catalogo"
+                        className="om-sidebar__marca"
+                        aria-label="Ir para a página inicial da OurMusic"
+                        data-name="Marca Pulso"
+                    >
                         <span className="om-sidebar__logo-icone">
                             <img src={audioLines} alt="" />
                         </span>

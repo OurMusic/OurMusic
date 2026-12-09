@@ -24,9 +24,9 @@
 
 .om-cadastro-usuario__titulo {
   margin: 0;
-  font-size: 34px;
+  font-size: clamp(26px, 2.6vw, 34px);
   font-weight: 600;
-  letter-spacing: -1.3px;
+  letter-spacing: -1.2px;
   line-height: 1.15;
   color: #f2f4ed;
 }
@@ -141,7 +141,7 @@
 }
 
 .om-cadastro-usuario__grupo-topo span {
-  font-size: 10px;
+  font-size: 11px;
   color: #748176;
 }
 

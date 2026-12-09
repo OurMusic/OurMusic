@@ -240,25 +240,12 @@ function MeuPerfil() {
                                     className="om-perfil__apresentacao"
                                     data-node-id={ehAdmin ? "21:845" : "21:651"}
                                 >
-                                    <p
-                                        className={`om-perfil__contexto ${ehAdmin ? "om-only-mobile" : ""}`.trim()}
-                                        data-node-id={ehAdmin ? "21:846" : "21:652"}
-                                    >
-                                        SUA CONTA
-                                    </p>
                                     <h1
                                         className="om-perfil__titulo"
                                         data-node-id={ehAdmin ? "21:847" : "21:653"}
                                     >
                                         Meu perfil
                                     </h1>
-                                    <p
-                                        className={`om-perfil__subtitulo ${ehAdmin || minhasMusicas.length > 0 ? "om-only-mobile" : ""}`.trim()}
-                                        data-node-id={ehAdmin ? "21:848" : "21:654"}
-                                    >
-                                        Seu espaço na OurMusic. Veja suas informações e
-                                        gerencie sua conta.
-                                    </p>
                                 </div>
 
                                 <button
@@ -484,14 +471,6 @@ function MeuPerfil() {
                                         data-node-id={minhasMusicas.length > 0 ? "122:93" : "122:186"}
                                     >
                                         <div className="om-perfil__minhas-apresentacao">
-                                            {minhasMusicas.length === 0 ? (
-                                                <p
-                                                    className="om-perfil__minhas-contexto"
-                                                    data-node-id="122:95"
-                                                >
-                                                    SEU REPERTÓRIO NA PLATAFORMA
-                                                </p>
-                                            ) : null}
                                             <div className="om-perfil__minhas-titulo-linha">
                                                 <h2
                                                     className="om-perfil__minhas-titulo"
@@ -509,15 +488,6 @@ function MeuPerfil() {
                                                         : "músicas"}
                                                 </span>
                                             </div>
-                                            {minhasMusicas.length === 0 && !carregandoMusicas ? (
-                                                <p
-                                                    className="om-perfil__minhas-sub"
-                                                    data-node-id="122:193"
-                                                >
-                                                    As músicas que você adicionar ao catálogo
-                                                    aparecerão organizadas nesta seção.
-                                                </p>
-                                            ) : null}
                                         </div>
 
                                         {minhasMusicas.length > 0 ? (
@@ -633,7 +603,7 @@ function MeuPerfil() {
                                                                         {musica.titulo}
                                                                     </span>
                                                                     <span className="om-perfil__minhas-autor om-only-desktop">
-                                                                        {musica.artista} · Cadastrada por você
+                                                                        {musica.artista}
                                                                     </span>
                                                                     <span className="om-perfil__minhas-meta-mobile om-only-mobile">
                                                                         {`${musica.artista}  ·  ${dataBr}  ·  ${duracaoFmt}`}
@@ -752,13 +722,6 @@ function MeuPerfil() {
                                 >
                                     Editar meu perfil
                                 </h1>
-
-                                <p
-                                    className="om-perfil__subtitulo om-only-mobile"
-                                    data-node-id={ehAdmin ? "21:942" : "21:747"}
-                                >
-                                    Mantenha seus dados atualizados e sua conta segura.
-                                </p>
                             </div>
 
                             <div
@@ -1037,7 +1000,7 @@ function MeuPerfil() {
                     <ModalConfirmacao
                         show={Boolean(musicaParaExcluir)}
                         titulo="Excluir esta música?"
-                        mensagem="Esta ação removerá a música e seus vínculos em MusicaGenero (Admin exclui qualquer música; Usuário exclui apenas as próprias)."
+                        mensagem="Esta ação é permanente e removerá a música do catálogo."
                         itemTitulo={musicaParaExcluir?.titulo}
                         itemSubtitulo={
                             musicaParaExcluir

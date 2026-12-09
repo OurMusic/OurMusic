@@ -160,12 +160,12 @@ function CadastroMusica() {
 
         const duracaoNum = Number(formulario.duracao);
         if (!Number.isFinite(duracaoNum) || duracaoNum <= 0) {
-            setErro("A duração da música deve ser maior que zero (RN07).");
+            setErro("A duração da música deve ser maior que zero.");
             return;
         }
 
         if (formulario.idGeneros.length === 0) {
-            setErro("Cada música deve estar associada a pelo menos um gênero (RN05).");
+            setErro("Cada música deve estar associada a pelo menos um gênero.");
             return;
         }
 
@@ -245,9 +245,9 @@ function CadastroMusica() {
                         data-node-id={emEdicao ? "2:6930" : "15:709"}
                     >
                         <img src={arrowLeft} alt="" />
-                        {!emEdicao ? (
-                            <span data-node-id="15:712">Cadastrar Musica</span>
-                        ) : null}
+                        <span data-node-id="15:712">
+                            {ehAdmin ? "Voltar para músicas" : "Voltar para o catálogo"}
+                        </span>
                     </Link>
 
                     <section
@@ -331,7 +331,7 @@ function CadastroMusica() {
                                     data-node-id={emEdicao ? "2:6957" : "15:739"}
                                 >
                                     <div className="om-cadastro-musica__grupo-topo">
-                                        <h2>Dados da tabela Musica</h2>
+                                        <h2>Dados da música</h2>
                                         <span>* Campos obrigatórios</span>
                                     </div>
 
@@ -372,7 +372,7 @@ function CadastroMusica() {
 
                                             <div className="om-cadastro-musica__campo">
                                                 <label htmlFor="musica-url-capa">
-                                                    URL da Capa (ImagemCapa)
+                                                    URL da capa
                                                 </label>
                                                 <Campo
                                                     id="musica-url-capa"
@@ -652,7 +652,7 @@ function CadastroMusica() {
                     <ModalConfirmacao
                         show={confirmandoExclusao}
                         titulo="Excluir esta música?"
-                        mensagem="Esta ação removerá a música e seus vínculos em MusicaGenero (Admin exclui qualquer música; Usuário exclui apenas as próprias)."
+                        mensagem="Esta ação é permanente e removerá a música do catálogo."
                         itemTitulo={musicaOriginal?.titulo || formulario.titulo}
                         itemSubtitulo={`${musicaOriginal?.artista || formulario.artista} · ${formatarDuracao(duracaoNum)}`}
                         itemImagem={capaPreview}

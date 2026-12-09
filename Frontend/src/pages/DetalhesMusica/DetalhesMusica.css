@@ -307,7 +307,7 @@
 
 .om-detalhes__secao-titulo {
   margin: 0;
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 600;
   color: #f2f4ed;
 }
@@ -387,7 +387,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -429,7 +429,7 @@
 
 .om-detalhes__comentarios-titulo {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   color: #f2f4ed;
 }
@@ -441,13 +441,6 @@
   color: #b7e887;
   font-size: 11px;
   font-weight: 600;
-}
-
-.om-detalhes__comentarios-subtitulo {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 400;
-  color: #748176;
 }
 
 .om-detalhes__novo-comentario {
@@ -686,7 +679,7 @@
 
 .om-detalhes__sugestao-titulo {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #f2f4ed;
   white-space: nowrap;
@@ -696,7 +689,7 @@
 
 .om-detalhes__sugestao-artista {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: #a2ada3;
   white-space: nowrap;
   overflow: hidden;

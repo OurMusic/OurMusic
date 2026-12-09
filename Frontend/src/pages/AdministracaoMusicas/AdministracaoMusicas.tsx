@@ -174,22 +174,9 @@ function AdministracaoMusicas() {
                             className="om-admin-musicas__apresentacao"
                             data-node-id="2:6726"
                         >
-                            <p
-                                className="om-admin-musicas__contexto om-only-mobile"
-                                data-node-id="2:6727"
-                            >
-                                GESTÃO DE MÚSICAS
-                            </p>
                             <h1 className="om-admin-musicas__titulo" data-node-id="2:6728">
                                 Músicas
                             </h1>
-                            <p
-                                className="om-admin-musicas__descricao om-only-mobile"
-                                data-node-id="2:6729"
-                            >
-                                Gerencie as músicas do catálogo (Admin gerencia todas;
-                                Usuário comum adiciona e exclui apenas as próprias).
-                            </p>
                         </div>
 
                         <Botao
@@ -289,7 +276,7 @@ function AdministracaoMusicas() {
                                         setBusca(e.target.value);
                                         setPagina(1);
                                     }}
-                                    placeholder="Pesquisar música por título (RF05)..."
+                                    placeholder="Pesquisar música por título..."
                                     aria-label="Pesquisar música por título"
                                 />
                             </div>
@@ -377,7 +364,7 @@ function AdministracaoMusicas() {
                                                             {musica.titulo}
                                                         </span>
                                                         <span className="om-admin-musicas__sub">
-                                                            {musica.artista} · Cadastrada no acervo
+                                                            {musica.artista}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -470,7 +457,7 @@ function AdministracaoMusicas() {
                     <ModalConfirmacao
                         show={Boolean(musicaParaExcluir)}
                         titulo="Excluir esta música?"
-                        mensagem="Esta ação removerá a música e seus vínculos em MusicaGenero (Admin exclui qualquer música; Usuário exclui apenas as próprias)."
+                        mensagem="Esta ação é permanente e removerá a música do catálogo."
                         itemTitulo={musicaParaExcluir?.titulo}
                         itemSubtitulo={
                             musicaParaExcluir

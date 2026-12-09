@@ -137,28 +137,12 @@ function Generos() {
                             className="om-generos__apresentacao"
                             data-node-id={administrador ? "13:50" : "67:62"}
                         >
-                            {administrador ? (
-                                <p
-                                    className="om-generos__contexto om-only-mobile"
-                                    data-node-id="13:51"
-                                >
-                                    GESTÃO DE GÊNEROS
-                                </p>
-                            ) : null}
                             <h1
                                 className="om-generos__titulo"
                                 data-node-id={administrador ? "13:52" : "67:64"}
                             >
                                 Gêneros musicais
                             </h1>
-                            <p
-                                className="om-generos__descricao om-only-mobile"
-                                data-node-id={administrador ? "13:53" : "67:65"}
-                            >
-                                {administrador
-                                    ? "Cadastre novos gêneros e edite os nomes existentes vinculados às músicas do catálogo."
-                                    : "Veja os gêneros disponíveis de músicas do catálogo."}
-                            </p>
                         </div>
 
                         {administrador ? (
@@ -287,11 +271,7 @@ function Generos() {
                                         />
                                     </div>
                                 ) : null}
-                                <span className="om-generos__col-nome">
-                                    {administrador
-                                        ? "GÊNERO MUSICAL (TABELA GENERO)"
-                                        : "GÊNERO MUSICAL"}
-                                </span>
+                                <span className="om-generos__col-nome">GÊNERO MUSICAL</span>
                                 <span className="om-generos__col-id">ID GENERO</span>
                                 <span className="om-generos__col-musicas">
                                     MÚSICAS VINCULADAS
@@ -374,12 +354,9 @@ function Generos() {
                                                         <span className="om-generos__nome">
                                                             {genero.nome}
                                                         </span>
-                                                        {administrador ? (
+                                                        {administrador && descSalva ? (
                                                             <span className="om-generos__sub">
-                                                                {descSalva ||
-                                                                    (genero.idGenero <= 3
-                                                                        ? "Gênero inicial do banco OurMusicDB.sql"
-                                                                        : "Cadastrado pelo Administrador")}
+                                                                {descSalva}
                                                             </span>
                                                         ) : null}
                                                     </div>

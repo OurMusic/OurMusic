@@ -26,6 +26,7 @@ public class ComentarioController : ControllerBase
     /// Lista os comentários de uma música, do mais recente ao mais antigo.
     /// </summary>
     [HttpGet("Musica/{idMusica:int}")]
+    [AllowAnonymous]
     public async Task<IActionResult> ListarPorMusica(int idMusica)
     {
         if (await _musicaRepository.BuscarPorId(idMusica) is null)
@@ -36,6 +37,7 @@ public class ComentarioController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<IActionResult> BuscarPorId(int id)
     {
         var comentario = await _comentarioRepository.BuscarPorId(id);

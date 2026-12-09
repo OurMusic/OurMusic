@@ -174,12 +174,6 @@ function Usuarios() {
                         data-node-id="2:7065"
                     >
                         <div className="om-usuarios__apresentacao" data-node-id="2:7066">
-                            <p
-                                className="om-usuarios__contexto om-only-mobile"
-                                data-node-id="2:7067"
-                            >
-                                CONTROLE DE ACESSO
-                            </p>
                             <h1 className="om-usuarios__titulo" data-node-id="2:7068">
                                 Usuários
                             </h1>
@@ -283,7 +277,7 @@ function Usuarios() {
                     <ModalConfirmacao
                         show={Boolean(selecionado)}
                         titulo="Desativar este usuário?"
-                        mensagem="O usuário terá seu campo Ativo alterado para 0 (Inativo) e não poderá autenticar-se, preservando o histórico no banco (RN04)."
+                        mensagem="O usuário será desativado e não poderá acessar a plataforma, mantendo seu histórico preservado."
                         itemTitulo={selecionado?.nome}
                         itemSubtitulo={
                             selecionado

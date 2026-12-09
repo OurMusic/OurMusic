@@ -15,6 +15,8 @@ import ProtectedRoute from "./ProtectedRoute";
 function AppRoutes() {
     return (
         <Routes>
+            <Route path="/" element={<Navigate to="/catalogo" replace />} />
+
             <Route path="/login" element={<Login />} />
 
             <Route path="/catalogo" element={<Catalogo />} />
