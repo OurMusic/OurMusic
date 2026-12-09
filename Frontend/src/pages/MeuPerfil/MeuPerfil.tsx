@@ -12,14 +12,19 @@ import Sidebar from "../../components/sidebar/Sidebar";
 import Header from "../../components/header/Header";
 import Campo from "../../components/campo/Campo";
 import ModalConfirmacao from "../../components/modalConfirmacao/ModalConfirmacao";
+import ModalRecorteImagem from "../../components/modalRecorteImagem/ModalRecorteImagem";
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
 import { musicaService, usuarioService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
 import type { MusicaResumo } from "../../types/api";
 import {
+    IMAGEM_PADRAO_MUSICA,
+    IMAGEM_PADRAO_USUARIO,
+    aplicarFallbackImagem,
     formatarDataBr,
     formatarDuracao,
     obterCapaMusica,
+    obterFotoUsuario,
 } from "../../utils/formatters";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
 import plusIcon from "../../assets/icons/plus.svg";
@@ -27,8 +32,6 @@ import discActive from "../../assets/icons/disc-3-active.svg";
 import eyeIcon from "../../assets/icons/eye.svg";
 import pencilIcon from "../../assets/icons/pencil.svg";
 import trashIcon from "../../assets/icons/trash-2.svg";
-import perfilAnaCosta from "../../assets/perfil-ana-costa.png";
-import perfilAdmin from "../../assets/perfil-admin.png";
 import "./MeuPerfil.css";
 
 function MeuPerfil() {
@@ -39,15 +42,12 @@ function MeuPerfil() {
     const emEdicao = location.pathname.endsWith("/editar");
 
     const arquivoInputRef = useRef<HTMLInputElement>(null);
+    const previewRecorteRef = useRef<string | null>(null);
 
-    const chaveStorageFoto = `ourmusic_perfil_foto_${usuario?.idUsuario ?? "padrao"}`;
-    const [fotoCustomizada, setFotoCustomizada] = useState<string | null>(() => {
-        try {
-            return localStorage.getItem(chaveStorageFoto);
-        } catch {
-            return null;
-        }
-    });
+    const [arquivoPendenteRecorte, setArquivoPendenteRecorte] = useState<File | null>(null);
+    const [arquivoFotoRecortada, setArquivoFotoRecortada] = useState<File | null>(null);
+    const [previewFotoRecortada, setPreviewFotoRecortada] = useState<string | null>(null);
+    const [removerFotoAtual, setRemoverFotoAtual] = useState(false);
 
     const [nomeEditado, setNomeEditado] = useState<string | null>(null);
     const [emailEditado, setEmailEditado] = useState<string | null>(null);
@@ -120,33 +120,46 @@ function MeuPerfil() {
     const rotuloPerfil = ehAdmin ? "Administrador" : "Usuário";
     const statusAtivo = usuario?.ativo !== false;
 
-    const fotoPadrao = ehAdmin ? perfilAdmin : perfilAnaCosta;
-    const fotoExibida = fotoCustomizada || fotoPadrao;
+    const fotoExibida =
+        emEdicao && removerFotoAtual
+            ? IMAGEM_PADRAO_USUARIO
+            : previewFotoRecortada || obterFotoUsuario(usuario?.imagemPerfil);
+
+    function atualizarPreviewRecortada(novaUrl: string | null) {
+        if (previewRecorteRef.current && previewRecorteRef.current !== novaUrl) {
+            URL.revokeObjectURL(previewRecorteRef.current);
+        }
+        previewRecorteRef.current = novaUrl;
+        setPreviewFotoRecortada(novaUrl);
+    }
+
+    useEffect(() => {
+        return () => {
+            if (previewRecorteRef.current) {
+                URL.revokeObjectURL(previewRecorteRef.current);
+            }
+        };
+    }, []);
 
     function selecionarNovaFoto(event: ChangeEvent<HTMLInputElement>) {
         const arquivo = event.target.files?.[0];
+        event.target.value = "";
         if (!arquivo) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === "string") {
-                setFotoCustomizada(reader.result);
-                try {
-                    localStorage.setItem(chaveStorageFoto, reader.result);
-                } catch {
-                    // Ignora falha de armazenamento local
-                }
-            }
-        };
-        reader.readAsDataURL(arquivo);
+        setErro("");
+        setArquivoPendenteRecorte(arquivo);
+    }
+
+    function confirmarRecorteFoto(arquivoRecortado: File, previewUrl: string) {
+        setArquivoFotoRecortada(arquivoRecortado);
+        atualizarPreviewRecortada(previewUrl);
+        setRemoverFotoAtual(false);
+        setArquivoPendenteRecorte(null);
     }
 
     function removerFoto() {
-        setFotoCustomizada(null);
-        try {
-            localStorage.removeItem(chaveStorageFoto);
-        } catch {
-            // Ignora falha de armazenamento local
-        }
+        setArquivoFotoRecortada(null);
+        atualizarPreviewRecortada(null);
+        setRemoverFotoAtual(true);
     }
 
     function cancelarEdicao() {
@@ -155,6 +168,10 @@ function MeuPerfil() {
         setSenhaAtual("");
         setNovaSenha("");
         setConfirmarSenha("");
+        setArquivoPendenteRecorte(null);
+        setArquivoFotoRecortada(null);
+        atualizarPreviewRecortada(null);
+        setRemoverFotoAtual(false);
         setErro("");
         navigate("/perfil");
     }
@@ -182,6 +199,8 @@ function MeuPerfil() {
                 nome: nome.trim(),
                 email: email.trim(),
                 senha: novaSenha.trim() ? novaSenha : undefined,
+                arquivoImagem: arquivoFotoRecortada,
+                removerImagem: removerFotoAtual,
             });
             await atualizarUsuario();
             setNomeEditado(null);
@@ -189,6 +208,9 @@ function MeuPerfil() {
             setSenhaAtual("");
             setNovaSenha("");
             setConfirmarSenha("");
+            setArquivoFotoRecortada(null);
+            atualizarPreviewRecortada(null);
+            setRemoverFotoAtual(false);
             setMensagem("Perfil atualizado com sucesso.");
             navigate("/perfil");
         } catch (error) {
@@ -270,7 +292,11 @@ function MeuPerfil() {
                                         className="om-perfil__avatar-grande"
                                         data-node-id={ehAdmin ? "21:853" : "21:659"}
                                     >
-                                        <img src={fotoExibida} alt={`Foto de perfil de ${nome}`} />
+                                        <img
+                                            src={fotoExibida}
+                                            onError={aplicarFallbackImagem(IMAGEM_PADRAO_USUARIO)}
+                                            alt={`Foto de perfil de ${nome}`}
+                                        />
                                     </div>
 
                                     <h2
@@ -595,6 +621,9 @@ function MeuPerfil() {
                                                                 <div className="om-perfil__minhas-capa">
                                                                     <img
                                                                         src={capa}
+                                                                        onError={aplicarFallbackImagem(
+                                                                            IMAGEM_PADRAO_MUSICA,
+                                                                        )}
                                                                         alt={musica.titulo}
                                                                     />
                                                                 </div>
@@ -753,6 +782,9 @@ function MeuPerfil() {
                                             >
                                                 <img
                                                     src={fotoExibida}
+                                                    onError={aplicarFallbackImagem(
+                                                        IMAGEM_PADRAO_USUARIO,
+                                                    )}
                                                     alt={`Foto de perfil de ${nome}`}
                                                 />
                                             </div>
@@ -1019,6 +1051,14 @@ function MeuPerfil() {
                         enviando={excluindoMusica}
                         onClose={() => setMusicaParaExcluir(null)}
                         onConfirm={() => void confirmarExclusaoMusica()}
+                    />
+                    <ModalRecorteImagem
+                        arquivo={arquivoPendenteRecorte}
+                        formato="circular"
+                        titulo="Confirmar foto de perfil"
+                        subtitulo="Ajuste o enquadramento circular antes de salvar sua foto."
+                        onCancelar={() => setArquivoPendenteRecorte(null)}
+                        onConfirmar={confirmarRecorteFoto}
                     />
                 </main>
             </div>

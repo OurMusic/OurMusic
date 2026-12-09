@@ -16,6 +16,9 @@ public partial class Genero
     [Unicode(false)]
     public string Nome { get; set; } = null!;
 
+    [Unicode(false)]
+    public string? ImagemCapa { get; set; }
+
     [ForeignKey("IdGenero")]
     [InverseProperty("IdGenero")]
     public virtual ICollection<Musica> IdMusica { get; set; } = new List<Musica>();

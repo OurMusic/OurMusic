@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
 import arrowUpRightLight from "../../assets/icons/arrow-up-right-light.svg";
-import { obterCapaMusica } from "../../utils/formatters";
+import {
+    IMAGEM_PADRAO_MUSICA,
+    aplicarFallbackImagem,
+    obterCapaMusica,
+} from "../../utils/formatters";
 import "./CardMusica.css";
 
 interface CardMusicaProps {
@@ -21,6 +25,7 @@ function CardMusica({ id, titulo, artista, metadados, imagem, indice = 0 }: Card
                 <img
                     className="card-musica__capa"
                     src={capa}
+                    onError={aplicarFallbackImagem(IMAGEM_PADRAO_MUSICA)}
                     alt={`Capa da música ${titulo}`}
                 />
                 <span className="card-musica__abrir" aria-label={`Ver detalhes de ${titulo}`}>

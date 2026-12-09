@@ -1,5 +1,9 @@
 import type { Usuario } from "../../types/api";
-import { obterIniciais } from "../../utils/formatters";
+import {
+    IMAGEM_PADRAO_USUARIO,
+    aplicarFallbackImagem,
+    obterFotoUsuario,
+} from "../../utils/formatters";
 import searchIcon from "../../assets/icons/search.svg";
 import chevronDown from "../../assets/icons/chevron-down.svg";
 import chevronDownXs from "../../assets/icons/chevron-down-xs.svg";
@@ -134,7 +138,13 @@ function ListaUsuarios({
                                         <div
                                             className={`om-lista-usuarios__avatar ${ehAdmin ? "om-lista-usuarios__avatar--admin" : ""}`}
                                         >
-                                            {obterIniciais(usuario.nome)}
+                                            <img
+                                                src={obterFotoUsuario(usuario.imagemPerfil)}
+                                                onError={aplicarFallbackImagem(
+                                                    IMAGEM_PADRAO_USUARIO,
+                                                )}
+                                                alt={usuario.nome}
+                                            />
                                         </div>
                                         <div className="om-lista-usuarios__dados">
                                             <div className="om-lista-usuarios__nome-linha">

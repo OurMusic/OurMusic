@@ -126,8 +126,10 @@ public class MusicaController : ControllerBase
         catch (ArgumentException erro) { return BadRequest(erro.Message); }
         catch (HttpRequestException) { return Problem("Falha ao enviar a capa ao Cloudinary.", statusCode: 502); }
 
-        // Sem nova imagem informada, mantém a capa atual.
-        var imagem = novaUrl ?? (string.IsNullOrWhiteSpace(dto.ImagemCapa) ? atual.ImagemCapa : dto.ImagemCapa);
+        // Sem nova imagem informada, mantém a capa atual (ou remove se explicitamente solicitado).
+        var imagem = novaUrl ?? (dto.RemoverImagem
+            ? null
+            : (string.IsNullOrWhiteSpace(dto.ImagemCapa) ? atual.ImagemCapa : dto.ImagemCapa.Trim()));
         var urlMusica = string.IsNullOrWhiteSpace(dto.UrlMusica) ? atual.UrlMusica : dto.UrlMusica.Trim();
 
         try

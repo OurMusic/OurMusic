@@ -10,7 +10,8 @@ import { ApiError, getApiErrorMessage } from "../../services/api";
 import type { Genero, MusicaResumo } from "../../types/api";
 import { GENEROS_DEMO, MUSICAS_DEMO } from "../../utils/demoCatalog";
 import {
-    CAPAS_PADRAO,
+    IMAGEM_PADRAO_MUSICA,
+    aplicarFallbackImagem,
     formatarDuracao,
     obterAnoLancamento,
     obterCapaMusica,
@@ -40,21 +41,21 @@ const DESTAQUES_EDITORIAIS = [
         descricao:
             "Explore as músicas disponíveis, filtre por gênero musical, pesquise pelo título e acesse os detalhes completos.",
         artistaMobile: "Lia Luz · Entre marés",
-        capa: CAPAS_PADRAO[0],
+        capa: IMAGEM_PADRAO_MUSICA,
     },
     {
         titulo: "Novas frequências no ar.",
         descricao:
             "Descubra faixas selecionadas do acervo, navegue pelos gêneros e acompanhe a ficha técnica e letra de cada obra.",
         artistaMobile: "Caio Sol · Sol de domingo",
-        capa: CAPAS_PADRAO[1],
+        capa: IMAGEM_PADRAO_MUSICA,
     },
     {
         titulo: "Cada faixa, uma história.",
         descricao:
             "Use a busca rápida por título ou selecione um gênero abaixo para filtrar o catálogo em tempo real.",
         artistaMobile: "Marina Reis · Tudo em seu lugar",
-        capa: CAPAS_PADRAO[2],
+        capa: IMAGEM_PADRAO_MUSICA,
     },
 ];
 
@@ -383,7 +384,11 @@ function Catalogo() {
                                 className="om-catalogo__destaque-capa"
                                 data-node-id="2:6476"
                             >
-                                <img src={capaBanner} alt="Álbum em destaque" />
+                                <img
+                                    src={capaBanner}
+                                    onError={aplicarFallbackImagem(IMAGEM_PADRAO_MUSICA)}
+                                    alt="Álbum em destaque"
+                                />
                             </div>
                         </div>
                     </section>

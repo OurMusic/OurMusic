@@ -2,7 +2,11 @@ import "./ModalConfirmacao.css";
 import iconeTrashModal from "../../assets/icons/trash-2-modal.svg";
 import iconeTrashBtn from "../../assets/icons/trash-2-btn.svg";
 import iconeX from "../../assets/icons/x.svg";
-import capaPadrao from "../../assets/capa-musica-padrao.png";
+import {
+    IMAGEM_PADRAO_MUSICA,
+    IMAGEM_PADRAO_USUARIO,
+    aplicarFallbackImagem,
+} from "../../utils/formatters";
 
 interface ModalConfirmacaoProps {
     show: boolean;
@@ -11,6 +15,7 @@ interface ModalConfirmacaoProps {
     itemTitulo?: string;
     itemSubtitulo?: string;
     itemImagem?: string | null;
+    itemImagemCircular?: boolean;
     avisoPermanente?: string;
     textoConfirmar?: string;
     textoCancelar?: string;
@@ -26,6 +31,7 @@ function ModalConfirmacao({
     itemTitulo,
     itemSubtitulo,
     itemImagem,
+    itemImagemCircular = false,
     textoConfirmar = "Sim, excluir música",
     textoCancelar = "Cancelar",
     enviando = false,
@@ -71,8 +77,19 @@ function ModalConfirmacao({
 
                 {itemTitulo ? (
                     <div className="om-modal-item">
-                        <div className="om-modal-item-capa">
-                            <img src={itemImagem || capaPadrao} alt={itemTitulo} />
+                        <div
+                            className={`om-modal-item-capa ${itemImagemCircular ? "om-modal-item-capa--circular" : ""}`}
+                        >
+                            <img
+                                src={
+                                    itemImagem ||
+                                    (itemImagemCircular ? IMAGEM_PADRAO_USUARIO : IMAGEM_PADRAO_MUSICA)
+                                }
+                                onError={aplicarFallbackImagem(
+                                    itemImagemCircular ? IMAGEM_PADRAO_USUARIO : IMAGEM_PADRAO_MUSICA,
+                                )}
+                                alt={itemTitulo}
+                            />
                         </div>
                         <div className="om-modal-item-info">
                             <p className="om-modal-item-titulo">{itemTitulo}</p>

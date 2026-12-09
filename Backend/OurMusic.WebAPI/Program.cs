@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using OurMusic.WebAPI.BdContextEvent;
@@ -24,6 +25,7 @@ builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 
 builder.Services.Configure<CloudinarySettings>(
     builder.Configuration.GetSection(CloudinarySettings.SectionName));
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IImageService, CloudinaryService>();
 builder.Services.AddSingleton<ITokenRevocationService, TokenRevocationService>();
 builder.Services.AddControllers();
@@ -110,6 +112,9 @@ builder.Services.AddCors(options =>
     });
 });
 
+var webRootPath = Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(Path.Combine(webRootPath, "uploads"));
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -124,6 +129,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(webRootPath)
+});
 app.UseCors("FrontEnd");
 app.UseAuthentication();
 app.UseAuthorization();

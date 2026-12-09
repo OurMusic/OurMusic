@@ -1,5 +1,4 @@
 import type { Genero, Musica } from "../types/api";
-import { CAPAS_PADRAO } from "./formatters";
 
 export const GENEROS_DEMO: Genero[] = [
     { idGenero: 1, nome: "Maid Core" },
@@ -18,7 +17,7 @@ export const MUSICAS_DEMO: Musica[] = [
         artista: "Ana Costa",
         dataLancamento: "2025-03-14",
         duracao: 228,
-        imagemCapa: CAPAS_PADRAO[0],
+        imagemCapa: null,
         urlMusica: null,
         idUsuario: 1,
         generos: [
@@ -36,7 +35,7 @@ export const MUSICAS_DEMO: Musica[] = [
         artista: "Caio Sol",
         dataLancamento: "2024-11-02",
         duracao: 252,
-        imagemCapa: CAPAS_PADRAO[1],
+        imagemCapa: null,
         urlMusica: null,
         idUsuario: 2,
         generos: [{ idGenero: 2, nome: "Tribal" }],
@@ -50,7 +49,7 @@ export const MUSICAS_DEMO: Musica[] = [
         artista: "Marina Reis",
         dataLancamento: "2024-08-19",
         duracao: 176,
-        imagemCapa: CAPAS_PADRAO[2],
+        imagemCapa: null,
         urlMusica: null,
         idUsuario: 2,
         generos: [{ idGenero: 3, nome: "Sertanejo" }],
@@ -64,7 +63,7 @@ export const MUSICAS_DEMO: Musica[] = [
         artista: "Bento & Lua",
         dataLancamento: "2025-01-05",
         duracao: 312,
-        imagemCapa: CAPAS_PADRAO[3],
+        imagemCapa: null,
         urlMusica: null,
         idUsuario: 1,
         generos: [{ idGenero: 6, nome: "MPB" }],
@@ -78,7 +77,7 @@ export const MUSICAS_DEMO: Musica[] = [
         artista: "Nina Melo",
         dataLancamento: "2024-05-11",
         duracao: 234,
-        imagemCapa: CAPAS_PADRAO[4],
+        imagemCapa: null,
         urlMusica: null,
         idUsuario: 1,
         generos: [{ idGenero: 6, nome: "MPB" }],

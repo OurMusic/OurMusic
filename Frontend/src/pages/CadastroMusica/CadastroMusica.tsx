@@ -12,11 +12,17 @@ import Header from "../../components/header/Header";
 import Campo from "../../components/campo/Campo";
 import Botao from "../../components/botao/Botao";
 import ModalConfirmacao from "../../components/modalConfirmacao/ModalConfirmacao";
+import ModalRecorteImagem from "../../components/modalRecorteImagem/ModalRecorteImagem";
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
 import { generoService, musicaService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
 import type { Genero, Musica } from "../../types/api";
-import { formatarDuracao, obterCapaMusica } from "../../utils/formatters";
+import {
+    IMAGEM_PADRAO_MUSICA,
+    aplicarFallbackImagem,
+    formatarDuracao,
+    obterCapaMusica,
+} from "../../utils/formatters";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
 import uploadIcon from "../../assets/icons/upload.svg";
 import chevronDown from "../../assets/icons/chevron-down.svg";
@@ -58,16 +64,35 @@ function CadastroMusica() {
     const emEdicao = Boolean(id);
 
     const arquivoInputRef = useRef<HTMLInputElement>(null);
+    const previewRecorteRef = useRef<string | null>(null);
     const [formulario, setFormulario] = useState<FormularioMusicaState>(INICIAL);
     const [generos, setGeneros] = useState<Genero[]>([]);
     const [musicaOriginal, setMusicaOriginal] = useState<Musica | null>(null);
+    const [arquivoPendenteRecorte, setArquivoPendenteRecorte] = useState<File | null>(null);
     const [previewArquivo, setPreviewArquivo] = useState<string | null>(null);
+    const [removerImagem, setRemoverImagem] = useState(false);
     const [carregando, setCarregando] = useState(true);
     const [enviando, setEnviando] = useState(false);
     const [progresso, setProgresso] = useState(0);
     const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
     const [mensagem, setMensagem] = useState("");
     const [erro, setErro] = useState("");
+
+    function atualizarPreviewRecortada(novaUrl: string | null) {
+        if (previewRecorteRef.current && previewRecorteRef.current !== novaUrl) {
+            URL.revokeObjectURL(previewRecorteRef.current);
+        }
+        previewRecorteRef.current = novaUrl;
+        setPreviewArquivo(novaUrl);
+    }
+
+    useEffect(() => {
+        return () => {
+            if (previewRecorteRef.current) {
+                URL.revokeObjectURL(previewRecorteRef.current);
+            }
+        };
+    }, []);
 
     const carregar = useCallback(async () => {
         setCarregando(true);
@@ -126,12 +151,23 @@ function CadastroMusica() {
 
     function selecionarArquivo(event: ChangeEvent<HTMLInputElement>) {
         const arquivo = event.target.files?.[0] || null;
-        setFormulario((atual) => ({ ...atual, arquivoImagem: arquivo }));
-        if (arquivo) {
-            setPreviewArquivo(URL.createObjectURL(arquivo));
-        } else {
-            setPreviewArquivo(null);
-        }
+        event.target.value = "";
+        if (!arquivo) return;
+        setErro("");
+        setArquivoPendenteRecorte(arquivo);
+    }
+
+    function confirmarRecorteCapa(arquivoRecortado: File, previewUrl: string) {
+        setFormulario((atual) => ({ ...atual, arquivoImagem: arquivoRecortado }));
+        atualizarPreviewRecortada(previewUrl);
+        setRemoverImagem(false);
+        setArquivoPendenteRecorte(null);
+    }
+
+    function limparCapa() {
+        setFormulario((atual) => ({ ...atual, arquivoImagem: null, imagemCapa: "" }));
+        atualizarPreviewRecortada(null);
+        setRemoverImagem(true);
     }
 
     function alternarGenero(idGenero: number) {
@@ -182,7 +218,8 @@ function CadastroMusica() {
                 urlMusica: formulario.urlMusica.trim() || null,
                 letra: formulario.letra || null,
                 arquivoImagem: formulario.arquivoImagem,
-                imagemCapa: formulario.arquivoImagem
+                removerImagem,
+                imagemCapa: formulario.arquivoImagem || removerImagem
                     ? null
                     : formulario.imagemCapa.trim() || null,
                 idGeneros: formulario.idGeneros,
@@ -190,6 +227,15 @@ function CadastroMusica() {
 
             if (emEdicao && id) {
                 await musicaService.atualizar(id, payload, setProgresso);
+                const detalheAtualizado = await musicaService.buscar(id);
+                setMusicaOriginal(detalheAtualizado);
+                setFormulario((atual) => ({
+                    ...atual,
+                    imagemCapa: detalheAtualizado.imagemCapa || "",
+                    arquivoImagem: null,
+                }));
+                atualizarPreviewRecortada(null);
+                setRemoverImagem(false);
                 setMensagem("Música atualizada com sucesso.");
             } else {
                 const criada = await musicaService.cadastrar(payload, setProgresso);
@@ -220,8 +266,12 @@ function CadastroMusica() {
         }
     }
 
-    const capaPreview =
-        previewArquivo || obterCapaMusica(formulario.imagemCapa, Number(id) || 0);
+    const capaPreview = removerImagem
+        ? IMAGEM_PADRAO_MUSICA
+        : previewArquivo || obterCapaMusica(formulario.imagemCapa, Number(id) || 0);
+    const temCapaPersonalizada =
+        Boolean(previewArquivo) ||
+        (!removerImagem && Boolean(formulario.imagemCapa.trim()));
     const duracaoNum = Number(formulario.duracao) || 228;
 
     return (
@@ -295,7 +345,11 @@ function CadastroMusica() {
                                     </h2>
 
                                     <div className="om-cadastro-musica__preview">
-                                        <img src={capaPreview} alt="Capa do álbum" />
+                                        <img
+                                            src={capaPreview}
+                                            onError={aplicarFallbackImagem(IMAGEM_PADRAO_MUSICA)}
+                                            alt="Capa do álbum"
+                                        />
                                     </div>
 
                                     <button
@@ -311,6 +365,16 @@ function CadastroMusica() {
                                                 : "Enviar capa"}
                                         </span>
                                     </button>
+
+                                    {temCapaPersonalizada ? (
+                                        <button
+                                            type="button"
+                                            className="om-cadastro-musica__btn-remover"
+                                            onClick={limparCapa}
+                                        >
+                                            Remover capa
+                                        </button>
+                                    ) : null}
 
                                     <input
                                         ref={arquivoInputRef}
@@ -662,6 +726,14 @@ function CadastroMusica() {
                         enviando={enviando}
                         onClose={() => setConfirmandoExclusao(false)}
                         onConfirm={() => void confirmarExclusao()}
+                    />
+                    <ModalRecorteImagem
+                        arquivo={arquivoPendenteRecorte}
+                        formato="quadrado"
+                        titulo="Confirmar capa da música"
+                        subtitulo="Ajuste o recorte 1:1 antes de aplicar a capa da música."
+                        onCancelar={() => setArquivoPendenteRecorte(null)}
+                        onConfirmar={confirmarRecorteCapa}
                     />
                 </main>
             </div>

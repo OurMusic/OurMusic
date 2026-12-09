@@ -11,9 +11,15 @@ import Sidebar from "../../components/sidebar/Sidebar";
 import Header from "../../components/header/Header";
 import Campo from "../../components/campo/Campo";
 import Botao from "../../components/botao/Botao";
+import ModalRecorteImagem from "../../components/modalRecorteImagem/ModalRecorteImagem";
 import { generoService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
-import capaGeneroPadrao from "../../assets/capa-genero-padrao.jpg";
+import type { Genero } from "../../types/api";
+import {
+    IMAGEM_PADRAO_GENERO,
+    aplicarFallbackImagem,
+    obterCapaGenero,
+} from "../../utils/formatters";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
 import uploadIcon from "../../assets/icons/upload.svg";
 import checkBtnIcon from "../../assets/icons/check-btn.svg";
@@ -24,13 +30,34 @@ function CadastroGenero() {
     const navigate = useNavigate();
     const emEdicao = Boolean(id);
     const arquivoInputRef = useRef<HTMLInputElement>(null);
+    const previewRecorteRef = useRef<string | null>(null);
 
     const [nome, setNome] = useState("");
     const [descricao, setDescricao] = useState("");
+    const [generoOriginal, setGeneroOriginal] = useState<Genero | null>(null);
+    const [arquivoPendenteRecorte, setArquivoPendenteRecorte] = useState<File | null>(null);
+    const [arquivoImagem, setArquivoImagem] = useState<File | null>(null);
     const [previewImagem, setPreviewImagem] = useState<string | null>(null);
+    const [removerImagem, setRemoverImagem] = useState(false);
     const [carregando, setCarregando] = useState(Boolean(id));
     const [enviando, setEnviando] = useState(false);
     const [erro, setErro] = useState("");
+
+    function atualizarPreviewRecortada(novaUrl: string | null) {
+        if (previewRecorteRef.current && previewRecorteRef.current !== novaUrl) {
+            URL.revokeObjectURL(previewRecorteRef.current);
+        }
+        previewRecorteRef.current = novaUrl;
+        setPreviewImagem(novaUrl);
+    }
+
+    useEffect(() => {
+        return () => {
+            if (previewRecorteRef.current) {
+                URL.revokeObjectURL(previewRecorteRef.current);
+            }
+        };
+    }, []);
 
     const carregar = useCallback(async () => {
         if (!id) return;
@@ -38,16 +65,14 @@ function CadastroGenero() {
         setErro("");
         try {
             const genero = await generoService.buscar(id);
+            setGeneroOriginal(genero);
             setNome(genero.nome);
+            setRemoverImagem(false);
             try {
                 const descSalva = localStorage.getItem(
                     `ourmusic_genero_desc_${genero.idGenero}`,
                 );
-                const imgSalva = localStorage.getItem(
-                    `ourmusic_genero_img_${genero.idGenero}`,
-                );
                 if (descSalva) setDescricao(descSalva);
-                if (imgSalva) setPreviewImagem(imgSalva);
             } catch {
                 // Ignora leitura local
             }
@@ -67,14 +92,23 @@ function CadastroGenero() {
 
     function selecionarImagem(event: ChangeEvent<HTMLInputElement>) {
         const arquivo = event.target.files?.[0];
+        event.target.value = "";
         if (!arquivo) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === "string") {
-                setPreviewImagem(reader.result);
-            }
-        };
-        reader.readAsDataURL(arquivo);
+        setErro("");
+        setArquivoPendenteRecorte(arquivo);
+    }
+
+    function confirmarRecorteImagem(arquivoRecortado: File, previewUrl: string) {
+        setArquivoImagem(arquivoRecortado);
+        atualizarPreviewRecortada(previewUrl);
+        setRemoverImagem(false);
+        setArquivoPendenteRecorte(null);
+    }
+
+    function limparCapa() {
+        setArquivoImagem(null);
+        atualizarPreviewRecortada(null);
+        setRemoverImagem(true);
     }
 
     async function salvar(event: FormEvent<HTMLFormElement>) {
@@ -90,30 +124,28 @@ function CadastroGenero() {
 
         try {
             if (emEdicao && id) {
-                await generoService.atualizar(id, { nome: nomeLimpo });
+                await generoService.atualizar(id, {
+                    nome: nomeLimpo,
+                    arquivoImagem,
+                    removerImagem,
+                });
                 try {
                     if (descricao.trim()) {
                         localStorage.setItem(`ourmusic_genero_desc_${id}`, descricao.trim());
-                    }
-                    if (previewImagem) {
-                        localStorage.setItem(`ourmusic_genero_img_${id}`, previewImagem);
                     }
                 } catch {
                     // Ignora armazenamento local
                 }
             } else {
-                const criado = await generoService.cadastrar({ nome: nomeLimpo });
+                const criado = await generoService.cadastrar({
+                    nome: nomeLimpo,
+                    arquivoImagem,
+                });
                 try {
                     if (descricao.trim()) {
                         localStorage.setItem(
                             `ourmusic_genero_desc_${criado.idGenero}`,
                             descricao.trim(),
-                        );
-                    }
-                    if (previewImagem) {
-                        localStorage.setItem(
-                            `ourmusic_genero_img_${criado.idGenero}`,
-                            previewImagem,
                         );
                     }
                 } catch {
@@ -128,7 +160,11 @@ function CadastroGenero() {
         }
     }
 
-    const capaExibida = previewImagem || capaGeneroPadrao;
+    const capaExibida = removerImagem
+        ? IMAGEM_PADRAO_GENERO
+        : previewImagem || obterCapaGenero(generoOriginal?.imagemCapa);
+    const temCapaPersonalizada =
+        Boolean(previewImagem) || (!removerImagem && Boolean(generoOriginal?.imagemCapa));
 
     return (
         <div
@@ -196,7 +232,11 @@ function CadastroGenero() {
                                         className="om-cadastro-genero__preview"
                                         data-node-id={emEdicao ? "21:498" : "21:325"}
                                     >
-                                        <img src={capaExibida} alt="Capa do gênero" />
+                                        <img
+                                            src={capaExibida}
+                                            onError={aplicarFallbackImagem(IMAGEM_PADRAO_GENERO)}
+                                            alt="Capa do gênero"
+                                        />
                                     </div>
 
                                     <button
@@ -208,6 +248,16 @@ function CadastroGenero() {
                                     >
                                         <img src={uploadIcon} alt="" />
                                     </button>
+
+                                    {temCapaPersonalizada ? (
+                                        <button
+                                            type="button"
+                                            className="om-cadastro-genero__btn-remover"
+                                            onClick={limparCapa}
+                                        >
+                                            Remover imagem
+                                        </button>
+                                    ) : null}
 
                                     <input
                                         ref={arquivoInputRef}
@@ -308,6 +358,14 @@ function CadastroGenero() {
                             </div>
                         </div>
                     </form>
+                    <ModalRecorteImagem
+                        arquivo={arquivoPendenteRecorte}
+                        formato="quadrado"
+                        titulo="Confirmar capa do gênero"
+                        subtitulo="Ajuste o recorte 1:1 antes de salvar a imagem do gênero."
+                        onCancelar={() => setArquivoPendenteRecorte(null)}
+                        onConfirmar={confirmarRecorteImagem}
+                    />
                 </main>
             </div>
         </div>

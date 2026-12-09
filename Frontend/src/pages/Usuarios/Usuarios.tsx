@@ -10,8 +10,8 @@ import { useAuth } from "../../context/auth";
 import { usuarioService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
 import type { Usuario } from "../../types/api";
+import { obterFotoUsuario } from "../../utils/formatters";
 import userPlusIcon from "../../assets/icons/user-plus.svg";
-import identificacaoUsuario from "../../assets/identificacao-usuario.png";
 import "./Usuarios.css";
 
 function Usuarios() {
@@ -284,7 +284,8 @@ function Usuarios() {
                                 ? `${selecionado.email} · Perfil: ${selecionado.tipoUsuario} (ID #${String(selecionado.idUsuario).padStart(2, "0")})`
                                 : ""
                         }
-                        itemImagem={identificacaoUsuario}
+                        itemImagem={obterFotoUsuario(selecionado?.imagemPerfil)}
+                        itemImagemCircular
                         avisoPermanente="Exclusão lógica via trigger TR_UsuarioSoftDelete (Ativo = 0)."
                         textoConfirmar={enviando ? "Desativando..." : "Sim, desativar"}
                         textoCancelar="Cancelar"

@@ -26,6 +26,9 @@ public class MusicaDTO : IValidatableObject
     /// <summary>Arquivo de imagem da capa (JPG, PNG, WEBP ou GIF, até 10 MB).</summary>
     public IFormFile? ArquivoImagem { get; set; }
 
+    /// <summary>Quando true, remove a imagem da capa atual.</summary>
+    public bool RemoverImagem { get; set; }
+
     /// <summary>Link da música no YouTube Music / YouTube para reprodução no player do OurMusic.</summary>
     [StringLength(500, ErrorMessage = "O link da música deve ter no máximo 500 caracteres.")]
     [Url(ErrorMessage = "Informe uma URL válida para a música.")]

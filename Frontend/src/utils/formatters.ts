@@ -1,18 +1,60 @@
+import type { SyntheticEvent } from "react";
 import capaMusicaPadrao from "../assets/capa-musica-padrao.png";
-import capa2 from "../assets/capa-2.png";
-import capa3 from "../assets/capa-3.png";
-import capa4 from "../assets/capa-4.png";
-import capa5 from "../assets/capa-5.png";
-import capa6 from "../assets/capa-6.png";
+import capaGeneroPadrao from "../assets/capa-genero-padrao.jpg";
+import avatarUsuarioPadrao from "../assets/avatar-usuario-padrao.png";
 
-export const CAPAS_PADRAO = [capaMusicaPadrao, capa2, capa3, capa4, capa5, capa6];
+export const IMAGEM_PADRAO_MUSICA = capaMusicaPadrao;
+export const IMAGEM_PADRAO_GENERO = capaGeneroPadrao;
+export const IMAGEM_PADRAO_USUARIO = avatarUsuarioPadrao;
 
-export function obterCapaMusica(imagemCapa?: string | null, indiceOuId = 0): string {
-    if (imagemCapa && imagemCapa.trim()) {
-        return imagemCapa.trim();
+export function ehUrlImagemExternaOuBanco(valor?: string | null): boolean {
+    if (!valor) return false;
+    const limpa = valor.trim();
+    if (!limpa) return false;
+    return /^https?:\/\/.+/i.test(limpa) || /^blob:.+/i.test(limpa);
+}
+
+export function obterCapaMusica(imagemCapa?: string | null, _indiceOuId = 0): string {
+    void _indiceOuId;
+    if (ehUrlImagemExternaOuBanco(imagemCapa)) {
+        return imagemCapa!.trim();
     }
-    const idx = Math.abs(indiceOuId) % CAPAS_PADRAO.length;
-    return CAPAS_PADRAO[idx];
+    return IMAGEM_PADRAO_MUSICA;
+}
+
+export function obterCapaGenero(imagemCapa?: string | null): string {
+    if (ehUrlImagemExternaOuBanco(imagemCapa)) {
+        return imagemCapa!.trim();
+    }
+    return IMAGEM_PADRAO_GENERO;
+}
+
+export function obterFotoUsuario(imagemPerfil?: string | null): string {
+    if (ehUrlImagemExternaOuBanco(imagemPerfil)) {
+        return imagemPerfil!.trim();
+    }
+    return IMAGEM_PADRAO_USUARIO;
+}
+
+export function aplicarFallbackImagem(imagemPadrao: string) {
+    return (event: SyntheticEvent<HTMLImageElement>) => {
+        const img = event.currentTarget;
+        if (img.getAttribute("src") === imagemPadrao || img.dataset.ultimoSrcComErro === img.src) {
+            return;
+        }
+        img.dataset.ultimoSrcComErro = img.src;
+        img.src = imagemPadrao;
+    };
+}
+
+export function formatarLetraMusica(letra?: string | null): string {
+    if (!letra) return "";
+    let texto = letra.trim();
+    const prefixo = /^letra:\s*"([\s\S]*)"$/i.exec(texto);
+    if (prefixo) {
+        texto = prefixo[1].trim();
+    }
+    return texto;
 }
 
 export function formatarDuracao(segundos: number, comZeroInicial = true): string {

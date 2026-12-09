@@ -106,6 +106,21 @@
   background: #2a312b;
 }
 
+.om-cadastro-genero__btn-remover {
+  border: none;
+  background: transparent;
+  color: #a2ada3;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0;
+  cursor: pointer;
+  align-self: center;
+}
+
+.om-cadastro-genero__btn-remover:hover {
+  color: #f2f4ed;
+}
+
 .om-cadastro-genero__col-dados {
   flex: 1 1 0;
   min-width: 0;

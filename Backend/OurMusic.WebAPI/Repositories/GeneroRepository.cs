@@ -20,6 +20,7 @@ public class GeneroRepository : IGeneroRepository
         if (generoExistente != null)
         {
             generoExistente.Nome = genero.Nome;
+            generoExistente.ImagemCapa = genero.ImagemCapa;
             await _context.SaveChangesAsync();
         }
     }

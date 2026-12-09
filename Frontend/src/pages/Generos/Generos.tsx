@@ -9,7 +9,11 @@ import { generoService, musicaService } from "../../services/ourMusicService";
 import { ApiError, getApiErrorMessage } from "../../services/api";
 import type { Genero, MusicaResumo } from "../../types/api";
 import { GENEROS_DEMO, MUSICAS_DEMO } from "../../utils/demoCatalog";
-import { obterCapaMusica } from "../../utils/formatters";
+import {
+    IMAGEM_PADRAO_GENERO,
+    aplicarFallbackImagem,
+    obterCapaGenero,
+} from "../../utils/formatters";
 import plusIcon from "../../assets/icons/plus.svg";
 import discStat from "../../assets/icons/disc-stat.svg";
 import globeStat from "../../assets/icons/globe-stat.svg";
@@ -302,12 +306,8 @@ function Generos() {
                                         const qtdMusicas =
                                             contagemPorGenero[genero.idGenero] ?? 0;
 
-                                        let imagemSalva: string | null = null;
                                         let descSalva: string | null = null;
                                         try {
-                                            imagemSalva = localStorage.getItem(
-                                                `ourmusic_genero_img_${genero.idGenero}`,
-                                            );
                                             descSalva = localStorage.getItem(
                                                 `ourmusic_genero_desc_${genero.idGenero}`,
                                             );
@@ -343,10 +343,10 @@ function Generos() {
                                                 >
                                                     <div className="om-generos__capa">
                                                         <img
-                                                            src={
-                                                                imagemSalva ||
-                                                                obterCapaMusica(null, idx)
-                                                            }
+                                                            src={obterCapaGenero(genero.imagemCapa)}
+                                                            onError={aplicarFallbackImagem(
+                                                                IMAGEM_PADRAO_GENERO,
+                                                            )}
                                                             alt={genero.nome}
                                                         />
                                                     </div>

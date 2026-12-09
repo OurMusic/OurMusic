@@ -9,6 +9,8 @@ import { generoService, musicaService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
 import type { Genero, MusicaResumo } from "../../types/api";
 import {
+    IMAGEM_PADRAO_MUSICA,
+    aplicarFallbackImagem,
     formatarDataBr,
     formatarDuracao,
     obterCapaMusica,
@@ -357,7 +359,13 @@ function AdministracaoMusicas() {
 
                                                 <div className="om-admin-musicas__musica-info">
                                                     <div className="om-admin-musicas__capa">
-                                                        <img src={capa} alt={musica.titulo} />
+                                                        <img
+                                                            src={capa}
+                                                            onError={aplicarFallbackImagem(
+                                                                IMAGEM_PADRAO_MUSICA,
+                                                            )}
+                                                            alt={musica.titulo}
+                                                        />
                                                     </div>
                                                     <div className="om-admin-musicas__identificacao">
                                                         <span className="om-admin-musicas__nome">

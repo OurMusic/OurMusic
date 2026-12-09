@@ -12,3 +12,6 @@
 ## Rider / VS Code
 .idea/
 .vscode/
+
+## Uploads locais em desenvolvimento
+wwwroot/uploads/

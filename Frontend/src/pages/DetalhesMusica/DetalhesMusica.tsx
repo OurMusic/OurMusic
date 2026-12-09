@@ -18,11 +18,15 @@ import type { Comentario, Musica, MusicaResumo } from "../../types/api";
 import { MUSICAS_DEMO } from "../../utils/demoCatalog";
 import { extrairYouTubeId } from "../../utils/youtube";
 import {
+    IMAGEM_PADRAO_MUSICA,
+    IMAGEM_PADRAO_USUARIO,
+    aplicarFallbackImagem,
     formatarDataBr,
     formatarDuracao,
+    formatarLetraMusica,
     obterAnoLancamento,
     obterCapaMusica,
-    obterIniciais,
+    obterFotoUsuario,
 } from "../../utils/formatters";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
 import disc3Btn from "../../assets/icons/disc-3-btn.svg";
@@ -36,7 +40,7 @@ import "./DetalhesMusica.css";
 
 interface ComentarioItem {
     id: string;
-    iniciais: string;
+    foto: string;
     autor: string;
     perfil: string;
     horario: string;
@@ -192,8 +196,9 @@ function DetalhesMusica() {
             ? musica.generos.map((g) => g.nome).join(", ")
             : "—";
     const duracaoFormatada = formatarDuracao(musica?.duracao || 228);
-    const temLetra = Boolean(musica?.letra && musica.letra.trim());
-    const iniciaisUsuario = obterIniciais(usuario?.nome || "Ana Costa");
+    const letraFormatada = formatarLetraMusica(musica?.letra);
+    const temLetra = Boolean(letraFormatada);
+    const fotoUsuarioLogado = obterFotoUsuario(usuario?.imagemPerfil);
     const podeGerenciar = Boolean(
         autenticado &&
             musica &&
@@ -232,7 +237,7 @@ function DetalhesMusica() {
     if (musica?.comentario && musica.comentario.trim()) {
         comentariosBase.push({
             id: "comentario-cadastro",
-            iniciais: obterIniciais(musica.artista || "MR"),
+            foto: IMAGEM_PADRAO_USUARIO,
             autor: musica.artista || "Marina Reis",
             perfil: "Autora do cadastro",
             horario: "·  há 2 dias",
@@ -244,7 +249,9 @@ function DetalhesMusica() {
         const autor = comentario.nomeUsuario || (proprio ? usuario?.nome : "") || "Usuário";
         return {
             id: `comentario-${comentario.idComentario}`,
-            iniciais: obterIniciais(autor),
+            foto: obterFotoUsuario(
+                comentario.imagemPerfilUsuario ?? (proprio ? usuario?.imagemPerfil : null),
+            ),
             autor,
             perfil: proprio ? (isAdmin ? "Administrador" : "Usuário") : "",
             horario: formatarHorarioComentario(comentario.dataComentario),
@@ -294,6 +301,7 @@ function DetalhesMusica() {
                                 <div className="om-detalhes__capa" data-node-id="2:6616">
                                     <img
                                         src={capaPrincipal}
+                                        onError={aplicarFallbackImagem(IMAGEM_PADRAO_MUSICA)}
                                         alt={`Capa de ${musica.titulo}`}
                                     />
                                 </div>
@@ -478,7 +486,7 @@ function DetalhesMusica() {
                                         data-node-id="52:92"
                                     >
                                         {temLetra ? (
-                                            `Letra: "${musica.letra!.trim()}"`
+                                            letraFormatada
                                         ) : (
                                             <span className="om-detalhes__letra-vazia">
                                                 Letra indisponível
@@ -584,7 +592,11 @@ function DetalhesMusica() {
                                         className="om-detalhes__comentario-avatar om-detalhes__comentario-avatar--usuario"
                                         data-node-id="39:10"
                                     >
-                                        <span>{iniciaisUsuario}</span>
+                                        <img
+                                            src={fotoUsuarioLogado}
+                                            onError={aplicarFallbackImagem(IMAGEM_PADRAO_USUARIO)}
+                                            alt={usuario?.nome || "Usuário"}
+                                        />
                                     </div>
 
                                     <form
@@ -648,7 +660,13 @@ function DetalhesMusica() {
                                                     className="om-detalhes__comentario-avatar"
                                                     data-node-id="39:21"
                                                 >
-                                                    <span>{item.iniciais}</span>
+                                                    <img
+                                                        src={item.foto}
+                                                        onError={aplicarFallbackImagem(
+                                                            IMAGEM_PADRAO_USUARIO,
+                                                        )}
+                                                        alt={item.autor}
+                                                    />
                                                 </div>
                                                 <div
                                                     className="om-detalhes__comentario-conteudo"
@@ -731,6 +749,9 @@ function DetalhesMusica() {
                                                     src={obterCapaMusica(
                                                         rel.imagemCapa,
                                                         idx + 1,
+                                                    )}
+                                                    onError={aplicarFallbackImagem(
+                                                        IMAGEM_PADRAO_MUSICA,
                                                     )}
                                                     alt={rel.titulo}
                                                 />

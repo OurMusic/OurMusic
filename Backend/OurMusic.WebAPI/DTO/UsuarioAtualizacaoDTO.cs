@@ -27,4 +27,13 @@ public class UsuarioAtualizacaoDTO
 
     /// <summary>Somente administrador.</summary>
     public bool? Ativo { get; set; }
+
+    /// <summary>URL externa da foto de perfil.</summary>
+    public string? ImagemPerfil { get; set; }
+
+    /// <summary>Arquivo da foto de perfil (JPG, PNG, WEBP ou GIF, até 10 MB).</summary>
+    public IFormFile? ArquivoImagem { get; set; }
+
+    /// <summary>Quando true, remove a foto de perfil atual.</summary>
+    public bool RemoverImagem { get; set; }
 }

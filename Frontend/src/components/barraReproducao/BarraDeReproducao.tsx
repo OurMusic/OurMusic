@@ -2,7 +2,12 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/auth";
 import { usePlayer } from "../../context/player";
-import { formatarDuracao, obterCapaMusica } from "../../utils/formatters";
+import {
+    IMAGEM_PADRAO_MUSICA,
+    aplicarFallbackImagem,
+    formatarDuracao,
+    obterCapaMusica,
+} from "../../utils/formatters";
 import barAdicionar from "../../assets/icons/player/bar-adicionar.svg";
 import barAleatorio from "../../assets/icons/player/bar-aleatorio.svg";
 import barAnterior from "../../assets/icons/player/bar-anterior.svg";
@@ -109,6 +114,7 @@ function BarraDeReproducao() {
                                 >
                                     <img
                                         src={obterCapaMusica(item.imagemCapa, item.idMusica)}
+                                        onError={aplicarFallbackImagem(IMAGEM_PADRAO_MUSICA)}
                                         alt=""
                                     />
                                     <div className="om-player-bar__fila-info">
@@ -135,7 +141,11 @@ function BarraDeReproducao() {
                     className="om-player-bar__capa-link"
                     data-node-id="52:183"
                 >
-                    <img src={capa} alt={musicaAtual.titulo} />
+                    <img
+                        src={capa}
+                        onError={aplicarFallbackImagem(IMAGEM_PADRAO_MUSICA)}
+                        alt={musicaAtual.titulo}
+                    />
                 </Link>
 
                 <Link

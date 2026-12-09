@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
-import { obterIniciais } from "../../utils/formatters";
+import {
+    IMAGEM_PADRAO_USUARIO,
+    aplicarFallbackImagem,
+    obterFotoUsuario,
+} from "../../utils/formatters";
 import shieldCheckSm from "../../assets/icons/shield-check-sm.svg";
 import chevronDownSm from "../../assets/icons/chevron-down-sm.svg";
 import audioLinesMobile from "../../assets/icons/audio-lines-mobile.svg";
@@ -14,8 +18,6 @@ import circlePlusIcon from "../../assets/icons/circle-plus.svg";
 import usersIcon from "../../assets/icons/users.svg";
 import tagIcon from "../../assets/icons/tag.svg";
 import settingsIcon from "../../assets/icons/settings.svg";
-import avatarAnaCosta from "../../assets/avatar-ana-costa.png";
-import perfilAdmin from "../../assets/perfil-admin.png";
 import "./Header.css";
 
 interface HeaderProps {
@@ -32,7 +34,6 @@ function Header({
     caminhoAtual,
     estiloConta = "auto",
     nomePadrao,
-    iniciaisPadrao,
     buscaValor = "",
     buscaPlaceholder = "Buscar músicas pelo título...",
     onBuscaChange,
@@ -57,26 +58,8 @@ function Header({
     const emailExibido =
         usuario?.email ||
         (mostrarComoAdmin ? "rafael@OurMusic.com.br" : "ana.costa@email.com");
-    const iniciais = usuario?.nome
-        ? obterIniciais(usuario.nome)
-        : iniciaisPadrao || (mostrarComoAdmin ? "RC" : "AC");
 
-    let fotoUsuarioSalva: string | null = null;
-    if (!mostrarComoAdmin) {
-        try {
-            fotoUsuarioSalva = localStorage.getItem(
-                `ourmusic_perfil_foto_${usuario?.idUsuario ?? "padrao"}`,
-            );
-        } catch {
-            fotoUsuarioSalva = null;
-        }
-    }
-    const avatarUsuarioFoto = !mostrarComoAdmin
-        ? fotoUsuarioSalva || avatarAnaCosta
-        : null;
-    const avatarPopover = mostrarComoAdmin
-        ? perfilAdmin
-        : avatarUsuarioFoto || avatarAnaCosta;
+    const fotoPerfil = obterFotoUsuario(usuario?.imagemPerfil);
 
     useEffect(() => {
         function fecharFora(event: MouseEvent) {
@@ -112,7 +95,11 @@ function Header({
             >
                 <div className="om-topbar__popover-header">
                     <div className="om-topbar__popover-avatar">
-                        <img src={avatarPopover} alt={nomeExibido} />
+                        <img
+                            src={fotoPerfil}
+                            onError={aplicarFallbackImagem(IMAGEM_PADRAO_USUARIO)}
+                            alt={nomeExibido}
+                        />
                     </div>
                     <div className="om-topbar__popover-identidade">
                         <strong className="om-topbar__popover-nome">
@@ -271,13 +258,13 @@ function Header({
                             )}
 
                             <span
-                                className={`om-topbar__avatar ${mostrarComoAdmin ? "om-topbar__avatar--admin" : "om-topbar__avatar--foto"}`}
+                                className={`om-topbar__avatar om-topbar__avatar--foto ${mostrarComoAdmin ? "om-topbar__avatar--admin" : ""}`}
                             >
-                                {avatarUsuarioFoto ? (
-                                    <img src={avatarUsuarioFoto} alt={nomeExibido} />
-                                ) : (
-                                    iniciais
-                                )}
+                                <img
+                                    src={fotoPerfil}
+                                    onError={aplicarFallbackImagem(IMAGEM_PADRAO_USUARIO)}
+                                    alt={nomeExibido}
+                                />
                             </span>
 
                             <span className="om-topbar__nome">{nomeExibido}</span>
@@ -323,13 +310,13 @@ function Header({
                             aria-expanded={menuAberto}
                         >
                             <span
-                                className={`om-topbar__avatar ${mostrarComoAdmin ? "om-topbar__avatar--admin" : "om-topbar__avatar--foto"}`}
+                                className={`om-topbar__avatar om-topbar__avatar--foto ${mostrarComoAdmin ? "om-topbar__avatar--admin" : ""}`}
                             >
-                                {avatarUsuarioFoto ? (
-                                    <img src={avatarUsuarioFoto} alt={nomeExibido} />
-                                ) : (
-                                    iniciais
-                                )}
+                                <img
+                                    src={fotoPerfil}
+                                    onError={aplicarFallbackImagem(IMAGEM_PADRAO_USUARIO)}
+                                    alt={nomeExibido}
+                                />
                             </span>
                             <span className="om-topbar__chevron">
                                 <img src={chevronDownSm} alt="" />
