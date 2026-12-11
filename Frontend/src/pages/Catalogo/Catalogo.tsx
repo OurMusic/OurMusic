@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type WheelEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Header from "../../components/header/Header";
@@ -20,6 +20,7 @@ import arrowUpRightDark from "../../assets/icons/arrow-up-right-dark.svg";
 import arrowUpRightGreen from "../../assets/icons/arrow-up-right-green.svg";
 import searchIcon from "../../assets/icons/search.svg";
 import chevronRight from "../../assets/icons/chevron-right.svg";
+import arrowLeft from "../../assets/icons/arrow-left.svg";
 import "./Catalogo.css";
 
 const GENEROS_FIGMA_COMPLEMENTARES = [
@@ -77,6 +78,10 @@ function Catalogo() {
     const filtroChave = String(idGeneroSelecionado ?? "");
 
     const [generos, setGeneros] = useState<Genero[]>([]);
+    const [generosCarregados, setGenerosCarregados] = useState(false);
+    const generosListaRef = useRef<HTMLDivElement>(null);
+    const [podeRolarEsq, setPodeRolarEsq] = useState(false);
+    const [podeRolarDir, setPodeRolarDir] = useState(false);
     const [musicas, setMusicas] = useState<MusicaResumo[]>([]);
     const [total, setTotal] = useState(0);
     const [totalGeral, setTotalGeral] = useState(0);
@@ -104,8 +109,37 @@ function Catalogo() {
             if (!autenticado && error instanceof ApiError && error.status === 401) {
                 setGeneros(GENEROS_DEMO);
             }
+        } finally {
+            setGenerosCarregados(true);
         }
     }, [autenticado]);
+
+    const atualizarEstadoScrollGeneros = useCallback(() => {
+        const el = generosListaRef.current;
+        if (!el) return;
+        setPodeRolarEsq(el.scrollLeft > 4);
+        setPodeRolarDir(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    }, []);
+
+    useEffect(() => {
+        atualizarEstadoScrollGeneros();
+        window.addEventListener("resize", atualizarEstadoScrollGeneros);
+        return () => window.removeEventListener("resize", atualizarEstadoScrollGeneros);
+    }, [generos, generosCarregados, atualizarEstadoScrollGeneros]);
+
+    function rolarGeneros(direcao: -1 | 1) {
+        const el = generosListaRef.current;
+        if (!el) return;
+        el.scrollBy({ left: direcao * Math.max(220, el.clientWidth * 0.65), behavior: "smooth" });
+    }
+
+    function aoRolarodaMouseGeneros(event: WheelEvent<HTMLDivElement>) {
+        const el = generosListaRef.current;
+        if (!el || el.scrollWidth <= el.clientWidth) return;
+        if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+            el.scrollLeft += event.deltaY;
+        }
+    }
 
     const carregarMusicas = useCallback(async () => {
         setCarregando(true);
@@ -254,9 +288,11 @@ function Catalogo() {
                                 Seu próximo som favorito.
                             </h1>
                         </div>
-                        <p className="om-catalogo__tamanho" data-node-id="2:6462">
-                            {totalGeral || total} músicas para descobrir
-                        </p>
+                        {!autenticado ? (
+                            <p className="om-catalogo__tamanho" data-node-id="114:937">
+                                {totalGeral || total} músicas para descobrir
+                            </p>
+                        ) : null}
                     </section>
 
                     <section
@@ -267,13 +303,8 @@ function Catalogo() {
                             className={`om-catalogo__destaque-chamada om-fade-transition ${destaqueFadeOut ? "om-is-fading-out" : "om-is-fading-in"}`}
                             data-node-id="2:6464"
                         >
-                            <p className="om-catalogo__destaque-selo" data-node-id="2:6465">
-                                <span className="om-only-desktop">
-                                    {slideEditorial.seloDesktop}
-                                </span>
-                                <span className="om-only-mobile">
-                                    {slideEditorial.seloMobile}
-                                </span>
+                            <p className="om-catalogo__destaque-selo om-only-mobile">
+                                <span>{slideEditorial.seloMobile}</span>
                             </p>
                             <h2
                                 className="om-catalogo__destaque-titulo"
@@ -368,50 +399,83 @@ function Catalogo() {
                             </div>
                         </div>
 
-                        <div className="om-catalogo__generos-lista" data-node-id="2:6485">
-                            <button
-                                type="button"
-                                className={`om-catalogo__genero-pill ${idGeneroSelecionado === null ? "om-catalogo__genero-pill--ativo" : ""}`}
-                                onClick={() => selecionarGeneroComFade(null)}
-                                data-node-id="2:6486"
+                        <div className="om-catalogo__generos-barra">
+                            {podeRolarEsq ? (
+                                <button
+                                    type="button"
+                                    className="om-catalogo__generos-seta om-catalogo__generos-seta--esq om-only-desktop"
+                                    onClick={() => rolarGeneros(-1)}
+                                    aria-label="Rolar gêneros para a esquerda"
+                                >
+                                    <img src={arrowLeft} alt="" />
+                                </button>
+                            ) : null}
+
+                            <div
+                                ref={generosListaRef}
+                                className="om-catalogo__generos-lista"
+                                onScroll={atualizarEstadoScrollGeneros}
+                                onWheel={aoRolarodaMouseGeneros}
+                                data-node-id="2:6485"
                             >
-                                Todos
-                            </button>
+                                {generosCarregados ? (
+                                    <>
+                                        <button
+                                            type="button"
+                                            className={`om-catalogo__genero-pill ${idGeneroSelecionado === null ? "om-catalogo__genero-pill--ativo" : ""}`}
+                                            style={{ "--pill-idx": 0 } as CSSProperties}
+                                            onClick={() => selecionarGeneroComFade(null)}
+                                            data-node-id="2:6486"
+                                        >
+                                            Todos
+                                        </button>
 
-                            {generos.map((genero) => (
-                                <button
-                                    key={genero.idGenero}
-                                    type="button"
-                                    className={`om-catalogo__genero-pill ${idGeneroSelecionado === genero.idGenero ? "om-catalogo__genero-pill--ativo" : ""}`}
-                                    onClick={() => selecionarGeneroComFade(genero.idGenero)}
-                                >
-                                    {genero.nome}
-                                </button>
-                            ))}
+                                        {generos.map((genero, idx) => (
+                                            <button
+                                                key={genero.idGenero}
+                                                type="button"
+                                                className={`om-catalogo__genero-pill ${idGeneroSelecionado === genero.idGenero ? "om-catalogo__genero-pill--ativo" : ""}`}
+                                                style={{ "--pill-idx": idx + 1 } as CSSProperties}
+                                                onClick={() => selecionarGeneroComFade(genero.idGenero)}
+                                            >
+                                                {genero.nome}
+                                            </button>
+                                        ))}
 
-                            {GENEROS_FIGMA_COMPLEMENTARES.filter(
-                                (nomeFigma) =>
-                                    !generos.some(
-                                        (g) =>
-                                            g.nome.toLowerCase() === nomeFigma.toLowerCase(),
-                                    ),
-                            ).map((nomeExtra) => (
+                                        {generos.length === 0
+                                            ? GENEROS_FIGMA_COMPLEMENTARES.map((nomeExtra, idx) => (
+                                                  <button
+                                                      key={nomeExtra}
+                                                      type="button"
+                                                      className="om-catalogo__genero-pill"
+                                                      style={{ "--pill-idx": idx + 1 } as CSSProperties}
+                                                      onClick={() => {
+                                                          setGradeFadeOut(true);
+                                                          setBusca(nomeExtra);
+                                                          setPaginacaoEstado({ filtro: "", pagina: 1 });
+                                                          const proximo = new URLSearchParams(searchParams);
+                                                          proximo.delete("idGenero");
+                                                          setSearchParams(proximo, { replace: true });
+                                                      }}
+                                                  >
+                                                      {nomeExtra}
+                                                  </button>
+                                              ))
+                                            : null}
+                                    </>
+                                ) : null}
+                            </div>
+
+                            {podeRolarDir ? (
                                 <button
-                                    key={nomeExtra}
                                     type="button"
-                                    className="om-catalogo__genero-pill"
-                                    onClick={() => {
-                                        setGradeFadeOut(true);
-                                        setBusca(nomeExtra);
-                                        setPaginacaoEstado({ filtro: "", pagina: 1 });
-                                        const proximo = new URLSearchParams(searchParams);
-                                        proximo.delete("idGenero");
-                                        setSearchParams(proximo, { replace: true });
-                                    }}
+                                    className="om-catalogo__generos-seta om-catalogo__generos-seta--dir om-only-desktop"
+                                    onClick={() => rolarGeneros(1)}
+                                    aria-label="Rolar gêneros para a direita"
                                 >
-                                    {nomeExtra}
+                                    <img src={chevronRight} alt="" />
                                 </button>
-                            ))}
+                            ) : null}
                         </div>
                     </section>
 
@@ -433,12 +497,6 @@ function Catalogo() {
                                         ? `Explore ${generoAtivo.nome}`
                                         : "Explore a Todas Musicas"}
                                 </h2>
-                                <span
-                                    className="om-catalogo__resultados-qtd"
-                                    data-node-id="2:6506"
-                                >
-                                    {total} {total === 1 ? "música" : "músicas"}
-                                </span>
                             </div>
                         </div>
 

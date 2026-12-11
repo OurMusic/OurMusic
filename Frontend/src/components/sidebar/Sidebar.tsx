@@ -1,6 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
 import audioLines from "../../assets/icons/audio-lines.svg";
+import logOutIcon from "../../assets/icons/log-out.svg";
 import compass from "../../assets/icons/compass.svg";
 import compassActive from "../../assets/icons/compass-active.svg";
 import compassMobile from "../../assets/icons/compass-mobile.svg";
@@ -22,6 +23,7 @@ export type ItemMenuAtivo =
     | "perfil"
     | "admin"
     | "admin-musicas"
+    | "admin-generos"
     | "usuarios";
 
 interface SidebarProps {
@@ -32,12 +34,19 @@ interface SidebarProps {
 }
 
 function Sidebar({ itemAtivo = "catalogo" }: SidebarProps) {
-    const { perfil } = useAuth();
+    const { perfil, autenticado, logout } = useAuth();
+    const navigate = useNavigate();
     const administrador = perfilEhAdministrador(perfil);
     const adminAtivo =
         itemAtivo === "admin" ||
         itemAtivo === "admin-musicas" ||
+        itemAtivo === "admin-generos" ||
         itemAtivo === "usuarios";
+
+    async function encerrarSessao() {
+        await logout();
+        navigate("/login");
+    }
 
     return (
         <>
@@ -132,6 +141,16 @@ function Sidebar({ itemAtivo = "catalogo" }: SidebarProps) {
                 </div>
 
                 <div className="om-sidebar__rodape" data-name="Rodapé lateral">
+                    {autenticado ? (
+                        <button
+                            type="button"
+                            className="om-sidebar__logout"
+                            onClick={() => void encerrarSessao()}
+                        >
+                            <img src={logOutIcon} alt="" />
+                            <span>· Logout</span>
+                        </button>
+                    ) : null}
                     <p className="om-sidebar__assinatura">OURMUSIC © 2026</p>
                 </div>
             </aside>

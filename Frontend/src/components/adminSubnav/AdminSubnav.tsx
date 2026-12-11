@@ -35,7 +35,7 @@ function AdminSubnav({ ativo, className = "" }: AdminSubnavProps) {
             </Link>
 
             <Link
-                to="/generos"
+                to="/admin/generos"
                 className={`om-admin-subnav__item ${ativo === "generos" ? "om-admin-subnav__item--ativo" : ""}`}
             >
                 <img src={ativo === "generos" ? tagActive : tagIcon} alt="" />

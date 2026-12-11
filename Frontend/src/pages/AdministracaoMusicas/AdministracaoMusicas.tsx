@@ -174,16 +174,9 @@ function AdministracaoMusicas() {
                             className="om-admin-musicas__apresentacao"
                             data-node-id="2:6726"
                         >
-                            <p className="om-admin-musicas__contexto" data-node-id="2:6727">
-                                GESTÃO DE MÚSICAS
-                            </p>
                             <h1 className="om-admin-musicas__titulo" data-node-id="2:6728">
                                 Músicas
                             </h1>
-                            <p className="om-admin-musicas__descricao" data-node-id="2:6729">
-                                Gerencie as músicas do catálogo (Admin gerencia todas;
-                                Usuário comum adiciona e exclui apenas as próprias).
-                            </p>
                         </div>
 
                         <Botao

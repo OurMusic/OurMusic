@@ -65,6 +65,19 @@ public class UsuarioRepository : IUsuarioRepository
         return await _context.Usuario.AsNoTracking().FirstOrDefaultAsync(u => u.IdUsuario == id);
     }
 
+    public async Task<Usuario?> BuscarPorEmail(string email)
+    {
+        return await _context.Usuario.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email);
+    }
+
+    public async Task AtualizarSenha(int id, string novaSenha)
+    {
+        var novoHash = Criptografia.GerarHash(novaSenha);
+        await _context.Usuario
+            .Where(u => u.IdUsuario == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.Senha, novoHash));
+    }
+
     public async Task Cadastrar(Usuario usuario)
     {
         usuario.Senha = Criptografia.GerarHash(usuario.Senha);

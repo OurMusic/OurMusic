@@ -120,7 +120,7 @@ function CadastroGenero() {
                     // Ignora armazenamento local
                 }
             }
-            navigate("/generos");
+            navigate("/admin/generos");
         } catch (error) {
             setErro(getApiErrorMessage(error));
         } finally {
@@ -137,14 +137,14 @@ function CadastroGenero() {
             data-node-id={emEdicao ? "21:442" : "21:269"}
             data-name={emEdicao ? "Edição de genero" : "Cadastro de genero"}
         >
-            <Sidebar itemAtivo="generos" />
+            <Sidebar itemAtivo="admin-generos" />
 
             <div className="om-main-area">
                 <Header />
 
                 <main className="om-page-content om-cadastro-genero">
                     <Link
-                        to="/generos"
+                        to="/admin/generos"
                         className="om-cadastro-genero__voltar om-stagger-1"
                         data-node-id={emEdicao ? "21:487" : "21:314"}
                     >
@@ -294,7 +294,7 @@ function CadastroGenero() {
                                     type="button"
                                     variante="secundario"
                                     texto="Cancelar"
-                                    onClick={() => navigate("/generos")}
+                                    onClick={() => navigate("/admin/generos")}
                                     disabled={enviando}
                                     data-node-id={emEdicao ? "21:544" : "21:399"}
                                 />

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/auth";
 import { getApiErrorMessage } from "../../services/api";
+import { authService } from "../../services/ourMusicService";
 import Campo from "../../components/campo/Campo";
 import Botao from "../../components/botao/Botao";
 import retratoMusical from "../../assets/retrato-musical.png";
@@ -15,6 +16,9 @@ import audioLines from "../../assets/icons/audio-lines.svg";
 import mailIcon from "../../assets/icons/mail.svg";
 import eyeOffIcon from "../../assets/icons/eye-off.svg";
 import arrowRightIcon from "../../assets/icons/arrow-right.svg";
+import lockKeyholeIcon from "../../assets/icons/lock-keyhole.svg";
+import checkBtnIcon from "../../assets/icons/check-btn.svg";
+import xIcon from "../../assets/icons/x.svg";
 import "./Login.css";
 
 const IMAGENS_MANIFESTO = [
@@ -81,7 +85,21 @@ function Login() {
     const [senha, setSenha] = useState("admin123");
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [erro, setErro] = useState("");
+    const [sucesso, setSucesso] = useState("");
     const [enviando, setEnviando] = useState(false);
+
+    // Estados do modal de recuperação de senha
+    const [modalResetAberto, setModalResetAberto] = useState(false);
+    const [etapaReset, setEtapaReset] = useState<"email" | "codigo">("email");
+    const [emailReset, setEmailReset] = useState("");
+    const [codigoReset, setCodigoReset] = useState("");
+    const [codigoDevGerado, setCodigoDevGerado] = useState<string | null>(null);
+    const [expiraMinutos, setExpiraMinutos] = useState(10);
+    const [novaSenhaReset, setNovaSenhaReset] = useState("");
+    const [confirmarSenhaReset, setConfirmarSenhaReset] = useState("");
+    const [mostrarNovaSenha, setMostrarNovaSenha] = useState(false);
+    const [enviandoReset, setEnviandoReset] = useState(false);
+    const [erroReset, setErroReset] = useState("");
 
     // Estado único sincronizado para transição de imagem e texto do manifesto
     const [indiceSlide, setIndiceSlide] = useState(0);
@@ -113,6 +131,7 @@ function Login() {
     async function entrar(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setErro("");
+        setSucesso("");
         setEnviando(true);
 
         try {
@@ -125,6 +144,83 @@ function Login() {
         } catch (error) {
             setErro(getApiErrorMessage(error));
             setEnviando(false);
+        }
+    }
+
+    function abrirModalReset() {
+        setEmailReset(email.trim());
+        setCodigoReset("");
+        setCodigoDevGerado(null);
+        setNovaSenhaReset("");
+        setConfirmarSenhaReset("");
+        setMostrarNovaSenha(false);
+        setErroReset("");
+        setEtapaReset("email");
+        setModalResetAberto(true);
+    }
+
+    function fecharModalReset() {
+        if (enviandoReset) return;
+        setModalResetAberto(false);
+        setErroReset("");
+    }
+
+    async function solicitarCodigoReset(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const emailLimpo = emailReset.trim();
+        if (!emailLimpo) {
+            setErroReset("Informe o e-mail da sua conta.");
+            return;
+        }
+
+        setEnviandoReset(true);
+        setErroReset("");
+        try {
+            const resposta = await authService.solicitarRedefinicao({ email: emailLimpo });
+            setExpiraMinutos(resposta.expiraEmMinutos || 10);
+            setCodigoDevGerado(resposta.codigoDesenvolvimento ?? null);
+            setCodigoReset(resposta.codigoDesenvolvimento ?? "");
+            setEtapaReset("codigo");
+        } catch (error) {
+            setErroReset(getApiErrorMessage(error));
+        } finally {
+            setEnviandoReset(false);
+        }
+    }
+
+    async function confirmarNovaSenha(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setErroReset("");
+
+        if (!/^\d{6}$/.test(codigoReset.trim())) {
+            setErroReset("Informe o código de verificação de 6 dígitos.");
+            return;
+        }
+        if (novaSenhaReset.length < 8) {
+            setErroReset("A nova senha deve ter no mínimo 8 caracteres.");
+            return;
+        }
+        if (novaSenhaReset !== confirmarSenhaReset) {
+            setErroReset("A confirmação de senha não coincide com a nova senha.");
+            return;
+        }
+
+        setEnviandoReset(true);
+        try {
+            await authService.redefinirSenha({
+                email: emailReset.trim(),
+                codigo: codigoReset.trim(),
+                novaSenha: novaSenhaReset,
+            });
+            setEmail(emailReset.trim());
+            setSenha("");
+            setModalResetAberto(false);
+            setErro("");
+            setSucesso("Senha redefinida com sucesso! Entre com sua nova senha.");
+        } catch (error) {
+            setErroReset(getApiErrorMessage(error));
+        } finally {
+            setEnviandoReset(false);
         }
     }
 
@@ -208,7 +304,7 @@ function Login() {
                     data-name="Formulário de entrada"
                 >
                     <div className="om-login__boas-vindas" data-node-id="2:6387">
-                        <p className="om-login__contexto" data-node-id="2:6388">
+                        <p className="om-login__contexto om-only-mobile">
                             ACESSO À PLATAFORMA
                         </p>
                         <h2 className="om-login__titulo" data-node-id="2:6389">
@@ -279,6 +375,21 @@ function Login() {
                         data-node-id="2:6408"
                     />
 
+                    <button
+                        type="button"
+                        className="om-login__esqueci-senha"
+                        onClick={abrirModalReset}
+                        data-node-id="142:2"
+                    >
+                        <span data-node-id="142:5">Esqueci minha senha</span>
+                    </button>
+
+                    {sucesso ? (
+                        <p className="om-alert om-alert-success" role="status">
+                            {sucesso}
+                        </p>
+                    ) : null}
+
                     {erro ? (
                         <p className="om-alert om-alert-error" role="alert">
                             {erro}
@@ -288,6 +399,224 @@ function Login() {
 
                 <div className="om-login__espacador-inferior" aria-hidden="true" />
             </section>
+
+            {modalResetAberto ? (
+                <div
+                    className="om-login-reset-backdrop"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="om-reset-titulo"
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget) fecharModalReset();
+                    }}
+                >
+                    <div className="om-login-reset-card">
+                        <div className="om-login-reset-topo">
+                            <span className="om-login-reset-badge" aria-hidden="true">
+                                <img src={lockKeyholeIcon} alt="" />
+                            </span>
+                            <button
+                                type="button"
+                                className="om-login-reset-fechar"
+                                onClick={fecharModalReset}
+                                disabled={enviandoReset}
+                                aria-label="Fechar redefinição de senha"
+                            >
+                                <img src={xIcon} alt="" />
+                            </button>
+                        </div>
+
+                        <div className="om-login-reset-cabecalho">
+                            <h2 id="om-reset-titulo" className="om-login-reset-titulo">
+                                Redefinir senha
+                            </h2>
+                            <p className="om-login-reset-subtitulo">
+                                {etapaReset === "email"
+                                    ? "Informe o e-mail cadastrado na sua conta para gerar o código temporário de verificação."
+                                    : `Informe o código de 6 dígitos (válido por ${expiraMinutos} min) e escolha sua nova senha.`}
+                            </p>
+                        </div>
+
+                        {etapaReset === "email" ? (
+                            <form
+                                className="om-login-reset-form"
+                                onSubmit={solicitarCodigoReset}
+                            >
+                                <div className="om-login-reset-campo">
+                                    <label htmlFor="reset-email">E-mail da conta</label>
+                                    <div className="om-login__entrada">
+                                        <Campo
+                                            id="reset-email"
+                                            type="email"
+                                            value={emailReset}
+                                            onChange={(e) => setEmailReset(e.target.value)}
+                                            placeholder="ana.costa@email.com"
+                                            autoComplete="email"
+                                            required
+                                        />
+                                        <span className="om-login__entrada-icone">
+                                            <img src={mailIcon} alt="" />
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {erroReset ? (
+                                    <p className="om-alert om-alert-error" role="alert">
+                                        {erroReset}
+                                    </p>
+                                ) : null}
+
+                                <div className="om-login-reset-acoes">
+                                    <Botao
+                                        type="button"
+                                        variante="secundario"
+                                        texto="Cancelar"
+                                        onClick={fecharModalReset}
+                                        disabled={enviandoReset}
+                                    />
+                                    <Botao
+                                        type="submit"
+                                        variante="primario"
+                                        icone={arrowRightIcon}
+                                        texto={
+                                            enviandoReset
+                                                ? "Gerando código..."
+                                                : "Gerar código"
+                                        }
+                                        disabled={enviandoReset}
+                                    />
+                                </div>
+                            </form>
+                        ) : (
+                            <form
+                                className="om-login-reset-form"
+                                onSubmit={confirmarNovaSenha}
+                            >
+                                {codigoDevGerado ? (
+                                    <div className="om-login-reset-dev-box" role="status">
+                                        <span>
+                                            Código temporário gerado para{" "}
+                                            <strong>{emailReset.trim()}</strong>:
+                                        </span>
+                                        <strong className="om-login-reset-dev-codigo">
+                                            {codigoDevGerado}
+                                        </strong>
+                                    </div>
+                                ) : null}
+
+                                <div className="om-login-reset-campo">
+                                    <label htmlFor="reset-codigo">
+                                        Código de verificação (6 dígitos)
+                                    </label>
+                                    <Campo
+                                        id="reset-codigo"
+                                        type="text"
+                                        inputMode="numeric"
+                                        maxLength={6}
+                                        value={codigoReset}
+                                        onChange={(e) =>
+                                            setCodigoReset(
+                                                e.target.value.replace(/\D/g, "").slice(0, 6),
+                                            )
+                                        }
+                                        placeholder="000000"
+                                        required
+                                    />
+                                </div>
+
+                                <div className="om-login-reset-campo">
+                                    <label htmlFor="reset-nova-senha">
+                                        Nova senha (mín. 8 caracteres)
+                                    </label>
+                                    <div className="om-login__entrada">
+                                        <Campo
+                                            id="reset-nova-senha"
+                                            type={mostrarNovaSenha ? "text" : "password"}
+                                            value={novaSenhaReset}
+                                            onChange={(e) => setNovaSenhaReset(e.target.value)}
+                                            placeholder="••••••••••••"
+                                            minLength={8}
+                                            autoComplete="new-password"
+                                            required
+                                        />
+                                        <button
+                                            type="button"
+                                            className="om-login__entrada-icone om-login__entrada-btn"
+                                            onClick={() => setMostrarNovaSenha((prev) => !prev)}
+                                            aria-label={
+                                                mostrarNovaSenha
+                                                    ? "Ocultar nova senha"
+                                                    : "Mostrar nova senha"
+                                            }
+                                        >
+                                            <img src={eyeOffIcon} alt="" />
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="om-login-reset-campo">
+                                    <label htmlFor="reset-confirmar-senha">
+                                        Confirmar nova senha
+                                    </label>
+                                    <Campo
+                                        id="reset-confirmar-senha"
+                                        type={mostrarNovaSenha ? "text" : "password"}
+                                        value={confirmarSenhaReset}
+                                        onChange={(e) =>
+                                            setConfirmarSenhaReset(e.target.value)
+                                        }
+                                        placeholder="Repita a nova senha"
+                                        minLength={8}
+                                        autoComplete="new-password"
+                                        required
+                                    />
+                                </div>
+
+                                {erroReset ? (
+                                    <p className="om-alert om-alert-error" role="alert">
+                                        {erroReset}
+                                    </p>
+                                ) : null}
+
+                                <div className="om-login-reset-acoes om-login-reset-acoes--entre">
+                                    <button
+                                        type="button"
+                                        className="om-login-reset-trocar"
+                                        onClick={() => {
+                                            setEtapaReset("email");
+                                            setErroReset("");
+                                        }}
+                                        disabled={enviandoReset}
+                                    >
+                                        Trocar e-mail / novo código
+                                    </button>
+
+                                    <div className="om-login-reset-acoes-dir">
+                                        <Botao
+                                            type="button"
+                                            variante="secundario"
+                                            texto="Cancelar"
+                                            onClick={fecharModalReset}
+                                            disabled={enviandoReset}
+                                        />
+                                        <Botao
+                                            type="submit"
+                                            variante="primario"
+                                            icone={checkBtnIcon}
+                                            texto={
+                                                enviandoReset
+                                                    ? "Salvando..."
+                                                    : "Redefinir senha"
+                                            }
+                                            disabled={enviandoReset}
+                                        />
+                                    </div>
+                                </div>
+                            </form>
+                        )}
+                    </div>
+                </div>
+            ) : null}
         </main>
     );
 }

@@ -180,8 +180,8 @@ function Header({
                                 <span>Gerenciar usuários</span>
                             </Link>
                             <Link
-                                to="/generos"
-                                className={`om-topbar__dropdown-item ${itemAtivo("/generos") ? "om-topbar__dropdown-item--ativo" : ""}`}
+                                to="/admin/generos"
+                                className={`om-topbar__dropdown-item ${itemAtivo("/admin/generos") ? "om-topbar__dropdown-item--ativo" : ""}`}
                                 onClick={() => setMenuAberto(false)}
                             >
                                 <img src={tagIcon} alt="" />

@@ -26,6 +26,7 @@ builder.Services.Configure<CloudinarySettings>(
     builder.Configuration.GetSection(CloudinarySettings.SectionName));
 builder.Services.AddScoped<IImageService, CloudinaryService>();
 builder.Services.AddSingleton<ITokenRevocationService, TokenRevocationService>();
+builder.Services.AddSingleton<IPasswordResetService, PasswordResetService>();
 builder.Services.AddControllers();
 
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()

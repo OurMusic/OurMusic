@@ -11,8 +11,6 @@ import { usuarioService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
 import type { Usuario } from "../../types/api";
 import userPlusIcon from "../../assets/icons/user-plus.svg";
-import headphonesLg from "../../assets/icons/headphones-lg.svg";
-import shieldCheckLg from "../../assets/icons/shield-check-lg.svg";
 import capaPadrao from "../../assets/capa-1.png";
 import "./Usuarios.css";
 
@@ -176,9 +174,6 @@ function Usuarios() {
                         data-node-id="2:7065"
                     >
                         <div className="om-usuarios__apresentacao" data-node-id="2:7066">
-                            <p className="om-usuarios__contexto" data-node-id="2:7067">
-                                CONTROLE DE ACESSO
-                            </p>
                             <h1 className="om-usuarios__titulo" data-node-id="2:7068">
                                 Usuários
                             </h1>
@@ -278,54 +273,6 @@ function Usuarios() {
                         onDesativar={(u) => setSelecionado(u)}
                         onAlternarTipoRapido={(u) => void alternarTipoRapido(u)}
                     />
-
-                    <section
-                        className="om-usuarios__guia om-stagger-5"
-                        data-node-id="2:7205"
-                    >
-                        <h2 className="om-usuarios__guia-titulo" data-node-id="2:7206">
-                            Cada perfil, seu espaço.
-                        </h2>
-
-                        <div
-                            className="om-usuarios__perfis om-stagger-cards"
-                            data-node-id="2:7207"
-                        >
-                            <div
-                                className="om-usuarios__perfil-card om-hover-lift"
-                                data-node-id="2:7208"
-                            >
-                                <span className="om-usuarios__perfil-icone">
-                                    <img src={headphonesLg} alt="" />
-                                </span>
-                                <div className="om-usuarios__perfil-texto">
-                                    <h3>Usuario (Comum)</h3>
-                                    <p>
-                                        Acessa o catálogo, filtra por gênero, busca por
-                                        título, cadastra músicas, exclui apenas as próprias
-                                        músicas e edita seu perfil.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div
-                                className="om-usuarios__perfil-card om-hover-lift"
-                                data-node-id="2:7213"
-                            >
-                                <span className="om-usuarios__perfil-icone">
-                                    <img src={shieldCheckLg} alt="" />
-                                </span>
-                                <div className="om-usuarios__perfil-texto">
-                                    <h3>Admin (Administrador)</h3>
-                                    <p>
-                                        Possui todas as permissões: gerencia todas as
-                                        músicas, cadastra/edita gêneros (RF11) e gerencia
-                                        contas de usuários.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
 
                     <ModalConfirmacao
                         show={Boolean(selecionado)}

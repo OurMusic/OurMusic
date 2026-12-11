@@ -106,8 +106,8 @@ function ListaUsuarios({
                     <span className="om-lista-usuarios__col-identidade">
                         USUÁRIO (NOME E E-MAIL)
                     </span>
-                    <span className="om-lista-usuarios__col-tipo">TIPO (TIPOUSUARIO)</span>
-                    <span className="om-lista-usuarios__col-status">STATUS (ATIVO)</span>
+                    <span className="om-lista-usuarios__col-tipo">TIPO</span>
+                    <span className="om-lista-usuarios__col-status">STATUS</span>
                     <span className="om-lista-usuarios__col-acoes">AÇÕES</span>
                 </div>
 

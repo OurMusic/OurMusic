@@ -1,0 +1,310 @@
+.om-explorar-generos {
+  width: 100%;
+}
+
+@keyframes om-genero-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes om-genero-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.om-explorar-generos__cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.om-explorar-generos__titulos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.om-explorar-generos__titulo {
+  margin: 0;
+  font-size: clamp(28px, 2.7vw, 36px);
+  font-weight: 600;
+  letter-spacing: -1.4px;
+  line-height: 1.15;
+  color: var(--cor-texto);
+}
+
+.om-explorar-generos__subtitulo {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cor-texto-suave);
+}
+
+.om-explorar-generos__contador {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--cor-card);
+  border: 1px solid var(--cor-borda);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+
+.om-explorar-generos__busca-mobile {
+  width: 100%;
+}
+
+.om-explorar-generos__busca-campo {
+  width: 100%;
+  height: 44px;
+  background: var(--cor-card);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.om-explorar-generos__busca-campo img {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.om-explorar-generos__busca-campo input {
+  flex: 1 1 0;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--cor-texto);
+  font-size: 13px;
+}
+
+.om-explorar-generos__busca-campo input::placeholder {
+  color: var(--cor-texto-suave);
+}
+
+.om-explorar-generos__grade {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.om-explorar-generos__card {
+  position: relative;
+  min-height: 146px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    var(--card-genero-destaque, #2b59c3) 0%,
+    var(--card-genero-bg, #1f4294) 74%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-decoration: none;
+  color: #f2f4ed;
+  cursor: pointer;
+  animation: om-genero-card-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--card-idx, 0), 16) * 32ms);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.om-explorar-generos__card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36);
+}
+
+.om-explorar-generos__card:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.om-explorar-generos__card-conteudo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  height: 100%;
+  max-width: 64%;
+}
+
+.om-explorar-generos__card-nome {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  word-break: break-word;
+}
+
+.om-explorar-generos__card-qtd {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(11, 14, 12, 0.3);
+  backdrop-filter: blur(4px);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(242, 244, 237, 0.92);
+}
+
+.om-explorar-generos__card-arte {
+  position: absolute;
+  right: -14px;
+  bottom: -10px;
+  width: 102px;
+  height: 102px;
+  border-radius: 8px;
+  overflow: hidden;
+  transform: rotate(25deg);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  background: #101311;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+.om-explorar-generos__card:hover .om-explorar-generos__card-arte {
+  transform: rotate(20deg) scale(1.06);
+}
+
+.om-explorar-generos__card-arte img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.om-explorar-generos__skeleton {
+  min-height: 146px;
+  border-radius: 12px;
+  background: var(--cor-card);
+  border: 1px solid var(--cor-borda);
+  animation: om-genero-shimmer 1400ms ease-in-out infinite;
+}
+
+.om-explorar-generos__vazio {
+  padding: 48px 24px;
+  border-radius: 16px;
+  background: var(--cor-card);
+  border: 1px solid var(--cor-borda);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.om-explorar-generos__vazio-icone {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--cor-primaria-suave);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.om-explorar-generos__vazio-icone img {
+  width: 22px;
+  height: 22px;
+}
+
+.om-explorar-generos__vazio-titulo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.om-explorar-generos__vazio-desc {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cor-texto-suave);
+}
+
+.om-explorar-generos__limpar-btn {
+  margin-top: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-secundaria);
+  color: var(--cor-texto);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.om-explorar-generos__limpar-btn:hover {
+  border-color: var(--cor-primaria);
+}
+
+@media (max-width: 1180px) {
+  .om-explorar-generos__grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .om-explorar-generos__cabecalho {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .om-explorar-generos__grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .om-explorar-generos__card {
+    min-height: 118px;
+    padding: 14px;
+    border-radius: 10px;
+  }
+
+  .om-explorar-generos__card-nome {
+    font-size: 16px;
+  }
+
+  .om-explorar-generos__card-arte {
+    width: 78px;
+    height: 78px;
+    right: -12px;
+    bottom: -10px;
+  }
+}

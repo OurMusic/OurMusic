@@ -119,7 +119,7 @@ function Generos() {
             data-node-id={administrador ? "13:4" : "67:2"}
             data-name="Gerenciamento de gêneros"
         >
-            <Sidebar itemAtivo="generos" />
+            <Sidebar itemAtivo="admin-generos" />
 
             <div className="om-main-area">
                 <Header />
@@ -137,25 +137,12 @@ function Generos() {
                             className="om-generos__apresentacao"
                             data-node-id={administrador ? "13:50" : "67:62"}
                         >
-                            {administrador ? (
-                                <p className="om-generos__contexto" data-node-id="13:51">
-                                    GESTÃO DE GÊNEROS
-                                </p>
-                            ) : null}
                             <h1
                                 className="om-generos__titulo"
                                 data-node-id={administrador ? "13:52" : "67:64"}
                             >
                                 Gêneros musicais
                             </h1>
-                            <p
-                                className="om-generos__descricao"
-                                data-node-id={administrador ? "13:53" : "67:65"}
-                            >
-                                {administrador
-                                    ? "Cadastre novos gêneros e edite os nomes existentes vinculados às músicas do catálogo."
-                                    : "Veja os gêneros disponíveis de músicas do catálogo."}
-                            </p>
                         </div>
 
                         {administrador ? (
@@ -165,7 +152,7 @@ function Generos() {
                                     variante="primario"
                                     icone={plusIcon}
                                     texto="Novo gênero"
-                                    onClick={() => navigate("/generos/novo")}
+                                    onClick={() => navigate("/admin/generos/novo")}
                                     data-node-id="13:54"
                                 />
                             </div>
@@ -332,7 +319,7 @@ function Generos() {
                                             // Ignora leitura local
                                         }
 
-                                        const urlCatalogoGenero = `/catalogo?idGenero=${genero.idGenero}`;
+                                        const urlCatalogoGenero = `/generos/${genero.idGenero}`;
 
                                         return (
                                             <div
@@ -404,7 +391,7 @@ function Generos() {
                                                                 aria-label={`Editar ${genero.nome}`}
                                                                 onClick={() =>
                                                                     navigate(
-                                                                        `/generos/editar/${genero.idGenero}`,
+                                                                        `/admin/generos/editar/${genero.idGenero}`,
                                                                     )
                                                                 }
                                                             >

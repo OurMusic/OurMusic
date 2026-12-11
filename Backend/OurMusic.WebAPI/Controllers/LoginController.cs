@@ -18,12 +18,21 @@ public class LoginController : ControllerBase
     private readonly IUsuarioRepository _usuarioRepository;
     private readonly JwtSettings _jwtSettings;
     private readonly ITokenRevocationService _tokenRevocation;
+    private readonly IPasswordResetService _passwordReset;
+    private readonly IWebHostEnvironment _env;
 
-    public LoginController(IUsuarioRepository usuarioRepository, JwtSettings jwtSettings, ITokenRevocationService tokenRevocation)
+    public LoginController(
+        IUsuarioRepository usuarioRepository,
+        JwtSettings jwtSettings,
+        ITokenRevocationService tokenRevocation,
+        IPasswordResetService passwordReset,
+        IWebHostEnvironment env)
     {
         _usuarioRepository = usuarioRepository;
         _jwtSettings = jwtSettings;
         _tokenRevocation = tokenRevocation;
+        _passwordReset = passwordReset;
+        _env = env;
     }
 
     /// <summary>
@@ -79,5 +88,58 @@ public class LoginController : ControllerBase
             _tokenRevocation.Revogar(jti, DateTimeOffset.FromUnixTimeSeconds(exp).UtcDateTime);
 
         return NoContent();
+    }
+
+    /// <summary>
+    /// Gera um código temporário de 6 dígitos para redefinição de senha de conta ativa.
+    /// </summary>
+    [HttpPost("SolicitarRedefinicao")]
+    [AllowAnonymous]
+    public async Task<IActionResult> SolicitarRedefinicao([FromBody] SolicitarRedefinicaoSenhaDTO dto)
+    {
+        var email = dto.Email.Trim();
+        var usuario = await _usuarioRepository.BuscarPorEmail(email);
+
+        if (usuario is null)
+            return NotFound("Nenhuma conta encontrada para este e-mail.");
+
+        if (!usuario.Ativo)
+            return Unauthorized("Usuário desativado. Procure um administrador.");
+
+        var codigo = _passwordReset.GerarCodigo(usuario.Email);
+
+        return Ok(new
+        {
+            mensagem = "Código de verificação gerado com sucesso.",
+            expiraEmMinutos = _passwordReset.MinutosExpiracao,
+            codigoDesenvolvimento = _env.IsDevelopment() ? codigo : null
+        });
+    }
+
+    /// <summary>
+    /// Valida o código temporário e atualiza a senha do usuário com hash BCrypt.
+    /// </summary>
+    [HttpPost("RedefinirSenha")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RedefinirSenha([FromBody] ConfirmarRedefinicaoSenhaDTO dto)
+    {
+        var email = dto.Email.Trim();
+        var usuario = await _usuarioRepository.BuscarPorEmail(email);
+
+        if (usuario is null)
+            return NotFound("Nenhuma conta encontrada para este e-mail.");
+
+        if (!usuario.Ativo)
+            return Unauthorized("Usuário desativado. Procure um administrador.");
+
+        if (!_passwordReset.ValidarEConsumir(usuario.Email, dto.Codigo))
+            return BadRequest("Código de verificação inválido ou expirado. Solicite um novo código.");
+
+        await _usuarioRepository.AtualizarSenha(usuario.IdUsuario, dto.NovaSenha);
+
+        return Ok(new
+        {
+            mensagem = "Senha redefinida com sucesso."
+        });
     }
 }

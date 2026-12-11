@@ -32,6 +32,7 @@ import cardAnterior from "../../assets/icons/player/card-anterior.svg";
 import cardPlay from "../../assets/icons/player/card-play.svg";
 import cardPause from "../../assets/icons/player/card-pause.svg";
 import cardProxima from "../../assets/icons/player/card-proxima.svg";
+import chevronDownSm from "../../assets/icons/chevron-down-sm.svg";
 import "./DetalhesMusica.css";
 
 interface ComentarioItem {
@@ -86,6 +87,9 @@ function DetalhesMusica() {
     const [comentarios, setComentarios] = useState<Comentario[]>([]);
     const [publicandoComentario, setPublicandoComentario] = useState(false);
     const [erroComentario, setErroComentario] = useState("");
+
+    const [letraExpandidaId, setLetraExpandidaId] = useState<string | null>(null);
+    const letraExpandida = letraExpandidaId === id;
 
     const carregar = useCallback(async () => {
         if (!id) return;
@@ -193,6 +197,9 @@ function DetalhesMusica() {
             : "—";
     const duracaoFormatada = formatarDuracao(musica?.duracao || 228);
     const temLetra = Boolean(musica?.letra && musica.letra.trim());
+    const textoLetra = musica?.letra?.trim() ?? "";
+    const qtdLinhasLetra = temLetra ? textoLetra.split(/\r?\n/).length : 0;
+    const letraCurta = temLetra && qtdLinhasLetra <= 4 && textoLetra.length <= 180;
     const iniciaisUsuario = obterIniciais(usuario?.nome || "Ana Costa");
     const podeGerenciar = Boolean(
         autenticado &&
@@ -299,14 +306,11 @@ function DetalhesMusica() {
                                 </div>
 
                                 <div className="om-detalhes__apresentacao" data-node-id="2:6617">
-                                    <div className="om-detalhes__classificacao" data-node-id="2:6618">
-                                        <span className="om-detalhes__badge-ano" data-node-id="2:6619">
+                                    <div className="om-detalhes__classificacao om-only-mobile">
+                                        <span className="om-detalhes__badge-ano">
                                             {obterAnoLancamento(musica.dataLancamento)}
                                         </span>
-                                        <span
-                                            className="om-detalhes__badge-genero"
-                                            data-node-id="2:6621"
-                                        >
+                                        <span className="om-detalhes__badge-genero">
                                             {generosTexto}
                                         </span>
                                     </div>
@@ -470,24 +474,46 @@ function DetalhesMusica() {
                                         Letra da música
                                     </h2>
 
-                                    <div
-                                        className={`om-detalhes__paragrafo om-detalhes__letra ${!temLetra ? "om-detalhes__letra--indisponivel" : ""}`}
-                                        data-node-id="52:92"
-                                    >
+                                    <div className="om-detalhes__letra-bloco">
+                                        <div
+                                            className={`om-detalhes__paragrafo om-detalhes__letra ${!temLetra ? "om-detalhes__letra--indisponivel" : ""} ${temLetra && !letraExpandida ? (letraCurta ? "om-detalhes__letra--recolhida-curta" : "om-detalhes__letra--recolhida") : ""}`}
+                                            data-node-id="52:92"
+                                        >
+                                            {temLetra ? (
+                                                textoLetra
+                                            ) : (
+                                                <span className="om-detalhes__letra-vazia">
+                                                    Letra indisponível
+                                                </span>
+                                            )}
+                                        </div>
+
                                         {temLetra ? (
-                                            `Letra: "${musica.letra!.trim()}"`
-                                        ) : (
-                                            <span className="om-detalhes__letra-vazia">
-                                                Letra indisponível
-                                            </span>
-                                        )}
+                                            <button
+                                                type="button"
+                                                className={`om-detalhes__letra-toggle ${letraExpandida ? "om-detalhes__letra-toggle--expandida" : ""}`}
+                                                onClick={() =>
+                                                    setLetraExpandidaId((atual) =>
+                                                        atual === id ? null : id,
+                                                    )
+                                                }
+                                                aria-expanded={letraExpandida}
+                                            >
+                                                <span>
+                                                    {letraExpandida
+                                                        ? "Ver menos"
+                                                        : "Ver letra completa"}
+                                                </span>
+                                                <img src={chevronDownSm} alt="" />
+                                            </button>
+                                        ) : null}
                                     </div>
 
                                     <div className="om-detalhes__tags" data-node-id="52:93">
                                         {musica.generos.map((genero) => (
                                             <Link
                                                 key={genero.idGenero}
-                                                to={`/catalogo?idGenero=${genero.idGenero}`}
+                                                to={`/generos/${genero.idGenero}`}
                                                 className="om-detalhes__tag om-detalhes__tag--link"
                                             >
                                                 {genero.nome}
@@ -712,8 +738,8 @@ function DetalhesMusica() {
                                     <Link
                                         to={
                                             musica.generos[0]
-                                                ? `/catalogo?idGenero=${musica.generos[0].idGenero}`
-                                                : "/catalogo"
+                                                ? `/generos/${musica.generos[0].idGenero}`
+                                                : "/generos"
                                         }
                                         className="om-detalhes__relacionadas-link"
                                     >

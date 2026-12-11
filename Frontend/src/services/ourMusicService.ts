@@ -9,6 +9,9 @@ import type {
     MusicaFiltroParams,
     MusicaPaginadaResponse,
     MusicaPayload,
+    RedefinirSenhaPayload,
+    SolicitarRedefinicaoPayload,
+    SolicitarRedefinicaoResponse,
     Usuario,
     UsuarioAtualizacaoPayload,
     UsuarioPayload,
@@ -64,6 +67,22 @@ export const authService = {
 
     async sair() {
         await axiosInstance.post("Login/Sair");
+    },
+
+    async solicitarRedefinicao(payload: SolicitarRedefinicaoPayload) {
+        const { data } = await axiosInstance.post<SolicitarRedefinicaoResponse>(
+            "Login/SolicitarRedefinicao",
+            payload,
+        );
+        return data;
+    },
+
+    async redefinirSenha(payload: RedefinirSenhaPayload) {
+        const { data } = await axiosInstance.post<{ mensagem: string }>(
+            "Login/RedefinirSenha",
+            payload,
+        );
+        return data;
     },
 };
 

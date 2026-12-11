@@ -148,8 +148,29 @@
 .om-sidebar__rodape {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
   padding-top: 24px;
   width: 100%;
+}
+
+.om-sidebar__logout {
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #a2ada3;
+  cursor: pointer;
+  transition: color 150ms ease, opacity 150ms ease;
+}
+
+.om-sidebar__logout:hover {
+  color: #f2f4ed;
 }
 
 .om-sidebar__assinatura {

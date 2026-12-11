@@ -240,25 +240,20 @@ function MeuPerfil() {
                                     className="om-perfil__apresentacao"
                                     data-node-id={ehAdmin ? "21:845" : "21:651"}
                                 >
-                                    <p
-                                        className="om-perfil__contexto"
-                                        data-node-id={ehAdmin ? "21:846" : "21:652"}
-                                    >
-                                        SUA CONTA
-                                    </p>
+                                    {!ehAdmin ? (
+                                        <p
+                                            className="om-perfil__contexto"
+                                            data-node-id="21:652"
+                                        >
+                                            SUA CONTA
+                                        </p>
+                                    ) : null}
                                     <h1
                                         className="om-perfil__titulo"
                                         data-node-id={ehAdmin ? "21:847" : "21:653"}
                                     >
                                         Meu perfil
                                     </h1>
-                                    <p
-                                        className="om-perfil__subtitulo"
-                                        data-node-id={ehAdmin ? "21:848" : "21:654"}
-                                    >
-                                        Seu espaço na OurMusic. Veja suas informações e
-                                        gerencie sua conta.
-                                    </p>
                                 </div>
 
                                 <button
@@ -484,12 +479,14 @@ function MeuPerfil() {
                                         data-node-id={minhasMusicas.length > 0 ? "122:93" : "122:186"}
                                     >
                                         <div className="om-perfil__minhas-apresentacao">
-                                            <p
-                                                className="om-perfil__minhas-contexto"
-                                                data-node-id="122:95"
-                                            >
-                                                SEU REPERTÓRIO NA PLATAFORMA
-                                            </p>
+                                            {minhasMusicas.length === 0 && !carregandoMusicas ? (
+                                                <p
+                                                    className="om-perfil__minhas-contexto"
+                                                    data-node-id="122:188"
+                                                >
+                                                    SEU REPERTÓRIO NA PLATAFORMA
+                                                </p>
+                                            ) : null}
                                             <div className="om-perfil__minhas-titulo-linha">
                                                 <h2
                                                     className="om-perfil__minhas-titulo"
@@ -497,15 +494,14 @@ function MeuPerfil() {
                                                 >
                                                     Músicas cadastradas por você
                                                 </h2>
-                                                <span
-                                                    className={`om-perfil__minhas-badge ${minhasMusicas.length > 0 ? "om-perfil__minhas-badge--ativo" : ""}`}
-                                                    data-node-id="122:98"
-                                                >
-                                                    {minhasMusicas.length}{" "}
-                                                    {minhasMusicas.length === 1
-                                                        ? "música"
-                                                        : "músicas"}
-                                                </span>
+                                                {minhasMusicas.length === 0 && !carregandoMusicas ? (
+                                                    <span
+                                                        className="om-perfil__minhas-badge"
+                                                        data-node-id="122:191"
+                                                    >
+                                                        0 músicas
+                                                    </span>
+                                                ) : null}
                                             </div>
                                             {minhasMusicas.length === 0 && !carregandoMusicas ? (
                                                 <p
@@ -750,13 +746,6 @@ function MeuPerfil() {
                                 >
                                     Editar meu perfil
                                 </h1>
-
-                                <p
-                                    className="om-perfil__subtitulo"
-                                    data-node-id={ehAdmin ? "21:942" : "21:747"}
-                                >
-                                    Mantenha seus dados atualizados e sua conta segura.
-                                </p>
                             </div>
 
                             <div

@@ -6,6 +6,8 @@ import DetalhesMusica from "../pages/DetalhesMusica/DetalhesMusica";
 import AdministracaoMusicas from "../pages/AdministracaoMusicas/AdministracaoMusicas";
 import CadastroMusica from "../pages/CadastroMusica/CadastroMusica";
 import Generos from "../pages/Generos/Generos";
+import ExplorarGeneros from "../pages/ExplorarGeneros/ExplorarGeneros";
+import GeneroMusicas from "../pages/GeneroMusicas/GeneroMusicas";
 import CadastroGenero from "../pages/CadastroGenero/CadastroGenero";
 import Usuarios from "../pages/Usuarios/Usuarios";
 import CadastroUsuario from "../pages/CadastroUsuario/CadastroUsuario";
@@ -71,7 +73,7 @@ function AppRoutes() {
                 }
             />
 
-            <Route path="/generos" element={<Generos />} />
+            <Route path="/generos" element={<ExplorarGeneros />} />
 
             <Route
                 path="/generos/novo"
@@ -84,6 +86,35 @@ function AppRoutes() {
 
             <Route
                 path="/generos/editar/:id"
+                element={
+                    <ProtectedRoute role="administrador">
+                        <CadastroGenero />
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route path="/generos/:id" element={<GeneroMusicas />} />
+
+            <Route
+                path="/admin/generos"
+                element={
+                    <ProtectedRoute role="administrador">
+                        <Generos />
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route
+                path="/admin/generos/novo"
+                element={
+                    <ProtectedRoute role="administrador">
+                        <CadastroGenero />
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route
+                path="/admin/generos/editar/:id"
                 element={
                     <ProtectedRoute role="administrador">
                         <CadastroGenero />

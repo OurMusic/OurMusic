@@ -83,6 +83,22 @@ export interface LoginPayload {
     senha: string;
 }
 
+export interface SolicitarRedefinicaoPayload {
+    email: string;
+}
+
+export interface SolicitarRedefinicaoResponse {
+    mensagem: string;
+    expiraEmMinutos: number;
+    codigoDesenvolvimento?: string | null;
+}
+
+export interface RedefinirSenhaPayload {
+    email: string;
+    codigo: string;
+    novaSenha: string;
+}
+
 export interface LoginResponse {
     token: string;
     expiracaoUtc: string;
