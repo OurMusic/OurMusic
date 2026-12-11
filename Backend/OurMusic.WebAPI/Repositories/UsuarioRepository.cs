@@ -24,6 +24,7 @@ public class UsuarioRepository : IUsuarioRepository
             usuarioExistente.Email = usuario.Email;
             usuarioExistente.TipoUsuario = usuario.TipoUsuario;
             usuarioExistente.Ativo = usuario.Ativo;
+            usuarioExistente.ImagemPerfil = usuario.ImagemPerfil;
             if (!string.IsNullOrEmpty(usuario.Senha))
             {
                 usuarioExistente.Senha = Criptografia.GerarHash(usuario.Senha);

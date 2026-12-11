@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using OurMusic.WebAPI.DTO;
 using OurMusic.WebAPI.Interfaces;
 using OurMusic.WebAPI.Models;
+using OurMusic.WebAPI.Services;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
@@ -16,10 +17,12 @@ namespace OurMusic.WebAPI.Controllers;
 public class UsuarioController : ControllerBase
 {
     private readonly IUsuarioRepository _usuarioRepository;
+    private readonly IImageService _imageService;
 
-    public UsuarioController(IUsuarioRepository usuarioRepository)
+    public UsuarioController(IUsuarioRepository usuarioRepository, IImageService imageService)
     {
         _usuarioRepository = usuarioRepository;
+        _imageService = imageService;
     }
 
     /// <summary>
@@ -49,14 +52,31 @@ public class UsuarioController : ControllerBase
     /// </summary>
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Cadastrar([FromBody] UsuarioDTO dto)
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(11 * 1024 * 1024)]
+    public async Task<IActionResult> Cadastrar([FromForm] UsuarioDTO dto)
     {
+        if (dto.ArquivoImagem is not null && !_imageService.IsConfigured)
+            return Problem("Configure as credenciais do Cloudinary para enviar imagens.", statusCode: 503);
+
+        string? novaUrl = null;
+        try
+        {
+            if (dto.ArquivoImagem is not null)
+                novaUrl = await _imageService.UploadImageAsync(dto.ArquivoImagem, ImageFolder.Usuarios);
+        }
+        catch (ArgumentException erro) { return BadRequest(erro.Message); }
+        catch (HttpRequestException erro) { return Problem($"Falha ao enviar a foto de perfil ao Cloudinary: {erro.Message}", statusCode: 502); }
+
+        var imagem = string.IsNullOrWhiteSpace(dto.ImagemPerfil) ? null : dto.ImagemPerfil.Trim();
+
         var usuario = new Usuario
         {
             Nome = dto.Nome.Trim(),
             Email = dto.Email.Trim(),
             Senha = dto.Senha,
             TipoUsuario = dto.TipoUsuario,
+            ImagemPerfil = novaUrl ?? imagem,
             Ativo = true
         };
 
@@ -67,7 +87,13 @@ public class UsuarioController : ControllerBase
         catch (DbUpdateException erro)
             when (erro.GetBaseException() is SqlException { Number: 2601 or 2627 })
         {
+            if (novaUrl is not null) await _imageService.DeleteImageAsync(novaUrl);
             return Conflict("Já existe um usuário com esse e-mail.");
+        }
+        catch
+        {
+            if (novaUrl is not null) await _imageService.DeleteImageAsync(novaUrl);
+            throw;
         }
 
         return CreatedAtAction(nameof(BuscarPorId), new { id = usuario.IdUsuario }, UsuarioRespostaDTO.Converter(usuario));
@@ -78,7 +104,9 @@ public class UsuarioController : ControllerBase
     /// apenas administradores alteram TipoUsuario e Ativo.
     /// </summary>
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> Atualizar(int id, [FromBody] UsuarioAtualizacaoDTO dto)
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(11 * 1024 * 1024)]
+    public async Task<IActionResult> Atualizar(int id, [FromForm] UsuarioAtualizacaoDTO dto)
     {
         if (!PodeAcessar(id)) return Forbid();
         var atual = await _usuarioRepository.BuscarPorId(id);
@@ -93,6 +121,22 @@ public class UsuarioController : ControllerBase
         if (id == UsuarioLogadoId() && (tipoUsuario != atual.TipoUsuario || !ativo))
             return BadRequest("Você não pode alterar o próprio perfil de acesso nem desativar a própria conta.");
 
+        if (dto.ArquivoImagem is not null && !_imageService.IsConfigured)
+            return Problem("Configure as credenciais do Cloudinary para enviar imagens.", statusCode: 503);
+
+        string? novaUrl = null;
+        try
+        {
+            if (dto.ArquivoImagem is not null)
+                novaUrl = await _imageService.UploadImageAsync(dto.ArquivoImagem, ImageFolder.Usuarios);
+        }
+        catch (ArgumentException erro) { return BadRequest(erro.Message); }
+        catch (HttpRequestException erro) { return Problem($"Falha ao enviar a foto de perfil ao Cloudinary: {erro.Message}", statusCode: 502); }
+
+        var imagem = novaUrl ?? (dto.RemoverImagem
+            ? null
+            : (string.IsNullOrWhiteSpace(dto.ImagemPerfil) ? atual.ImagemPerfil : dto.ImagemPerfil.Trim()));
+
         try
         {
             await _usuarioRepository.Atualizar(id, new Usuario
@@ -101,14 +145,24 @@ public class UsuarioController : ControllerBase
                 Email = dto.Email.Trim(),
                 Senha = dto.Senha ?? string.Empty,
                 TipoUsuario = tipoUsuario,
+                ImagemPerfil = imagem,
                 Ativo = ativo
             });
         }
         catch (DbUpdateException erro)
             when (erro.GetBaseException() is SqlException { Number: 2601 or 2627 })
         {
+            if (novaUrl is not null) await _imageService.DeleteImageAsync(novaUrl);
             return Conflict("Já existe um usuário com esse e-mail.");
         }
+        catch
+        {
+            if (novaUrl is not null) await _imageService.DeleteImageAsync(novaUrl);
+            throw;
+        }
+
+        if (!string.IsNullOrWhiteSpace(atual.ImagemPerfil) && atual.ImagemPerfil != imagem)
+            await _imageService.DeleteImageAsync(atual.ImagemPerfil);
 
         return NoContent();
     }
