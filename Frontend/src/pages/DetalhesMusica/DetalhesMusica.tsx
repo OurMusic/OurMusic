@@ -13,16 +13,17 @@ import ModalConfirmacao from "../../components/modalConfirmacao/ModalConfirmacao
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
 import { usePlayer } from "../../context/player";
 import { comentarioService, musicaService } from "../../services/ourMusicService";
-import { ApiError, getApiErrorMessage } from "../../services/api";
+import { getApiErrorMessage } from "../../services/api";
 import type { Comentario, Musica, MusicaResumo } from "../../types/api";
-import { MUSICAS_DEMO } from "../../utils/demoCatalog";
 import { extrairYouTubeId } from "../../utils/youtube";
 import {
+    IMAGEM_PADRAO_USUARIO,
+    aplicarFallbackImagem,
     formatarDataBr,
     formatarDuracao,
     obterAnoLancamento,
     obterCapaMusica,
-    obterIniciais,
+    obterFotoUsuario,
 } from "../../utils/formatters";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
 import disc3Btn from "../../assets/icons/disc-3-btn.svg";
@@ -37,7 +38,7 @@ import "./DetalhesMusica.css";
 
 interface ComentarioItem {
     id: string;
-    iniciais: string;
+    foto: string;
     autor: string;
     perfil: string;
     horario: string;
@@ -114,27 +115,11 @@ function DetalhesMusica() {
                 setErroComentario(getApiErrorMessage(error));
             }
         } catch (error) {
-            if (!autenticado && error instanceof ApiError && error.status === 401) {
-                const detalheDemo =
-                    MUSICAS_DEMO.find((item) => String(item.idMusica) === String(id)) ??
-                    MUSICAS_DEMO[0];
-                setMusica(detalheDemo);
-                setRelacionadas(
-                    MUSICAS_DEMO.filter((item) => item.idMusica !== detalheDemo.idMusica).slice(
-                        0,
-                        3,
-                    ),
-                );
-                carregarMusicaSemTocar(detalheDemo, MUSICAS_DEMO);
-                setComentarios([]);
-                setErroComentario("");
-            } else {
-                setErro(getApiErrorMessage(error));
-            }
+            setErro(getApiErrorMessage(error));
         } finally {
             setCarregando(false);
         }
-    }, [id, carregarMusicaSemTocar, autenticado]);
+    }, [id, carregarMusicaSemTocar]);
 
     useEffect(() => {
         const timeout = window.setTimeout(() => void carregar(), 0);
@@ -187,20 +172,17 @@ function DetalhesMusica() {
     }
 
     const capaPrincipal = obterCapaMusica(musica?.imagemCapa, musica?.idMusica || 0);
-    const generosTexto =
-        musica && musica.generos.length > 0
-            ? musica.generos.map((g) => g.nome).join(" · ")
-            : "Sem gênero";
-    const generosVirgula =
-        musica && musica.generos.length > 0
-            ? musica.generos.map((g) => g.nome).join(", ")
-            : "—";
+    const generoUnico = musica?.generos[0] ?? null;
+    const generosTexto = generoUnico?.nome || "Sem gênero";
+    const generosVirgula = generoUnico?.nome || "—";
     const duracaoFormatada = formatarDuracao(musica?.duracao || 228);
     const temLetra = Boolean(musica?.letra && musica.letra.trim());
     const textoLetra = musica?.letra?.trim() ?? "";
     const qtdLinhasLetra = temLetra ? textoLetra.split(/\r?\n/).length : 0;
     const letraCurta = temLetra && qtdLinhasLetra <= 4 && textoLetra.length <= 180;
-    const iniciaisUsuario = obterIniciais(usuario?.nome || "Ana Costa");
+    const fotoUsuarioComentario = autenticado
+        ? obterFotoUsuario(usuario?.imagemPerfil)
+        : IMAGEM_PADRAO_USUARIO;
     const podeGerenciar = Boolean(
         autenticado &&
             musica &&
@@ -239,19 +221,22 @@ function DetalhesMusica() {
     if (musica?.comentario && musica.comentario.trim()) {
         comentariosBase.push({
             id: "comentario-cadastro",
-            iniciais: obterIniciais(musica.artista || "MR"),
-            autor: musica.artista || "Marina Reis",
+            foto: IMAGEM_PADRAO_USUARIO,
+            autor: musica.artista || "Autor do cadastro",
             perfil: "Autora do cadastro",
             horario: "·  há 2 dias",
             texto: musica.comentario.trim(),
         });
     }
     const comentariosApi: ComentarioItem[] = comentarios.map((comentario) => {
-        const proprio = usuario?.idUsuario === comentario.idUsuario;
+        const proprio = autenticado && usuario?.idUsuario === comentario.idUsuario;
         const autor = comentario.nomeUsuario || (proprio ? usuario?.nome : "") || "Usuário";
+        const fotoComentario =
+            comentario.imagemPerfilUsuario ||
+            (proprio ? usuario?.imagemPerfil : null);
         return {
             id: `comentario-${comentario.idComentario}`,
-            iniciais: obterIniciais(autor),
+            foto: obterFotoUsuario(fotoComentario),
             autor,
             perfil: proprio ? (isAdmin ? "Administrador" : "Usuário") : "",
             horario: formatarHorarioComentario(comentario.dataComentario),
@@ -510,15 +495,14 @@ function DetalhesMusica() {
                                     </div>
 
                                     <div className="om-detalhes__tags" data-node-id="52:93">
-                                        {musica.generos.map((genero) => (
+                                        {generoUnico ? (
                                             <Link
-                                                key={genero.idGenero}
-                                                to={`/generos/${genero.idGenero}`}
+                                                to={`/generos/${generoUnico.idGenero}`}
                                                 className="om-detalhes__tag om-detalhes__tag--link"
                                             >
-                                                {genero.nome}
+                                                {generoUnico.nome}
                                             </Link>
-                                        ))}
+                                        ) : null}
                                         <span
                                             className={`om-detalhes__tag ${!temLetra ? "om-detalhes__tag--indisponivel" : ""}`}
                                         >
@@ -562,7 +546,7 @@ function DetalhesMusica() {
                                     </div>
 
                                     <div className="om-detalhes__ficha-linha" data-node-id="2:6660">
-                                        <span>Gênero(s)</span>
+                                        <span>Gênero</span>
                                         <strong>{generosVirgula}</strong>
                                     </div>
                                 </aside>
@@ -615,7 +599,15 @@ function DetalhesMusica() {
                                         className="om-detalhes__comentario-avatar om-detalhes__comentario-avatar--usuario"
                                         data-node-id="39:10"
                                     >
-                                        <span>{iniciaisUsuario}</span>
+                                        <img
+                                            src={fotoUsuarioComentario}
+                                            onError={aplicarFallbackImagem(IMAGEM_PADRAO_USUARIO)}
+                                            alt={
+                                                autenticado && usuario?.nome
+                                                    ? `Foto de perfil de ${usuario.nome}`
+                                                    : "Foto de perfil padrão"
+                                            }
+                                        />
                                     </div>
 
                                     <form
@@ -679,7 +671,13 @@ function DetalhesMusica() {
                                                     className="om-detalhes__comentario-avatar"
                                                     data-node-id="39:21"
                                                 >
-                                                    <span>{item.iniciais}</span>
+                                                    <img
+                                                        src={item.foto}
+                                                        onError={aplicarFallbackImagem(
+                                                            IMAGEM_PADRAO_USUARIO,
+                                                        )}
+                                                        alt={item.autor}
+                                                    />
                                                 </div>
                                                 <div
                                                     className="om-detalhes__comentario-conteudo"

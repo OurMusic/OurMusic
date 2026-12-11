@@ -519,7 +519,8 @@
 .om-detalhes__comentario-avatar {
   width: 34px;
   height: 34px;
-  border-radius: 100px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
   background: #222823;
   color: #f2f4ed;
   font-size: 11px;
@@ -527,7 +528,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   flex-shrink: 0;
+}
+
+.om-detalhes__comentario-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
 }
 
 .om-detalhes__comentario-avatar--usuario {
@@ -789,7 +799,7 @@
 @media (max-width: 900px) {
   .om-detalhes__identidade {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 20px;
   }
 
@@ -800,13 +810,25 @@
 
   .om-detalhes__capa {
     width: 100%;
-    max-width: 280px;
+    max-width: 260px;
     height: auto;
     aspect-ratio: 1 / 1;
+    margin: 0 auto;
+  }
+
+  .om-detalhes__apresentacao {
+    width: 100%;
+    align-items: center;
+    text-align: center;
+  }
+
+  .om-detalhes__classificacao,
+  .om-detalhes__acoes {
+    justify-content: center;
   }
 
   .om-detalhes__titulo {
-    font-size: 34px;
+    font-size: 32px;
   }
 
   .om-detalhes__informacoes {

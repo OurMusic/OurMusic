@@ -125,6 +125,23 @@
   background: #2a312b;
 }
 
+.om-cadastro-musica__btn-remover {
+  width: 100%;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #303831;
+  background: transparent;
+  color: #a2ada3;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.om-cadastro-musica__btn-remover:hover:not(:disabled) {
+  color: #f0a397;
+  border-color: rgba(240, 163, 151, 0.35);
+}
+
 .om-cadastro-musica__capa-ajuda {
   margin: 0;
   font-size: 11px;
@@ -155,6 +172,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .om-cadastro-musica__grupo-topo h2,
@@ -195,6 +214,7 @@
 .om-cadastro-musica__linha-dupla {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
   width: 100%;
 }
@@ -202,6 +222,7 @@
 .om-cadastro-musica__linha-tripla {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
   width: 100%;
 }
@@ -226,29 +247,6 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-}
-
-.om-cadastro-musica__chips-generos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
-}
-
-.om-cadastro-musica__chip {
-  padding: 2px 8px;
-  border-radius: 99px;
-  font-size: 10px;
-  border: 1px solid #303831;
-  background: #101311;
-  color: #a2ada3;
-  cursor: pointer;
-}
-
-.om-cadastro-musica__chip--ativo {
-  background: #253b24;
-  border-color: #b7e887;
-  color: #b7e887;
 }
 
 .om-cadastro-musica__textarea {
@@ -317,12 +315,41 @@
     width: 100%;
   }
 
+  .om-cadastro-musica__card-capa {
+    align-items: center;
+  }
+
+  .om-cadastro-musica__card-capa-titulo {
+    width: 100%;
+    text-align: center;
+  }
+
   .om-cadastro-musica__preview {
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .om-cadastro-musica__btn-upload {
     max-width: 260px;
   }
 }
 
 @media (max-width: 900px) {
+  .om-cadastro-musica__titulo {
+    font-size: clamp(26px, 6vw, 32px);
+  }
+
+  .om-cadastro-musica__card-capa,
+  .om-cadastro-musica__card-dados {
+    padding: 20px;
+  }
+
+  .om-cadastro-musica__preview,
+  .om-cadastro-musica__btn-upload {
+    max-width: 100%;
+  }
+
   .om-cadastro-musica__linha-dupla,
   .om-cadastro-musica__linha-tripla {
     grid-template-columns: 1fr;

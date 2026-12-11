@@ -12,11 +12,17 @@ import Header from "../../components/header/Header";
 import Campo from "../../components/campo/Campo";
 import Botao from "../../components/botao/Botao";
 import ModalConfirmacao from "../../components/modalConfirmacao/ModalConfirmacao";
+import ModalRecorteImagem from "../../components/modalRecorteImagem/ModalRecorteImagem";
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
 import { generoService, musicaService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
 import type { Genero, Musica } from "../../types/api";
-import { formatarDuracao, obterCapaMusica } from "../../utils/formatters";
+import {
+    IMAGEM_PADRAO_MUSICA,
+    aplicarFallbackImagem,
+    formatarDuracao,
+    obterCapaMusica,
+} from "../../utils/formatters";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
 import uploadIcon from "../../assets/icons/upload.svg";
 import chevronDown from "../../assets/icons/chevron-down.svg";
@@ -58,16 +64,35 @@ function CadastroMusica() {
     const emEdicao = Boolean(id);
 
     const arquivoInputRef = useRef<HTMLInputElement>(null);
+    const previewRecorteRef = useRef<string | null>(null);
     const [formulario, setFormulario] = useState<FormularioMusicaState>(INICIAL);
     const [generos, setGeneros] = useState<Genero[]>([]);
     const [musicaOriginal, setMusicaOriginal] = useState<Musica | null>(null);
+    const [arquivoPendenteRecorte, setArquivoPendenteRecorte] = useState<File | null>(null);
     const [previewArquivo, setPreviewArquivo] = useState<string | null>(null);
+    const [removerImagem, setRemoverImagem] = useState(false);
     const [carregando, setCarregando] = useState(true);
     const [enviando, setEnviando] = useState(false);
     const [progresso, setProgresso] = useState(0);
     const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
     const [mensagem, setMensagem] = useState("");
     const [erro, setErro] = useState("");
+
+    function atualizarPreviewRecortada(novaUrl: string | null) {
+        if (previewRecorteRef.current && previewRecorteRef.current !== novaUrl) {
+            URL.revokeObjectURL(previewRecorteRef.current);
+        }
+        previewRecorteRef.current = novaUrl;
+        setPreviewArquivo(novaUrl);
+    }
+
+    useEffect(() => {
+        return () => {
+            if (previewRecorteRef.current) {
+                URL.revokeObjectURL(previewRecorteRef.current);
+            }
+        };
+    }, []);
 
     const carregar = useCallback(async () => {
         setCarregando(true);
@@ -79,6 +104,7 @@ function CadastroMusica() {
             if (id) {
                 const detalhe = await musicaService.buscar(id);
                 setMusicaOriginal(detalhe);
+                setRemoverImagem(false);
                 setFormulario({
                     titulo: detalhe.titulo,
                     artista: detalhe.artista,
@@ -90,7 +116,7 @@ function CadastroMusica() {
                     letra: detalhe.letra || "",
                     idGeneros:
                         detalhe.generos.length > 0
-                            ? detalhe.generos.map((g) => g.idGenero)
+                            ? [detalhe.generos[0].idGenero]
                             : listaGeneros[0]
                               ? [listaGeneros[0].idGenero]
                               : [],
@@ -101,7 +127,7 @@ function CadastroMusica() {
                     ...atual,
                     idGeneros:
                         atual.idGeneros.length > 0
-                            ? atual.idGeneros
+                            ? [atual.idGeneros[0]]
                             : [listaGeneros[0].idGenero],
                 }));
             }
@@ -121,36 +147,83 @@ function CadastroMusica() {
         event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
     ) {
         const { name, value } = event.target;
+        if (name === "imagemCapa" && value.trim()) {
+            setRemoverImagem(false);
+        }
         setFormulario((atual) => ({ ...atual, [name]: value }));
     }
 
     function selecionarArquivo(event: ChangeEvent<HTMLInputElement>) {
         const arquivo = event.target.files?.[0] || null;
-        setFormulario((atual) => ({ ...atual, arquivoImagem: arquivo }));
-        if (arquivo) {
-            setPreviewArquivo(URL.createObjectURL(arquivo));
-        } else {
-            setPreviewArquivo(null);
+        event.target.value = "";
+        if (!arquivo) return;
+        setErro("");
+        setArquivoPendenteRecorte(arquivo);
+    }
+
+    async function confirmarRecorteCapa(arquivoRecortado: File, previewUrl: string) {
+        atualizarPreviewRecortada(previewUrl);
+        setRemoverImagem(false);
+        setArquivoPendenteRecorte(null);
+
+        const duracaoAtual = Number(formulario.duracao);
+        const podeSalvarImediato =
+            emEdicao &&
+            Boolean(id) &&
+            Boolean(formulario.titulo.trim()) &&
+            Boolean(formulario.artista.trim()) &&
+            Number.isFinite(duracaoAtual) &&
+            duracaoAtual > 0 &&
+            formulario.idGeneros.length > 0;
+
+        if (!podeSalvarImediato || !id) {
+            setFormulario((atual) => ({ ...atual, arquivoImagem: arquivoRecortado }));
+            return;
+        }
+
+        setEnviando(true);
+        setProgresso(0);
+        setErro("");
+        setMensagem("");
+        try {
+            await musicaService.atualizar(
+                id,
+                {
+                    titulo: formulario.titulo.trim(),
+                    artista: formulario.artista.trim(),
+                    dataLancamento: formulario.dataLancamento,
+                    duracao: duracaoAtual,
+                    comentario: formulario.comentario.trim() || null,
+                    urlMusica: formulario.urlMusica.trim() || null,
+                    letra: formulario.letra || null,
+                    arquivoImagem: arquivoRecortado,
+                    imagemCapa: null,
+                    idGeneros: [formulario.idGeneros[0]],
+                },
+                setProgresso,
+            );
+            const atualizada = await musicaService.buscar(id);
+            setMusicaOriginal(atualizada);
+            setFormulario((atual) => ({
+                ...atual,
+                imagemCapa: atualizada.imagemCapa || "",
+                arquivoImagem: null,
+            }));
+            atualizarPreviewRecortada(null);
+            setMensagem("Capa da música enviada e salva com sucesso.");
+        } catch (error) {
+            setFormulario((atual) => ({ ...atual, arquivoImagem: arquivoRecortado }));
+            setErro(getApiErrorMessage(error));
+        } finally {
+            setEnviando(false);
+            setProgresso(0);
         }
     }
 
-    function alternarGenero(idGenero: number) {
-        setFormulario((atual) => {
-            const existe = atual.idGeneros.includes(idGenero);
-            if (existe && atual.idGeneros.length > 1) {
-                return {
-                    ...atual,
-                    idGeneros: atual.idGeneros.filter((item) => item !== idGenero),
-                };
-            }
-            if (!existe) {
-                return {
-                    ...atual,
-                    idGeneros: [...atual.idGeneros, idGenero],
-                };
-            }
-            return atual;
-        });
+    function limparCapa() {
+        setFormulario((atual) => ({ ...atual, arquivoImagem: null, imagemCapa: "" }));
+        atualizarPreviewRecortada(null);
+        setRemoverImagem(true);
     }
 
     async function salvar(event: FormEvent<HTMLFormElement>) {
@@ -165,7 +238,7 @@ function CadastroMusica() {
         }
 
         if (formulario.idGeneros.length === 0) {
-            setErro("Cada música deve estar associada a pelo menos um gênero (RN05).");
+            setErro("Selecione o gênero da música (RN05).");
             return;
         }
 
@@ -182,14 +255,25 @@ function CadastroMusica() {
                 urlMusica: formulario.urlMusica.trim() || null,
                 letra: formulario.letra || null,
                 arquivoImagem: formulario.arquivoImagem,
-                imagemCapa: formulario.arquivoImagem
-                    ? null
-                    : formulario.imagemCapa.trim() || null,
-                idGeneros: formulario.idGeneros,
+                removerImagem,
+                imagemCapa:
+                    formulario.arquivoImagem || removerImagem
+                        ? null
+                        : formulario.imagemCapa.trim() || null,
+                idGeneros: [formulario.idGeneros[0]],
             };
 
             if (emEdicao && id) {
                 await musicaService.atualizar(id, payload, setProgresso);
+                const atualizada = await musicaService.buscar(id);
+                setMusicaOriginal(atualizada);
+                setFormulario((atual) => ({
+                    ...atual,
+                    imagemCapa: atualizada.imagemCapa || "",
+                    arquivoImagem: null,
+                }));
+                atualizarPreviewRecortada(null);
+                setRemoverImagem(false);
                 setMensagem("Música atualizada com sucesso.");
             } else {
                 const criada = await musicaService.cadastrar(payload, setProgresso);
@@ -220,8 +304,11 @@ function CadastroMusica() {
         }
     }
 
-    const capaPreview =
-        previewArquivo || obterCapaMusica(formulario.imagemCapa, Number(id) || 0);
+    const capaPreview = removerImagem
+        ? IMAGEM_PADRAO_MUSICA
+        : previewArquivo || obterCapaMusica(formulario.imagemCapa, Number(id) || 0);
+    const temCapaPersonalizada =
+        Boolean(previewArquivo) || (!removerImagem && Boolean(formulario.imagemCapa.trim()));
     const duracaoNum = Number(formulario.duracao) || 228;
 
     return (
@@ -295,13 +382,18 @@ function CadastroMusica() {
                                     </h2>
 
                                     <div className="om-cadastro-musica__preview">
-                                        <img src={capaPreview} alt="Capa do álbum" />
+                                        <img
+                                            src={capaPreview}
+                                            onError={aplicarFallbackImagem(IMAGEM_PADRAO_MUSICA)}
+                                            alt="Capa do álbum"
+                                        />
                                     </div>
 
                                     <button
                                         type="button"
                                         className="om-cadastro-musica__btn-upload"
                                         onClick={() => arquivoInputRef.current?.click()}
+                                        disabled={enviando}
                                         data-node-id={emEdicao ? "2:6945" : "15:726"}
                                     >
                                         <img src={uploadIcon} alt="" />
@@ -311,6 +403,17 @@ function CadastroMusica() {
                                                 : "Enviar capa"}
                                         </span>
                                     </button>
+
+                                    {temCapaPersonalizada ? (
+                                        <button
+                                            type="button"
+                                            className="om-cadastro-musica__btn-remover"
+                                            onClick={limparCapa}
+                                            disabled={enviando}
+                                        >
+                                            Remover capa
+                                        </button>
+                                    ) : null}
 
                                     <input
                                         ref={arquivoInputRef}
@@ -442,7 +545,7 @@ function CadastroMusica() {
                                         data-node-id={emEdicao ? "2:6974" : "15:756"}
                                     >
                                         <div className="om-cadastro-musica__campo">
-                                            <label htmlFor="musica-genero">Gênero(s) *</label>
+                                            <label htmlFor="musica-genero">Gênero *</label>
                                             <div className="om-cadastro-musica__select-wrapper">
                                                 <select
                                                     id="musica-genero"
@@ -453,14 +556,7 @@ function CadastroMusica() {
                                                         if (val) {
                                                             setFormulario((atual) => ({
                                                                 ...atual,
-                                                                idGeneros: Array.from(
-                                                                    new Set([
-                                                                        val,
-                                                                        ...atual.idGeneros.slice(
-                                                                            1,
-                                                                        ),
-                                                                    ]),
-                                                                ),
+                                                                idGeneros: [val],
                                                             }));
                                                         }
                                                     }}
@@ -479,28 +575,6 @@ function CadastroMusica() {
                                                     <img src={chevronDown} alt="" />
                                                 </span>
                                             </div>
-                                            {generos.length > 1 ? (
-                                                <div className="om-cadastro-musica__chips-generos">
-                                                    {generos.map((g) => {
-                                                        const ativo =
-                                                            formulario.idGeneros.includes(
-                                                                g.idGenero,
-                                                            );
-                                                        return (
-                                                            <button
-                                                                key={g.idGenero}
-                                                                type="button"
-                                                                className={`om-cadastro-musica__chip ${ativo ? "om-cadastro-musica__chip--ativo" : ""}`}
-                                                                onClick={() =>
-                                                                    alternarGenero(g.idGenero)
-                                                                }
-                                                            >
-                                                                {g.nome}
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
-                                            ) : null}
                                         </div>
 
                                         <div className="om-cadastro-musica__campo">
@@ -662,6 +736,14 @@ function CadastroMusica() {
                         enviando={enviando}
                         onClose={() => setConfirmandoExclusao(false)}
                         onConfirm={() => void confirmarExclusao()}
+                    />
+                    <ModalRecorteImagem
+                        arquivo={arquivoPendenteRecorte}
+                        formato="quadrado"
+                        titulo="Confirmar capa da música"
+                        subtitulo="Ajuste o enquadramento 1:1 antes de salvar a capa."
+                        onCancelar={() => setArquivoPendenteRecorte(null)}
+                        onConfirmar={(arq, url) => void confirmarRecorteCapa(arq, url)}
                     />
                 </main>
             </div>
