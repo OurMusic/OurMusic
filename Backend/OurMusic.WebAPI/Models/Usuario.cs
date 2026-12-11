@@ -28,6 +28,9 @@ public partial class Usuario
     [Unicode(false)]
     public string TipoUsuario { get; set; } = null!;
 
+    [Unicode(false)]
+    public string? ImagemPerfil { get; set; }
+
     public bool Ativo { get; set; }
 
     [InverseProperty("IdUsuarioNavigation")]
