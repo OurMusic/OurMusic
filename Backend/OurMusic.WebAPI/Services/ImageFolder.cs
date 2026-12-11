@@ -2,5 +2,7 @@ namespace OurMusic.WebAPI.Services;
 
 public enum ImageFolder
 {
-    Musicas
+    Musicas,
+    Usuarios,
+    Generos
 }
