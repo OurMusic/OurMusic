@@ -394,6 +394,11 @@ function CadastroMusica() {
                                         className="om-cadastro-musica__btn-upload"
                                         onClick={() => arquivoInputRef.current?.click()}
                                         disabled={enviando}
+                                        title={
+                                            formulario.arquivoImagem
+                                                ? formulario.arquivoImagem.name
+                                                : undefined
+                                        }
                                         data-node-id={emEdicao ? "2:6945" : "15:726"}
                                     >
                                         <img src={uploadIcon} alt="" />

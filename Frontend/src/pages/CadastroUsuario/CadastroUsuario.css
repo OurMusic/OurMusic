@@ -91,6 +91,9 @@
 
 .om-cadastro-usuario__btn-tipo {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   height: 44px;
   border-radius: 8px;
   background: #222823;
@@ -104,6 +107,17 @@
   gap: 8px;
   padding: 0 18px;
   cursor: pointer;
+}
+
+.om-cadastro-usuario__btn-tipo img {
+  flex-shrink: 0;
+}
+
+.om-cadastro-usuario__btn-tipo span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .om-cadastro-usuario__btn-tipo:hover {

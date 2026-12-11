@@ -75,6 +75,7 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
+  min-width: 0;
 }
 
 .om-cadastro-musica__card-capa-titulo {
@@ -106,6 +107,9 @@
 
 .om-cadastro-musica__btn-upload {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   height: 44px;
   border-radius: 8px;
   background: #222823;
@@ -119,6 +123,17 @@
   gap: 8px;
   padding: 0 18px;
   cursor: pointer;
+}
+
+.om-cadastro-musica__btn-upload img {
+  flex-shrink: 0;
+}
+
+.om-cadastro-musica__btn-upload span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .om-cadastro-musica__btn-upload:hover {
@@ -217,6 +232,7 @@
   align-items: start;
   gap: 16px;
   width: 100%;
+  min-width: 0;
 }
 
 .om-cadastro-musica__linha-tripla {
@@ -225,6 +241,7 @@
   align-items: start;
   gap: 16px;
   width: 100%;
+  min-width: 0;
 }
 
 .om-cadastro-musica__select-wrapper {
@@ -288,6 +305,7 @@
   justify-content: space-between;
   gap: 16px;
   width: 100%;
+  min-width: 0;
 }
 
 .om-cadastro-musica__acoes-rodape--somente-direita {

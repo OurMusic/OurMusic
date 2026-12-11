@@ -282,6 +282,7 @@ function CadastroUsuario() {
                                         type="button"
                                         className="om-cadastro-usuario__btn-tipo"
                                         onClick={() => arquivoInputRef.current?.click()}
+                                        title={arquivoImagem ? arquivoImagem.name : undefined}
                                         data-node-id={emEdicao ? "21:188" : "13:311"}
                                     >
                                         <img src={uploadIcon} alt="" />
