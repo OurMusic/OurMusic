@@ -38,6 +38,8 @@ function musicaFormData(payload: MusicaPayload) {
 
     if (payload.arquivoImagem) {
         formData.append("ArquivoImagem", payload.arquivoImagem);
+    } else if (payload.removerImagem) {
+        formData.append("RemoverImagem", "true");
     } else if (payload.imagemCapa && payload.imagemCapa.trim()) {
         formData.append("ImagemCapa", payload.imagemCapa.trim());
     }
@@ -138,6 +140,47 @@ export const musicaService = {
     },
 };
 
+function generoFormData(payload: GeneroPayload) {
+    const formData = new FormData();
+    formData.append("Nome", payload.nome);
+
+    if (payload.arquivoImagem) {
+        formData.append("ArquivoImagem", payload.arquivoImagem);
+    } else if (payload.removerImagem) {
+        formData.append("RemoverImagem", "true");
+    } else if (payload.imagemCapa && payload.imagemCapa.trim()) {
+        formData.append("ImagemCapa", payload.imagemCapa.trim());
+    }
+
+    return formData;
+}
+
+function usuarioFormData(payload: UsuarioPayload | UsuarioAtualizacaoPayload) {
+    const formData = new FormData();
+    formData.append("Nome", payload.nome);
+    formData.append("Email", payload.email);
+
+    if (payload.senha && payload.senha.trim()) {
+        formData.append("Senha", payload.senha);
+    }
+    if (payload.tipoUsuario) {
+        formData.append("TipoUsuario", payload.tipoUsuario);
+    }
+    if ("ativo" in payload && payload.ativo !== undefined) {
+        formData.append("Ativo", String(payload.ativo));
+    }
+
+    if (payload.arquivoImagem) {
+        formData.append("ArquivoImagem", payload.arquivoImagem);
+    } else if ("removerImagem" in payload && payload.removerImagem) {
+        formData.append("RemoverImagem", "true");
+    } else if (payload.imagemPerfil && payload.imagemPerfil.trim()) {
+        formData.append("ImagemPerfil", payload.imagemPerfil.trim());
+    }
+
+    return formData;
+}
+
 export const generoService = {
     async listar() {
         const { data } = await axiosInstance.get<Genero[]>("Genero");
@@ -149,13 +192,25 @@ export const generoService = {
         return data;
     },
 
-    async cadastrar(payload: GeneroPayload) {
-        const { data } = await axiosInstance.post<Genero>("Genero", payload);
+    async cadastrar(payload: GeneroPayload, onProgress?: (porcentagem: number) => void) {
+        const { data } = await axiosInstance.post<Genero>(
+            "Genero",
+            generoFormData(payload),
+            progressoUpload(onProgress),
+        );
         return data;
     },
 
-    async atualizar(id: number | string, payload: GeneroPayload) {
-        await axiosInstance.put(`Genero/${id}`, payload);
+    async atualizar(
+        id: number | string,
+        payload: GeneroPayload,
+        onProgress?: (porcentagem: number) => void,
+    ) {
+        await axiosInstance.put(
+            `Genero/${id}`,
+            generoFormData(payload),
+            progressoUpload(onProgress),
+        );
     },
 
     async excluir(id: number | string) {
@@ -174,13 +229,25 @@ export const usuarioService = {
         return data;
     },
 
-    async cadastrar(payload: UsuarioPayload) {
-        const { data } = await axiosInstance.post<Usuario>("Usuario", payload);
+    async cadastrar(payload: UsuarioPayload, onProgress?: (porcentagem: number) => void) {
+        const { data } = await axiosInstance.post<Usuario>(
+            "Usuario",
+            usuarioFormData(payload),
+            progressoUpload(onProgress),
+        );
         return data;
     },
 
-    async atualizar(id: number | string, payload: UsuarioAtualizacaoPayload) {
-        await axiosInstance.put(`Usuario/${id}`, payload);
+    async atualizar(
+        id: number | string,
+        payload: UsuarioAtualizacaoPayload,
+        onProgress?: (porcentagem: number) => void,
+    ) {
+        await axiosInstance.put(
+            `Usuario/${id}`,
+            usuarioFormData(payload),
+            progressoUpload(onProgress),
+        );
     },
 
     async desativar(id: number | string) {

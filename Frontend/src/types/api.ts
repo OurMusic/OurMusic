@@ -3,10 +3,14 @@ export type TipoUsuario = "Admin" | "Usuario";
 export interface Genero {
     idGenero: number;
     nome: string;
+    imagemCapa?: string | null;
 }
 
 export interface GeneroPayload {
     nome: string;
+    imagemCapa?: string | null;
+    arquivoImagem?: File | null;
+    removerImagem?: boolean;
 }
 
 export interface Usuario {
@@ -15,6 +19,7 @@ export interface Usuario {
     email: string;
     tipoUsuario: TipoUsuario;
     ativo: boolean;
+    imagemPerfil?: string | null;
 }
 
 export interface UsuarioPayload {
@@ -22,6 +27,8 @@ export interface UsuarioPayload {
     email: string;
     senha: string;
     tipoUsuario: TipoUsuario;
+    imagemPerfil?: string | null;
+    arquivoImagem?: File | null;
 }
 
 export interface UsuarioAtualizacaoPayload {
@@ -30,6 +37,9 @@ export interface UsuarioAtualizacaoPayload {
     senha?: string;
     tipoUsuario?: TipoUsuario;
     ativo?: boolean;
+    imagemPerfil?: string | null;
+    arquivoImagem?: File | null;
+    removerImagem?: boolean;
 }
 
 export interface MusicaResumo {
@@ -75,6 +85,7 @@ export interface MusicaPayload {
     urlMusica?: string | null;
     imagemCapa?: string | null;
     arquivoImagem?: File | null;
+    removerImagem?: boolean;
     idGeneros: number[];
 }
 
@@ -116,4 +127,5 @@ export interface Comentario {
     idMusica: number;
     idUsuario: number;
     nomeUsuario?: string | null;
+    imagemPerfilUsuario?: string | null;
 }
