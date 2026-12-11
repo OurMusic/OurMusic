@@ -62,8 +62,12 @@ function errorMessage(error: AxiosError<unknown>) {
     return `A solicitação falhou com status ${error.response.status}.`;
 }
 
+const URL_API_HTTPS = "https://localhost:7134/api/";
+const URL_API_HTTP = "http://localhost:5277/api/";
+const URL_API_CONFIGURADA = import.meta.env.VITE_API_URL;
+
 export const axiosInstance = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || "https://localhost:7134/api/",
+    baseURL: URL_API_CONFIGURADA || URL_API_HTTPS,
     timeout: 15000,
     headers: {
         Accept: "application/json",
@@ -78,7 +82,27 @@ axiosInstance.interceptors.request.use((config) => {
 
 axiosInstance.interceptors.response.use(
     (response) => response,
-    (motivo: AxiosError<unknown>) => {
+    async (motivo: AxiosError<unknown>) => {
+        const configOriginal = motivo.config as
+            | (NonNullable<typeof motivo.config> & { _tentouFallbackLocal?: boolean })
+            | undefined;
+
+        if (
+            !URL_API_CONFIGURADA &&
+            !motivo.response &&
+            motivo.code !== "ECONNABORTED" &&
+            configOriginal &&
+            !configOriginal._tentouFallbackLocal
+        ) {
+            configOriginal._tentouFallbackLocal = true;
+            const baseAtual = configOriginal.baseURL || axiosInstance.defaults.baseURL;
+            const novaBase =
+                baseAtual === URL_API_HTTPS ? URL_API_HTTP : URL_API_HTTPS;
+            axiosInstance.defaults.baseURL = novaBase;
+            configOriginal.baseURL = novaBase;
+            return axiosInstance.request(configOriginal);
+        }
+
         const status = motivo.response?.status;
         const data = motivo.response?.data as ValidationProblem | undefined;
 
