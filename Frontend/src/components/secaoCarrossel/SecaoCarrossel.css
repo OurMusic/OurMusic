@@ -1,0 +1,172 @@
+.om-secao-carrossel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.om-secao-carrossel__topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.om-secao-carrossel__titulos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.om-secao-carrossel__titulo {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1.25;
+  color: var(--cor-texto);
+}
+
+.om-secao-carrossel__subtitulo {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--cor-texto-suave);
+}
+
+.om-secao-carrossel__controles {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.om-secao-carrossel__ver-tudo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cor-primaria);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 150ms ease;
+}
+
+.om-secao-carrossel__ver-tudo:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+}
+
+.om-secao-carrossel__setas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.om-secao-carrossel__seta-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+
+.om-secao-carrossel__seta-btn img {
+  width: 15px;
+  height: 15px;
+}
+
+.om-secao-carrossel__seta-btn:hover:not(:disabled) {
+  border-color: var(--cor-primaria);
+  background: var(--cor-secundaria);
+  transform: translateY(-1px);
+}
+
+.om-secao-carrossel__seta-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.om-secao-carrossel__trilha {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 2px 10px;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 180ms ease;
+}
+
+.om-secao-carrossel:hover .om-secao-carrossel__trilha {
+  scrollbar-color: #303831 transparent;
+}
+
+.om-secao-carrossel__trilha::-webkit-scrollbar {
+  height: 5px;
+}
+
+.om-secao-carrossel__trilha::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.om-secao-carrossel__trilha::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+
+.om-secao-carrossel:hover .om-secao-carrossel__trilha::-webkit-scrollbar-thumb {
+  background: #303831;
+}
+
+.om-secao-carrossel__item {
+  flex: 0 0 clamp(174px, 18.2%, 210px);
+  min-width: 0;
+  display: flex;
+  scroll-snap-align: start;
+}
+
+.om-secao-carrossel__item .card-musica {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .om-secao-carrossel {
+    gap: 12px;
+  }
+
+  .om-secao-carrossel__titulo {
+    font-size: 19px;
+  }
+
+  .om-secao-carrossel__trilha {
+    gap: 14px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .om-secao-carrossel__trilha::-webkit-scrollbar {
+    display: none;
+  }
+
+  .om-secao-carrossel__item {
+    flex: 0 0 clamp(144px, 42vw, 176px);
+  }
+}

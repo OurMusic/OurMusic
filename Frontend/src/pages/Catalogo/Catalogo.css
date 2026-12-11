@@ -2,41 +2,16 @@
   width: 100%;
 }
 
-/* Animação uniforme para todas as pílulas de gênero e cards da grade do Catálogo */
-@keyframes om-pill-enter {
+@keyframes om-catalogo-shimmer {
   0% {
-    opacity: 0;
-    transform: translateY(10px);
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.74;
   }
   100% {
-    opacity: 1;
-    transform: translateY(0);
+    opacity: 0.42;
   }
-}
-
-.om-catalogo__generos-lista .om-catalogo__genero-pill {
-  animation: om-pill-enter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(min(var(--pill-idx, 0), 16) * 28ms);
-}
-
-.om-catalogo__grade .card-musica {
-  animation: om-fade-in-up 1300ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.om-catalogo__grade .card-musica:nth-child(1) {
-  animation-delay: 150ms;
-}
-.om-catalogo__grade .card-musica:nth-child(2) {
-  animation-delay: 380ms;
-}
-.om-catalogo__grade .card-musica:nth-child(3) {
-  animation-delay: 610ms;
-}
-.om-catalogo__grade .card-musica:nth-child(4) {
-  animation-delay: 840ms;
-}
-.om-catalogo__grade .card-musica:nth-child(5) {
-  animation-delay: 1070ms;
 }
 
 .om-catalogo__apresentacao {
@@ -58,7 +33,7 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 1.5;
-  color: #a2ada3;
+  color: var(--cor-texto-suave);
 }
 
 .om-catalogo__titulo {
@@ -67,7 +42,7 @@
   font-weight: 600;
   letter-spacing: -1.4px;
   line-height: 1.15;
-  color: #f2f4ed;
+  color: var(--cor-texto);
 }
 
 .om-catalogo__tamanho {
@@ -75,14 +50,28 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 1.5;
-  color: #a2ada3;
+  color: var(--cor-texto-suave);
   white-space: nowrap;
+}
+
+.om-catalogo__atalho-generos {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cor-primaria);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 150ms ease;
+}
+
+.om-catalogo__atalho-generos:hover {
+  opacity: 0.85;
+  text-decoration: underline;
 }
 
 .om-catalogo__destaque {
   width: 100%;
   min-height: 248px;
-  background: #23352b;
+  background: var(--cor-banner-catalogo);
   border-radius: 18px;
   padding: 28px;
   display: flex;
@@ -105,51 +94,106 @@
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 1.8px;
-  color: #b7e887;
+  color: var(--cor-primaria);
 }
 
 .om-catalogo__destaque-titulo {
   margin: 0;
-  font-size: clamp(28px, 3vw, 42px);
+  font-size: clamp(26px, 2.7vw, 36px);
   font-weight: 600;
-  letter-spacing: -1.8px;
+  letter-spacing: -1.3px;
   line-height: 1.12;
-  color: #f2f4ed;
+  color: var(--cor-texto);
 }
 
 .om-catalogo__destaque-desc {
   margin: 0;
-  max-width: 500px;
-  font-size: 13px;
+  max-width: 520px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
-  color: #c1cebf;
+  color: var(--cor-texto-medio);
+}
+
+.om-catalogo__destaque-acoes {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .om-catalogo__destaque-btn {
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 8px;
-  background: #b7e887;
-  color: #152011;
-  font-size: 12px;
+  height: 44px;
+  padding: 0 18px 0 12px;
+  border-radius: 999px;
+  border: none;
+  background: var(--cor-primaria);
+  color: var(--cor-texto-botao-primario);
+  font-size: 13px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  transition: background-color 150ms ease;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  max-width: 280px;
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+
+.om-catalogo__destaque-btn span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .om-catalogo__destaque-btn:hover {
-  background: #a3dc6f;
-  color: #152011;
+  background: var(--cor-primaria-escura);
+  transform: translateY(-1px);
+}
+
+.om-catalogo__destaque-play-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.om-catalogo__destaque-btn-sec {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(16, 19, 17, 0.36);
+  border: 1px solid rgba(242, 244, 237, 0.22);
+  color: var(--cor-texto);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.om-catalogo__destaque-btn-sec img {
+  filter: invert(1) brightness(1.8);
+}
+
+.om-catalogo__destaque-btn-sec:hover {
+  background: rgba(16, 19, 17, 0.56);
+  border-color: var(--cor-primaria);
+  transform: translateY(-1px);
 }
 
 .om-catalogo__destaque-arte {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
   flex-shrink: 0;
 }
 
@@ -157,36 +201,37 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 10px;
+  gap: 6px;
 }
 
 .om-catalogo__edicao-rotulo {
   font-size: 10px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: #a2ada3;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--cor-texto-suave);
 }
 
 .om-catalogo__edicao-numero {
-  font-size: 56px;
+  font-size: 46px;
   font-weight: 300;
-  letter-spacing: -3px;
+  letter-spacing: -2px;
   line-height: 1;
   color: #728a73;
 }
 
 .om-catalogo__edicao-linha {
-  width: 36px;
+  width: 38px;
   height: 1px;
   background: #728a73;
 }
 
 .om-catalogo__destaque-capa {
-  width: 204px;
-  height: 204px;
-  border-radius: 8px;
+  width: 192px;
+  height: 192px;
+  border-radius: 10px;
   overflow: hidden;
   flex-shrink: 0;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
 }
 
 .om-catalogo__destaque-capa img {
@@ -195,13 +240,15 @@
   object-fit: cover;
 }
 
-.om-catalogo__pesquisa-generos {
+/* Prateleiras verticais estilo Netflix / Spotify */
+.om-catalogo__prateleiras {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 32px;
   width: 100%;
 }
 
+/* Busca mobile e visualização de resultados filtrados */
 .om-catalogo__busca-wrapper {
   display: flex;
   width: 100%;
@@ -210,8 +257,8 @@
 .om-catalogo__busca {
   width: 100%;
   height: 44px;
-  background: #191d1a;
-  border: 1px solid #303831;
+  background: var(--cor-card);
+  border: 1px solid var(--cor-borda);
   border-radius: 8px;
   padding: 0 14px;
   display: flex;
@@ -234,138 +281,36 @@
   border: none;
   outline: none;
   background: transparent;
-  color: #f2f4ed;
+  color: var(--cor-texto);
   font-size: 13px;
 }
 
 .om-catalogo__busca input::placeholder {
-  color: #a2ada3;
+  color: var(--cor-texto-suave);
 }
 
-.om-catalogo__generos-barra {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-}
-
-.om-catalogo__generos-lista {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: nowrap;
-  width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 2px 2px 8px;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: #303831 transparent;
-}
-
-.om-catalogo__generos-lista::-webkit-scrollbar {
-  height: 5px;
-}
-
-.om-catalogo__generos-lista::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.om-catalogo__generos-lista::-webkit-scrollbar-thumb {
-  background: #303831;
-  border-radius: 999px;
-}
-
-.om-catalogo__generos-lista:hover::-webkit-scrollbar-thumb {
-  background: rgba(183, 232, 135, 0.42);
-}
-
-.om-catalogo__generos-seta {
-  width: 34px;
-  height: 34px;
-  margin-bottom: 6px;
-  border-radius: 999px;
-  background: #191d1a;
-  border: 1px solid #303831;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease,
-    transform 150ms ease;
-}
-
-.om-catalogo__generos-seta:hover {
-  border-color: #b7e887;
-  background: #222823;
-}
-
-.om-catalogo__generos-seta img {
-  width: 15px;
-  height: 15px;
-}
-
-.om-catalogo__genero-pill {
-  flex-shrink: 0;
-  height: 34px;
-  padding: 0 16px;
-  border-radius: 100px;
-  background: #191d1a;
-  border: 1px solid #303831;
-  color: #a2ada3;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.5;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-}
-
-.om-catalogo__genero-pill:hover {
-  border-color: #b7e887;
-  color: #f2f4ed;
-}
-
-.om-catalogo__genero-pill--ativo {
-  background: #b7e887;
-  border-color: #b7e887;
-  color: #152011;
-  font-weight: 600;
-}
-
-.om-catalogo__genero-pill--ativo:hover {
-  background: #b7e887;
-  color: #152011;
-}
-
-.om-catalogo__resultados {
+.om-catalogo__busca-resultados {
   display: flex;
   flex-direction: column;
   gap: 20px;
   width: 100%;
+  animation: om-fade-in-up-soft 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.om-catalogo__resultados-topo {
+.om-catalogo__busca-topo {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
   width: 100%;
 }
 
-.om-catalogo__resultados-resumo {
+.om-catalogo__busca-resumo {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .om-catalogo__resultados-titulo {
@@ -373,132 +318,129 @@
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.5px;
-  color: #f2f4ed;
+  color: var(--cor-texto);
 }
 
 .om-catalogo__resultados-qtd {
   font-size: 12px;
-  font-weight: 400;
-  color: #a2ada3;
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.om-catalogo__limpar-busca {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-card);
+  color: var(--cor-texto);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.om-catalogo__limpar-busca:hover {
+  border-color: var(--cor-primaria);
+  background: var(--cor-secundaria);
 }
 
 .om-catalogo__grade {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 20px;
+  gap: 18px;
   width: 100%;
 }
 
-.om-catalogo__estado {
-  margin: 0;
-  padding: 36px 20px;
-  background: #191d1a;
-  border: 1px solid #303831;
-  border-radius: 12px;
-  text-align: center;
-  color: #a2ada3;
-  font-size: 13px;
+.om-catalogo__grade .card-musica {
+  animation: om-fade-in-up-soft 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.om-catalogo__paginacao {
-  border-top: 1px solid #303831;
-  padding-top: 20px;
+/* Estados de carregamento e vazio */
+.om-catalogo__skeleton-secao {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 14px;
   width: 100%;
 }
 
-.om-catalogo__paginacao-texto {
-  font-size: 12px;
-  color: #748176;
-}
-
-.om-catalogo__paginas {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.om-catalogo__pagina-anterior {
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: #f2f4ed;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.om-catalogo__pagina-anterior:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.om-catalogo__pagina-num {
-  width: 32px;
-  height: 32px;
+.om-catalogo__skeleton-barra {
+  width: 220px;
+  height: 24px;
   border-radius: 6px;
-  border: none;
-  background: transparent;
-  color: #a2ada3;
-  font-size: 12px;
-  font-weight: 400;
+  background: var(--cor-card);
+  animation: om-catalogo-shimmer 1400ms ease-in-out infinite;
+}
+
+.om-catalogo__skeleton-grade {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.om-catalogo__skeleton-card {
+  aspect-ratio: 192 / 240;
+  border-radius: 12px;
+  background: var(--cor-card);
+  border: 1px solid var(--cor-borda);
+  animation: om-catalogo-shimmer 1400ms ease-in-out infinite;
+}
+
+.om-catalogo__vazio {
+  padding: 48px 24px;
+  border-radius: 16px;
+  background: var(--cor-card);
+  border: 1px solid var(--cor-borda);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.om-catalogo__vazio-icone {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--cor-primaria-suave);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
 }
 
-.om-catalogo__pagina-num--ativa {
-  background: #253b24;
-  color: #b7e887;
+.om-catalogo__vazio-icone img {
+  width: 24px;
+  height: 24px;
 }
 
-.om-catalogo__pagina-proxima {
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 8px;
-  background: #222823;
-  border: 1px solid #303831;
-  color: #f2f4ed;
-  font-size: 12px;
+.om-catalogo__vazio-titulo {
+  margin: 0;
+  font-size: 18px;
   font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
+  color: var(--cor-texto);
 }
 
-.om-catalogo__pagina-proxima:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.om-catalogo__vazio-desc {
+  margin: 0;
+  max-width: 440px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cor-texto-suave);
 }
 
 @media (max-width: 1280px) {
-  .om-catalogo__grade {
+  .om-catalogo__grade,
+  .om-catalogo__skeleton-grade {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 1120px) {
-  .om-catalogo__destaque {
-    padding: 22px;
-    gap: 20px;
-  }
-
-  .om-catalogo__destaque-capa {
-    width: 164px;
-    height: 164px;
-  }
-
-  .om-catalogo__edicao-numero {
-    font-size: 44px;
-  }
-
-  .om-catalogo__grade {
+  .om-catalogo__grade,
+  .om-catalogo__skeleton-grade {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
@@ -521,7 +463,7 @@
   .om-catalogo__titulo {
     font-size: 31px;
     letter-spacing: -1.3px;
-    max-width: 240px;
+    max-width: 260px;
   }
 
   .om-catalogo__destaque {
@@ -549,7 +491,7 @@
   .om-catalogo__destaque-artista-mobile {
     margin: 0;
     font-size: 11px;
-    color: #a2ada3;
+    color: var(--cor-texto-suave);
   }
 
   .om-catalogo__destaque-link-mobile {
@@ -557,7 +499,7 @@
     gap: 5px;
     font-size: 11px;
     font-weight: 600;
-    color: #b7e887;
+    color: var(--cor-primaria);
     text-decoration: none;
   }
 
@@ -567,59 +509,13 @@
     border-radius: 7px;
   }
 
-  .om-catalogo__genero-pill {
-    height: 32px;
-    padding: 0 14px;
-    font-size: 11px;
-    font-weight: 500;
+  .om-catalogo__prateleiras {
+    gap: 24px;
   }
 
-  .om-catalogo__resultados-resumo {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 3px;
-  }
-
-  .om-catalogo__resultados-titulo {
-    font-size: 20px;
-  }
-
-  .om-catalogo__resultados-qtd {
-    font-size: 11px;
-  }
-
-  .om-catalogo__grade {
+  .om-catalogo__grade,
+  .om-catalogo__skeleton-grade {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .om-catalogo__mobile-paginacao {
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    padding-top: 4px;
-  }
-
-  .om-catalogo__carregar-mais {
-    width: 100%;
-    height: 44px;
-    border-radius: 8px;
-    background: #222823;
-    border: 1px solid #303831;
-    color: #f2f4ed;
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-
-  .om-catalogo__contagem-mobile {
-    margin: 0;
-    width: 100%;
-    text-align: center;
-    font-size: 10px;
-    color: #748176;
+    gap: 14px;
   }
 }
