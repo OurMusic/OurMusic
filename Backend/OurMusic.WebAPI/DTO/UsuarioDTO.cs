@@ -24,4 +24,10 @@ public class UsuarioDTO
     [Required(ErrorMessage = "O tipo de usuário é obrigatório.")]
     [RegularExpression("^(Admin|Usuario)$", ErrorMessage = "O tipo de usuário deve ser 'Admin' ou 'Usuario'.")]
     public string TipoUsuario { get; set; } = "Usuario";
+
+    /// <summary>URL externa da foto de perfil.</summary>
+    public string? ImagemPerfil { get; set; }
+
+    /// <summary>Arquivo da foto de perfil (JPG, PNG, WEBP ou GIF, até 10 MB).</summary>
+    public IFormFile? ArquivoImagem { get; set; }
 }

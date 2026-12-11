@@ -8,7 +8,8 @@ public record ComentarioRespostaDTO(
     DateTime DataComentario,
     int IdMusica,
     int IdUsuario,
-    string? NomeUsuario)
+    string? NomeUsuario,
+    string? ImagemPerfilUsuario)
 {
     public static ComentarioRespostaDTO Converter(Comentario comentario) => new(
         comentario.IdComentario,
@@ -16,5 +17,6 @@ public record ComentarioRespostaDTO(
         comentario.DataComentario,
         comentario.IdMusica,
         comentario.IdUsuario,
-        comentario.IdUsuarioNavigation?.Nome);
+        comentario.IdUsuarioNavigation?.Nome,
+        comentario.IdUsuarioNavigation?.ImagemPerfil);
 }
