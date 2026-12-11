@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
-import { obterIniciais } from "../../utils/formatters";
+import { IMAGEM_PADRAO_USUARIO, aplicarFallbackImagem, obterIniciais } from "../../utils/formatters";
 import shieldCheckSm from "../../assets/icons/shield-check-sm.svg";
 import chevronDownSm from "../../assets/icons/chevron-down-sm.svg";
 import audioLinesMobile from "../../assets/icons/audio-lines-mobile.svg";
@@ -34,7 +34,7 @@ function Header({
     nomePadrao,
     iniciaisPadrao,
     buscaValor = "",
-    buscaPlaceholder = "Buscar músicas pelo título...",
+    buscaPlaceholder = "Buscar músicas ou artistas...",
     onBuscaChange,
 }: HeaderProps) {
     const { usuario, perfil, autenticado, logout } = useAuth();
@@ -61,22 +61,12 @@ function Header({
         ? obterIniciais(usuario.nome)
         : iniciaisPadrao || (mostrarComoAdmin ? "RC" : "AC");
 
-    let fotoUsuarioSalva: string | null = null;
-    if (!mostrarComoAdmin) {
-        try {
-            fotoUsuarioSalva = localStorage.getItem(
-                `ourmusic_perfil_foto_${usuario?.idUsuario ?? "padrao"}`,
-            );
-        } catch {
-            fotoUsuarioSalva = null;
-        }
-    }
-    const avatarUsuarioFoto = !mostrarComoAdmin
-        ? fotoUsuarioSalva || avatarAnaCosta
-        : null;
-    const avatarPopover = mostrarComoAdmin
-        ? perfilAdmin
-        : avatarUsuarioFoto || avatarAnaCosta;
+    const fotoBanco = usuario?.imagemPerfil?.trim() || null;
+    const avatarUsuarioFoto = mostrarComoAdmin
+        ? fotoBanco
+        : fotoBanco || avatarAnaCosta;
+    const avatarPopover =
+        fotoBanco || (mostrarComoAdmin ? perfilAdmin : avatarAnaCosta);
 
     useEffect(() => {
         function fecharFora(event: MouseEvent) {
@@ -112,7 +102,11 @@ function Header({
             >
                 <div className="om-topbar__popover-header">
                     <div className="om-topbar__popover-avatar">
-                        <img src={avatarPopover} alt={nomeExibido} />
+                        <img
+                            src={avatarPopover}
+                            onError={aplicarFallbackImagem(IMAGEM_PADRAO_USUARIO)}
+                            alt={nomeExibido}
+                        />
                     </div>
                     <div className="om-topbar__popover-identidade">
                         <strong className="om-topbar__popover-nome">
@@ -271,10 +265,14 @@ function Header({
                             )}
 
                             <span
-                                className={`om-topbar__avatar ${mostrarComoAdmin ? "om-topbar__avatar--admin" : "om-topbar__avatar--foto"}`}
+                                className={`om-topbar__avatar ${avatarUsuarioFoto ? "om-topbar__avatar--foto" : "om-topbar__avatar--admin"}`}
                             >
                                 {avatarUsuarioFoto ? (
-                                    <img src={avatarUsuarioFoto} alt={nomeExibido} />
+                                    <img
+                                        src={avatarUsuarioFoto}
+                                        onError={aplicarFallbackImagem(IMAGEM_PADRAO_USUARIO)}
+                                        alt={nomeExibido}
+                                    />
                                 ) : (
                                     iniciais
                                 )}
@@ -319,10 +317,14 @@ function Header({
                             aria-expanded={menuAberto}
                         >
                             <span
-                                className={`om-topbar__avatar ${mostrarComoAdmin ? "om-topbar__avatar--admin" : "om-topbar__avatar--foto"}`}
+                                className={`om-topbar__avatar ${avatarUsuarioFoto ? "om-topbar__avatar--foto" : "om-topbar__avatar--admin"}`}
                             >
                                 {avatarUsuarioFoto ? (
-                                    <img src={avatarUsuarioFoto} alt={nomeExibido} />
+                                    <img
+                                        src={avatarUsuarioFoto}
+                                        onError={aplicarFallbackImagem(IMAGEM_PADRAO_USUARIO)}
+                                        alt={nomeExibido}
+                                    />
                                 ) : (
                                     iniciais
                                 )}

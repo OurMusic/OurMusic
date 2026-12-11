@@ -12,16 +12,20 @@ import Header from "../../components/header/Header";
 import Campo from "../../components/campo/Campo";
 import Botao from "../../components/botao/Botao";
 import ModalConfirmacao from "../../components/modalConfirmacao/ModalConfirmacao";
+import ModalRecorteImagem from "../../components/modalRecorteImagem/ModalRecorteImagem";
 import { usuarioService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
 import type { TipoUsuario, Usuario } from "../../types/api";
+import {
+    IMAGEM_PADRAO_USUARIO,
+    aplicarFallbackImagem,
+    obterFotoUsuario,
+} from "../../utils/formatters";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
 import uploadIcon from "../../assets/icons/upload.svg";
 import chevronDown from "../../assets/icons/chevron-down.svg";
 import trashBtnIcon from "../../assets/icons/trash-2-btn.svg";
 import checkBtnIcon from "../../assets/icons/check-btn.svg";
-import identificacaoUsuario from "../../assets/identificacao-usuario.png";
-import capaPadrao from "../../assets/capa-1.png";
 import "./CadastroUsuario.css";
 
 interface FormularioUsuarioState {
@@ -45,15 +49,35 @@ function CadastroUsuario() {
     const navigate = useNavigate();
     const emEdicao = Boolean(id);
     const arquivoInputRef = useRef<HTMLInputElement>(null);
+    const previewRecorteRef = useRef<string | null>(null);
 
     const [formulario, setFormulario] = useState<FormularioUsuarioState>(INICIAL);
     const [usuarioOriginal, setUsuarioOriginal] = useState<Usuario | null>(null);
+    const [arquivoPendenteRecorte, setArquivoPendenteRecorte] = useState<File | null>(null);
+    const [arquivoImagem, setArquivoImagem] = useState<File | null>(null);
     const [previewImagem, setPreviewImagem] = useState<string | null>(null);
+    const [removerImagem, setRemoverImagem] = useState(false);
     const [carregando, setCarregando] = useState(Boolean(id));
     const [enviando, setEnviando] = useState(false);
     const [confirmandoDesativacao, setConfirmandoDesativacao] = useState(false);
     const [mensagem, setMensagem] = useState("");
     const [erro, setErro] = useState("");
+
+    function atualizarPreviewRecortada(novaUrl: string | null) {
+        if (previewRecorteRef.current && previewRecorteRef.current !== novaUrl) {
+            URL.revokeObjectURL(previewRecorteRef.current);
+        }
+        previewRecorteRef.current = novaUrl;
+        setPreviewImagem(novaUrl);
+    }
+
+    useEffect(() => {
+        return () => {
+            if (previewRecorteRef.current) {
+                URL.revokeObjectURL(previewRecorteRef.current);
+            }
+        };
+    }, []);
 
     const carregar = useCallback(async () => {
         if (!id) return;
@@ -62,6 +86,7 @@ function CadastroUsuario() {
         try {
             const usuario = await usuarioService.buscar(id);
             setUsuarioOriginal(usuario);
+            setRemoverImagem(false);
             setFormulario({
                 nome: usuario.nome,
                 email: usuario.email,
@@ -69,14 +94,6 @@ function CadastroUsuario() {
                 tipoUsuario: usuario.tipoUsuario,
                 ativo: usuario.ativo,
             });
-            try {
-                const imgSalva = localStorage.getItem(
-                    `ourmusic_usuario_img_${usuario.idUsuario}`,
-                );
-                if (imgSalva) setPreviewImagem(imgSalva);
-            } catch {
-                // Ignora leitura local
-            }
         } catch (error) {
             setErro(getApiErrorMessage(error));
         } finally {
@@ -104,14 +121,17 @@ function CadastroUsuario() {
 
     function selecionarImagem(event: ChangeEvent<HTMLInputElement>) {
         const arquivo = event.target.files?.[0];
+        event.target.value = "";
         if (!arquivo) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === "string") {
-                setPreviewImagem(reader.result);
-            }
-        };
-        reader.readAsDataURL(arquivo);
+        setErro("");
+        setArquivoPendenteRecorte(arquivo);
+    }
+
+    function confirmarRecorteImagem(arquivoRecortado: File, previewUrl: string) {
+        setArquivoImagem(arquivoRecortado);
+        atualizarPreviewRecortada(previewUrl);
+        setRemoverImagem(false);
+        setArquivoPendenteRecorte(null);
     }
 
     async function salvar(event: FormEvent<HTMLFormElement>) {
@@ -139,33 +159,24 @@ function CadastroUsuario() {
                     senha: formulario.senha.trim() ? formulario.senha : undefined,
                     tipoUsuario: formulario.tipoUsuario,
                     ativo: formulario.ativo,
+                    arquivoImagem,
+                    removerImagem,
                 });
-                if (previewImagem) {
-                    try {
-                        localStorage.setItem(`ourmusic_usuario_img_${id}`, previewImagem);
-                    } catch {
-                        // Ignora armazenamento local
-                    }
-                }
+                const atualizado = await usuarioService.buscar(id);
+                setUsuarioOriginal(atualizado);
+                setArquivoImagem(null);
+                atualizarPreviewRecortada(null);
+                setRemoverImagem(false);
                 setMensagem("Usuário atualizado com sucesso.");
                 setFormulario((atual) => ({ ...atual, senha: "" }));
             } else {
-                const criado = await usuarioService.cadastrar({
+                await usuarioService.cadastrar({
                     nome: formulario.nome.trim(),
                     email: formulario.email.trim(),
                     senha: formulario.senha,
                     tipoUsuario: formulario.tipoUsuario,
+                    arquivoImagem,
                 });
-                if (previewImagem) {
-                    try {
-                        localStorage.setItem(
-                            `ourmusic_usuario_img_${criado.idUsuario}`,
-                            previewImagem,
-                        );
-                    } catch {
-                        // Ignora armazenamento local
-                    }
-                }
                 navigate("/usuarios", { replace: true });
             }
         } catch (error) {
@@ -191,8 +202,10 @@ function CadastroUsuario() {
         }
     }
 
-    const imagemExibida = previewImagem || identificacaoUsuario;
-    const imagemModal = previewImagem || capaPadrao;
+    const imagemExibida = removerImagem
+        ? IMAGEM_PADRAO_USUARIO
+        : previewImagem || obterFotoUsuario(usuarioOriginal?.imagemPerfil);
+    const imagemModal = imagemExibida;
 
     return (
         <div
@@ -260,6 +273,7 @@ function CadastroUsuario() {
                                     <div className="om-cadastro-usuario__preview">
                                         <img
                                             src={imagemExibida}
+                                            onError={aplicarFallbackImagem(IMAGEM_PADRAO_USUARIO)}
                                             alt="Identificação do usuário"
                                         />
                                     </div>
@@ -272,7 +286,11 @@ function CadastroUsuario() {
                                     >
                                         <img src={uploadIcon} alt="" />
                                         <span>
-                                            {emEdicao ? "Imagem de Usuario" : "Imagem do Usuario"}
+                                            {arquivoImagem
+                                                ? arquivoImagem.name
+                                                : emEdicao
+                                                  ? "Imagem de Usuario"
+                                                  : "Imagem do Usuario"}
                                         </span>
                                     </button>
 
@@ -446,6 +464,14 @@ function CadastroUsuario() {
                         enviando={enviando}
                         onClose={() => setConfirmandoDesativacao(false)}
                         onConfirm={() => void confirmarDesativacao()}
+                    />
+                    <ModalRecorteImagem
+                        arquivo={arquivoPendenteRecorte}
+                        formato="circular"
+                        titulo="Confirmar foto do usuário"
+                        subtitulo="Arraste e ajuste o zoom para o recorte circular do avatar."
+                        onCancelar={() => setArquivoPendenteRecorte(null)}
+                        onConfirmar={confirmarRecorteImagem}
                     />
                 </main>
             </div>
