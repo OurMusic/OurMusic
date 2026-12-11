@@ -102,6 +102,56 @@ function descreverErroYouTube(codigo: number): string {
     return "Não foi possível reproduzir este link do YouTube aqui.";
 }
 
+const LIMITE_HISTORICO_REPRODUCAO = 12;
+
+function chaveStorageHistorico(idUsuario?: number | null): string {
+    return `ourmusic:historico:${idUsuario ?? "visitante"}`;
+}
+
+function resumirParaHistorico(musica: MusicaResumo): MusicaResumo {
+    return {
+        idMusica: musica.idMusica,
+        titulo: musica.titulo,
+        artista: musica.artista,
+        dataLancamento: musica.dataLancamento,
+        duracao: musica.duracao,
+        imagemCapa: musica.imagemCapa ?? null,
+        urlMusica: musica.urlMusica ?? null,
+        idUsuario: musica.idUsuario,
+        generos: Array.isArray(musica.generos) ? musica.generos : [],
+    };
+}
+
+function lerHistoricoStorage(chave: string): MusicaResumo[] {
+    try {
+        const bruto = localStorage.getItem(chave);
+        if (!bruto) return [];
+        const lista = JSON.parse(bruto) as unknown;
+        if (!Array.isArray(lista)) return [];
+        return lista
+            .filter(
+                (item): item is MusicaResumo =>
+                    Boolean(item) &&
+                    typeof item === "object" &&
+                    typeof (item as MusicaResumo).idMusica === "number" &&
+                    typeof (item as MusicaResumo).titulo === "string",
+            )
+            .slice(0, LIMITE_HISTORICO_REPRODUCAO);
+    } catch {
+        return [];
+    }
+}
+
+function deduplicarFila(lista: MusicaResumo[]): MusicaResumo[] {
+    const mapa = new Map<number, MusicaResumo>();
+    lista.forEach((m) => {
+        if (!mapa.has(m.idMusica)) {
+            mapa.set(m.idMusica, m);
+        }
+    });
+    return Array.from(mapa.values());
+}
+
 function mesclarFila(atual: MusicaResumo[], extras?: MusicaResumo[]): MusicaResumo[] {
     if (!extras || extras.length === 0) return atual;
     const mapa = new Map<number, MusicaResumo>();
@@ -111,10 +161,22 @@ function mesclarFila(atual: MusicaResumo[], extras?: MusicaResumo[]): MusicaResu
 }
 
 export function PlayerProvider({ children }: PropsWithChildren) {
-    const { autenticado } = useAuth();
+    const { autenticado, usuario } = useAuth();
+    const chaveHistorico = chaveStorageHistorico(usuario?.idUsuario);
 
     const [musicaAtual, setMusicaAtual] = useState<MusicaResumo | null>(null);
     const [fila, setFila] = useState<MusicaResumo[]>([]);
+    const [historicoEstado, setHistoricoEstado] = useState<{
+        chave: string;
+        itens: MusicaResumo[];
+    }>(() => ({
+        chave: chaveHistorico,
+        itens: lerHistoricoStorage(chaveHistorico),
+    }));
+    const historicoReproducao =
+        historicoEstado.chave === chaveHistorico
+            ? historicoEstado.itens
+            : lerHistoricoStorage(chaveHistorico);
     const [tocando, setTocando] = useState(false);
     const [carregandoAudio, setCarregandoAudio] = useState(false);
     const [tempoAtual, setTempoAtual] = useState(0);
@@ -135,10 +197,12 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     const pendenteRef = useRef<{ videoId: string; autoPlay: boolean } | null>(null);
     const musicaAtualRef = useRef<MusicaResumo | null>(null);
     const filaRef = useRef<MusicaResumo[]>([]);
+    const filaExclusivaRef = useRef(false);
     const repetirRef = useRef<ModoRepeticao>("todas");
     const aleatorioRef = useRef(false);
     const volumeRef = useRef(80);
     const mudoRef = useRef(false);
+    const autenticadoAnteriorRef = useRef(autenticado);
     const aoTerminarFaixaRef = useRef<() => void>(() => {});
 
     useEffect(() => {
@@ -166,6 +230,9 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     }, [mudo]);
 
     const garantirFilaCompleta = useCallback(async (listaInicial?: MusicaResumo[]) => {
+        if (filaExclusivaRef.current) {
+            return filaRef.current;
+        }
         let base = mesclarFila(filaRef.current, listaInicial);
         if (base.length <= 1) {
             try {
@@ -206,6 +273,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
 
     const pararPlayer = useCallback(() => {
         pendenteRef.current = null;
+        filaExclusivaRef.current = false;
         if (playerRef.current && playerProntoRef.current) {
             try {
                 playerRef.current.stopVideo();
@@ -221,17 +289,18 @@ export function PlayerProvider({ children }: PropsWithChildren) {
         setMusicaAtual(null);
     }, []);
 
-    // Limpa reprodução ao deslogar
+    // Limpa reprodução apenas quando um usuário logado encerra a sessão (transição true -> false)
     useEffect(() => {
-        if (!autenticado) {
+        const deslogou = autenticadoAnteriorRef.current && !autenticado;
+        autenticadoAnteriorRef.current = autenticado;
+        if (deslogou) {
             const timeout = window.setTimeout(() => pararPlayer(), 0);
             return () => window.clearTimeout(timeout);
         }
     }, [autenticado, pararPlayer]);
 
-    // Inicializa YouTube IFrame API uma única vez enquanto autenticado
+    // Inicializa YouTube IFrame API uma única vez (disponível para usuários logados e deslogados)
     useEffect(() => {
-        if (!autenticado) return;
         let desmontado = false;
 
         void carregarScriptYouTube()
@@ -314,7 +383,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
                 playerProntoRef.current = false;
             }
         };
-    }, [autenticado]);
+    }, []);
 
     // Atualiza tempo atual em tempo real enquanto estiver tocando
     useEffect(() => {
@@ -339,13 +408,51 @@ export function PlayerProvider({ children }: PropsWithChildren) {
         return () => window.clearInterval(interval);
     }, [tocando]);
 
+    const registrarNoHistorico = useCallback(
+        (musica: MusicaResumo) => {
+            const resumo = resumirParaHistorico(musica);
+            setHistoricoEstado((estadoAtual) => {
+                const base =
+                    estadoAtual.chave === chaveHistorico
+                        ? estadoAtual.itens
+                        : lerHistoricoStorage(chaveHistorico);
+                const atualizado = [
+                    resumo,
+                    ...base.filter((item) => item.idMusica !== resumo.idMusica),
+                ].slice(0, LIMITE_HISTORICO_REPRODUCAO);
+                try {
+                    localStorage.setItem(chaveHistorico, JSON.stringify(atualizado));
+                } catch {
+                    // Ignora indisponibilidade de storage
+                }
+                return { chave: chaveHistorico, itens: atualizado };
+            });
+        },
+        [chaveHistorico],
+    );
+
     const tocarMusica = useCallback(
         (musica: MusicaResumo, listaFila?: MusicaResumo[]) => {
             setMusicaAtual(musica);
-            setFila((atual) => mesclarFila(atual, [musica, ...(listaFila || [])]));
+            if (listaFila && listaFila.length > 0) {
+                const contemAlvo = listaFila.some((m) => m.idMusica === musica.idMusica);
+                const novaFila = deduplicarFila(
+                    contemAlvo ? listaFila : [musica, ...listaFila],
+                );
+                filaExclusivaRef.current = true;
+                filaRef.current = novaFila;
+                setFila(novaFila);
+            } else {
+                setFila((atual) => {
+                    const mesclada = mesclarFila(atual, [musica]);
+                    filaRef.current = mesclada;
+                    return mesclada;
+                });
+            }
             setTempoAtual(0);
             setDuracaoTotal(musica.duracao || 0);
             setErroPlayer("");
+            registrarNoHistorico(musica);
 
             const videoId = extrairYouTubeId(musica.urlMusica);
             if (!videoId) {
@@ -366,15 +473,23 @@ export function PlayerProvider({ children }: PropsWithChildren) {
 
             setCarregandoAudio(true);
             despacharVideoParaYouTube(videoId, true);
-            void garantirFilaCompleta([musica, ...(listaFila || [])]);
+            if (!listaFila || listaFila.length === 0) {
+                void garantirFilaCompleta([musica]);
+            }
         },
-        [despacharVideoParaYouTube, garantirFilaCompleta],
+        [despacharVideoParaYouTube, garantirFilaCompleta, registrarNoHistorico],
     );
 
     const carregarMusicaSemTocar = useCallback(
         (musica: MusicaResumo, listaFila?: MusicaResumo[]) => {
-            setFila((atual) => mesclarFila(atual, [musica, ...(listaFila || [])]));
             if (musicaAtualRef.current) return;
+
+            const novaFila =
+                listaFila && listaFila.length > 0
+                    ? deduplicarFila([musica, ...listaFila])
+                    : deduplicarFila([musica]);
+            filaRef.current = novaFila;
+            setFila(novaFila);
 
             setMusicaAtual(musica);
             setTempoAtual(0);
@@ -402,6 +517,16 @@ export function PlayerProvider({ children }: PropsWithChildren) {
                 return;
             }
 
+            if (listaFila && listaFila.length > 0) {
+                const contemAlvo = listaFila.some((m) => m.idMusica === alvo.idMusica);
+                const novaFila = deduplicarFila(
+                    contemAlvo ? listaFila : [alvo, ...listaFila],
+                );
+                filaExclusivaRef.current = true;
+                filaRef.current = novaFila;
+                setFila(novaFila);
+            }
+
             const videoId = extrairYouTubeId(alvo.urlMusica);
             if (!videoId) {
                 setErroPlayer(
@@ -425,12 +550,13 @@ export function PlayerProvider({ children }: PropsWithChildren) {
                 if (estado === -1) {
                     tocarMusica(alvo, listaFila);
                 } else {
+                    registrarNoHistorico(alvo);
                     p.playVideo();
                     setTocando(true);
                 }
             }
         },
-        [tocando, tocarMusica],
+        [tocando, tocarMusica, registrarNoHistorico],
     );
 
     const buscarTempo = useCallback((segundos: number) => {
@@ -581,8 +707,19 @@ export function PlayerProvider({ children }: PropsWithChildren) {
         }, 1800);
     }, []);
 
-    const definirFila = useCallback((lista: MusicaResumo[]) => {
-        setFila((atual) => mesclarFila(atual, lista));
+    const definirFila = useCallback((lista: MusicaResumo[], substituir = false) => {
+        if (substituir) {
+            const limpa = deduplicarFila(lista);
+            filaExclusivaRef.current = true;
+            filaRef.current = limpa;
+            setFila(limpa);
+            return;
+        }
+        if (filaRef.current.length === 0 && lista.length > 0) {
+            const limpa = deduplicarFila(lista);
+            filaRef.current = limpa;
+            setFila(limpa);
+        }
     }, []);
 
     const temLinkPlayavel = Boolean(extrairYouTubeId(musicaAtual?.urlMusica));
@@ -592,6 +729,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
             value={{
                 musicaAtual,
                 fila,
+                historicoReproducao,
                 tocando,
                 carregandoAudio,
                 tempoAtual,
@@ -622,31 +760,29 @@ export function PlayerProvider({ children }: PropsWithChildren) {
         >
             {children}
 
-            {autenticado ? (
-                <div
-                    className={`om-yt-pip ${videoVisivel && musicaAtual ? "om-yt-pip--aberta" : "om-yt-pip--oculta"}`}
-                    aria-hidden={!videoVisivel}
-                >
-                    {videoVisivel && musicaAtual ? (
-                        <div className="om-yt-pip__cabecalho">
-                            <span className="om-yt-pip__titulo">
-                                {musicaAtual.titulo} · {musicaAtual.artista}
-                            </span>
-                            <button
-                                type="button"
-                                className="om-yt-pip__fechar"
-                                onClick={() => setVideoVisivel(false)}
-                                aria-label="Minimizar vídeo"
-                            >
-                                <img src={xIcon} alt="" />
-                            </button>
-                        </div>
-                    ) : null}
-                    <div className="om-yt-pip__palco">
-                        <div ref={containerYtRef} className="om-yt-pip__iframe" />
+            <div
+                className={`om-yt-pip ${videoVisivel && musicaAtual ? "om-yt-pip--aberta" : "om-yt-pip--oculta"}`}
+                aria-hidden={!videoVisivel}
+            >
+                {videoVisivel && musicaAtual ? (
+                    <div className="om-yt-pip__cabecalho">
+                        <span className="om-yt-pip__titulo">
+                            {musicaAtual.titulo} · {musicaAtual.artista}
+                        </span>
+                        <button
+                            type="button"
+                            className="om-yt-pip__fechar"
+                            onClick={() => setVideoVisivel(false)}
+                            aria-label="Minimizar vídeo"
+                        >
+                            <img src={xIcon} alt="" />
+                        </button>
                     </div>
+                ) : null}
+                <div className="om-yt-pip__palco">
+                    <div ref={containerYtRef} className="om-yt-pip__iframe" />
                 </div>
-            ) : null}
+            </div>
         </PlayerContext.Provider>
     );
 }

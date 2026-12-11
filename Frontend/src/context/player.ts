@@ -6,6 +6,7 @@ export type ModoRepeticao = "off" | "todas" | "uma";
 export interface PlayerContextData {
     musicaAtual: MusicaResumo | null;
     fila: MusicaResumo[];
+    historicoReproducao: MusicaResumo[];
     tocando: boolean;
     carregandoAudio: boolean;
     tempoAtual: number;
@@ -30,7 +31,7 @@ export interface PlayerContextData {
     proximaMusica: () => Promise<MusicaResumo | null>;
     anteriorMusica: () => Promise<MusicaResumo | null>;
     adicionarAFila: (musica: MusicaResumo) => void;
-    definirFila: (lista: MusicaResumo[]) => void;
+    definirFila: (lista: MusicaResumo[], substituir?: boolean) => void;
     pararPlayer: () => void;
 }
 

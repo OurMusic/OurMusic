@@ -1,6 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/auth";
+import { Link, useLocation } from "react-router-dom";
 import { usePlayer } from "../../context/player";
 import { formatarDuracao, obterCapaMusica } from "../../utils/formatters";
 import barAdicionar from "../../assets/icons/player/bar-adicionar.svg";
@@ -10,15 +9,13 @@ import barPlay from "../../assets/icons/player/bar-play.svg";
 import barPausar from "../../assets/icons/player/bar-pausar.svg";
 import barProxima from "../../assets/icons/player/bar-proxima.svg";
 import barRepetir from "../../assets/icons/player/bar-repetir.svg";
-import barLetra from "../../assets/icons/player/bar-letra.svg";
 import barFila from "../../assets/icons/player/bar-fila.svg";
 import barVolume from "../../assets/icons/player/bar-volume.svg";
 import barTelaCheia from "../../assets/icons/player/bar-tela-cheia.svg";
 import "./BarraDeReproducao.css";
 
 function BarraDeReproducao() {
-    const navigate = useNavigate();
-    const { autenticado } = useAuth();
+    const location = useLocation();
     const {
         musicaAtual,
         fila,
@@ -47,7 +44,8 @@ function BarraDeReproducao() {
 
     const [filaAberta, setFilaAberta] = useState(false);
 
-    const visivel = autenticado && Boolean(musicaAtual);
+    const emTelaLogin = location.pathname === "/login";
+    const visivel = !emTelaLogin && Boolean(musicaAtual);
 
     useEffect(() => {
         document.body.classList.toggle("om-com-player", visivel);
@@ -61,10 +59,6 @@ function BarraDeReproducao() {
     const pctProgresso = Math.min(100, Math.max(0, (tempoAtual / maxDuracao) * 100));
     const volumeEfetivo = mudo ? 0 : volume;
     const recemAdicionada = adicionadaRecentementeId === musicaAtual.idMusica;
-
-    function abrirLetra() {
-        navigate(`/musicas/${musicaAtual!.idMusica}#letra`);
-    }
 
     return (
         <aside
@@ -254,17 +248,6 @@ function BarraDeReproducao() {
             </div>
 
             <div className="om-player-bar__opcoes" data-node-id="52:221">
-                <button
-                    type="button"
-                    className="om-player-bar__icon-btn"
-                    onClick={abrirLetra}
-                    aria-label="Ir para a letra da música"
-                    title="Ver letra da música"
-                    data-node-id="52:222"
-                >
-                    <img src={barLetra} alt="" />
-                </button>
-
                 <button
                     type="button"
                     className={`om-player-bar__icon-btn ${filaAberta ? "om-player-bar__icon-btn--ativa" : ""}`}
