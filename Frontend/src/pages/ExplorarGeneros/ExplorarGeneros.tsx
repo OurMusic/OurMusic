@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../../components/appLayout/AppLayout";
-import { useAuth } from "../../context/auth";
 import { generoService, musicaService } from "../../services/ourMusicService";
-import { ApiError, getApiErrorMessage } from "../../services/api";
+import { getApiErrorMessage } from "../../services/api";
 import type { Genero, MusicaResumo } from "../../types/api";
-import { GENEROS_DEMO, MUSICAS_DEMO } from "../../utils/demoCatalog";
 import { obterCapaMusica } from "../../utils/formatters";
 import { obterTemaGenero } from "../../utils/genrePalette";
 import searchIcon from "../../assets/icons/search.svg";
@@ -21,8 +19,6 @@ function lerImagemLocalGenero(idGenero: number): string | null {
 }
 
 function ExplorarGeneros() {
-    const { autenticado } = useAuth();
-
     const [generos, setGeneros] = useState<Genero[]>([]);
     const [musicas, setMusicas] = useState<MusicaResumo[]>([]);
     const [busca, setBusca] = useState("");
@@ -40,16 +36,11 @@ function ExplorarGeneros() {
             setGeneros(listaGeneros);
             setMusicas(respostaMusicas.items);
         } catch (error) {
-            if (!autenticado && error instanceof ApiError && error.status === 401) {
-                setGeneros(GENEROS_DEMO);
-                setMusicas(MUSICAS_DEMO);
-            } else {
-                setErro(getApiErrorMessage(error));
-            }
+            setErro(getApiErrorMessage(error));
         } finally {
             setCarregando(false);
         }
-    }, [autenticado]);
+    }, []);
 
     useEffect(() => {
         const timeout = window.setTimeout(() => void carregar(), 0);
@@ -167,6 +158,7 @@ function ExplorarGeneros() {
                     {generosFiltrados.map((genero, idx) => {
                         const tema = obterTemaGenero(genero.nome, genero.idGenero + idx);
                         const capa =
+                            genero.imagemCapa?.trim() ||
                             lerImagemLocalGenero(genero.idGenero) ||
                             capaPorGenero[genero.idGenero] ||
                             obterCapaMusica(null, genero.idGenero + idx);

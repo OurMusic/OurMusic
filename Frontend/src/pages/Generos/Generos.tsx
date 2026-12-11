@@ -4,18 +4,19 @@ import Sidebar from "../../components/sidebar/Sidebar";
 import Header from "../../components/header/Header";
 import AdminSubnav from "../../components/adminSubnav/AdminSubnav";
 import Botao from "../../components/botao/Botao";
+import ModalConfirmacao from "../../components/modalConfirmacao/ModalConfirmacao";
 import { perfilEhAdministrador, useAuth } from "../../context/auth";
 import { generoService, musicaService } from "../../services/ourMusicService";
-import { ApiError, getApiErrorMessage } from "../../services/api";
+import { getApiErrorMessage } from "../../services/api";
 import type { Genero, MusicaResumo } from "../../types/api";
-import { GENEROS_DEMO, MUSICAS_DEMO } from "../../utils/demoCatalog";
 import { obterCapaMusica } from "../../utils/formatters";
 import plusIcon from "../../assets/icons/plus.svg";
 import discStat from "../../assets/icons/disc-stat.svg";
 import globeStat from "../../assets/icons/globe-stat.svg";
-import filePenStat from "../../assets/icons/file-pen-stat.svg";
 import searchIcon from "../../assets/icons/search.svg";
+import eyeIcon from "../../assets/icons/eye.svg";
 import pencilIcon from "../../assets/icons/pencil.svg";
+import trashIcon from "../../assets/icons/trash-2.svg";
 import "./Generos.css";
 
 function Generos() {
@@ -26,6 +27,9 @@ function Generos() {
     const [musicas, setMusicas] = useState<MusicaResumo[]>([]);
     const [busca, setBusca] = useState("");
     const [selecionadosIds, setSelecionadosIds] = useState<number[]>([]);
+    const [generoParaExcluir, setGeneroParaExcluir] = useState<Genero | null>(null);
+    const [excluindo, setExcluindo] = useState(false);
+    const [mensagem, setMensagem] = useState("");
     const [pagina, setPagina] = useState(1);
     const tamanhoPagina = 6;
     const [carregando, setCarregando] = useState(true);
@@ -44,18 +48,13 @@ function Generos() {
             setGeneros(listaGeneros);
             setMusicas(respostaMusicas.items);
         } catch (error) {
-            if (!autenticado && error instanceof ApiError && error.status === 401) {
-                setGeneros(GENEROS_DEMO);
-                setMusicas(MUSICAS_DEMO);
-            } else {
-                setErro(getApiErrorMessage(error));
-            }
+            setErro(getApiErrorMessage(error));
         } finally {
             setCarregando(false);
             setListaFadeOut(false);
             setCicloLista((c) => c + 1);
         }
-    }, [autenticado]);
+    }, []);
 
     useEffect(() => {
         const timeout = window.setTimeout(() => void carregar(), 0);
@@ -87,6 +86,33 @@ function Generos() {
             setSelecionadosIds((atuais) => atuais.filter((id) => !idsPagina.includes(id)));
         } else {
             setSelecionadosIds((atuais) => Array.from(new Set([...atuais, ...idsPagina])));
+        }
+    }
+
+    async function confirmarExclusao() {
+        if (!generoParaExcluir) return;
+        setExcluindo(true);
+        setErro("");
+        setMensagem("");
+        try {
+            await generoService.excluir(generoParaExcluir.idGenero);
+            try {
+                localStorage.removeItem(`ourmusic_genero_img_${generoParaExcluir.idGenero}`);
+                localStorage.removeItem(`ourmusic_genero_desc_${generoParaExcluir.idGenero}`);
+            } catch {
+                // Ignora limpeza local
+            }
+            setSelecionadosIds((atuais) =>
+                atuais.filter((id) => id !== generoParaExcluir.idGenero),
+            );
+            setGeneroParaExcluir(null);
+            setMensagem("Gênero excluído com sucesso.");
+            await carregar();
+        } catch (error) {
+            setErro(getApiErrorMessage(error));
+            setGeneroParaExcluir(null);
+        } finally {
+            setExcluindo(false);
         }
     }
 
@@ -190,27 +216,20 @@ function Generos() {
                                         {totalMusicasVinculadas}
                                     </span>
                                     <span className="om-generos__kpi-rotulo">
-                                        Musicas Vinculadas a um Genero
+                                        Músicas vinculadas a um gênero
                                     </span>
                                 </div>
                                 <span className="om-generos__kpi-icone">
                                     <img src={globeStat} alt="" />
                                 </span>
                             </div>
-
-                            <div
-                                className="om-generos__kpi-card om-hover-lift"
-                                data-node-id="13:71"
-                            >
-                                <div className="om-generos__kpi-info">
-                                    <span className="om-generos__kpi-valor">100%</span>
-                                    <span className="om-generos__kpi-rotulo">Nomes únicos</span>
-                                </div>
-                                <span className="om-generos__kpi-icone">
-                                    <img src={filePenStat} alt="" />
-                                </span>
-                            </div>
                         </section>
+                    ) : null}
+
+                    {mensagem ? (
+                        <p className="om-alert om-alert-success" role="status">
+                            {mensagem}
+                        </p>
                     ) : null}
 
                     {erro ? (
@@ -276,17 +295,12 @@ function Generos() {
                                         ? "GÊNERO MUSICAL (TABELA GENERO)"
                                         : "GÊNERO MUSICAL"}
                                 </span>
-                                <span className="om-generos__col-id">ID GENERO</span>
+                                <span className="om-generos__col-id">ID GÊNERO</span>
                                 <span className="om-generos__col-musicas">
                                     MÚSICAS VINCULADAS
                                 </span>
                                 {administrador ? (
-                                    <>
-                                        <span className="om-generos__col-unicidade">
-                                            UNICIDADE
-                                        </span>
-                                        <span className="om-generos__col-acoes">AÇÕES</span>
-                                    </>
+                                    <span className="om-generos__col-acoes">AÇÕES</span>
                                 ) : null}
                             </div>
 
@@ -348,6 +362,7 @@ function Generos() {
                                                     <div className="om-generos__capa">
                                                         <img
                                                             src={
+                                                                genero.imagemCapa?.trim() ||
                                                                 imagemSalva ||
                                                                 obterCapaMusica(null, idx)
                                                             }
@@ -379,26 +394,35 @@ function Generos() {
                                                 </span>
 
                                                 {administrador ? (
-                                                    <>
-                                                        <span className="om-generos__cel-unicidade">
-                                                            Nome único validado
-                                                        </span>
-
-                                                        <div className="om-generos__acoes">
-                                                            <button
-                                                                type="button"
-                                                                className="om-generos__acao-btn"
-                                                                aria-label={`Editar ${genero.nome}`}
-                                                                onClick={() =>
-                                                                    navigate(
-                                                                        `/admin/generos/editar/${genero.idGenero}`,
-                                                                    )
-                                                                }
-                                                            >
-                                                                <img src={pencilIcon} alt="" />
-                                                            </button>
-                                                        </div>
-                                                    </>
+                                                    <div className="om-generos__acoes">
+                                                        <Link
+                                                            to={urlCatalogoGenero}
+                                                            className="om-generos__acao-btn"
+                                                            aria-label={`Visualizar ${genero.nome}`}
+                                                            title={`Visualizar ${genero.nome}`}
+                                                        >
+                                                            <img src={eyeIcon} alt="" />
+                                                        </Link>
+                                                        <Link
+                                                            to={`/admin/generos/editar/${genero.idGenero}`}
+                                                            className="om-generos__acao-btn"
+                                                            aria-label={`Editar ${genero.nome}`}
+                                                            title={`Editar ${genero.nome}`}
+                                                        >
+                                                            <img src={pencilIcon} alt="" />
+                                                        </Link>
+                                                        <button
+                                                            type="button"
+                                                            className="om-generos__acao-btn"
+                                                            aria-label={`Excluir ${genero.nome}`}
+                                                            title={`Excluir ${genero.nome}`}
+                                                            onClick={() =>
+                                                                setGeneroParaExcluir(genero)
+                                                            }
+                                                        >
+                                                            <img src={trashIcon} alt="" />
+                                                        </button>
+                                                    </div>
                                                 ) : null}
                                             </div>
                                         );
@@ -445,6 +469,43 @@ function Generos() {
                             </div>
                         </div>
                     </section>
+
+                    <ModalConfirmacao
+                        show={Boolean(generoParaExcluir)}
+                        titulo="Excluir este gênero?"
+                        mensagem="Esta ação é permanente e removerá o gênero do catálogo (gêneros com músicas vinculadas não podem ser excluídos)."
+                        itemTitulo={generoParaExcluir?.nome}
+                        itemSubtitulo={
+                            generoParaExcluir
+                                ? `ID #${String(generoParaExcluir.idGenero).padStart(2, "0")} · ${contagemPorGenero[generoParaExcluir.idGenero] ?? 0} ${(contagemPorGenero[generoParaExcluir.idGenero] ?? 0) === 1 ? "música vinculada" : "músicas vinculadas"}`
+                                : ""
+                        }
+                        itemImagem={
+                            generoParaExcluir
+                                ? (() => {
+                                      try {
+                                          return (
+                                              localStorage.getItem(
+                                                  `ourmusic_genero_img_${generoParaExcluir.idGenero}`,
+                                              ) ||
+                                              obterCapaMusica(null, generoParaExcluir.idGenero)
+                                          );
+                                      } catch {
+                                          return obterCapaMusica(
+                                              null,
+                                              generoParaExcluir.idGenero,
+                                          );
+                                      }
+                                  })()
+                                : null
+                        }
+                        avisoPermanente="Esta ação é permanente e não pode ser desfeita."
+                        textoConfirmar={excluindo ? "Excluindo..." : "Sim, excluir gênero"}
+                        textoCancelar="Cancelar"
+                        enviando={excluindo}
+                        onClose={() => setGeneroParaExcluir(null)}
+                        onConfirm={() => void confirmarExclusao()}
+                    />
                 </main>
             </div>
         </div>

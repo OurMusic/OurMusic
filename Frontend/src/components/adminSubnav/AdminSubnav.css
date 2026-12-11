@@ -12,16 +12,23 @@
 
 .om-admin-subnav__item {
   height: 36px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-radius: 7px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   font-size: 13px;
   font-weight: 500;
+  line-height: 1;
   color: #a2ada3;
   text-decoration: none;
   transition: background-color 140ms ease, color 140ms ease;
+}
+
+.om-admin-subnav__item img {
+  display: block;
+  flex-shrink: 0;
 }
 
 .om-admin-subnav__item:hover {

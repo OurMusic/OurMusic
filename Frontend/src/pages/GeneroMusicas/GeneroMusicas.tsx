@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import AppLayout from "../../components/appLayout/AppLayout";
 import CardMusica from "../../components/cardMusica/CardMusica";
 import Botao from "../../components/botao/Botao";
-import { useAuth } from "../../context/auth";
 import { usePlayer } from "../../context/player";
 import { generoService, musicaService } from "../../services/ourMusicService";
-import { ApiError, getApiErrorMessage } from "../../services/api";
+import { getApiErrorMessage } from "../../services/api";
 import type { Genero, MusicaResumo } from "../../types/api";
-import { GENEROS_DEMO, MUSICAS_DEMO } from "../../utils/demoCatalog";
 import {
     formatarDuracao,
     obterAnoLancamento,
@@ -35,16 +33,14 @@ function lerMetadadoLocalGenero(chave: string): string | null {
 function GeneroMusicas() {
     const { id = "" } = useParams();
     const navigate = useNavigate();
-    const location = useLocation();
-    const { autenticado } = useAuth();
-    const { musicaAtual, tocando, tocarMusica, alternarPlayPause, definirFila } =
-        usePlayer();
+    const { musicaAtual, tocando, tocarMusica, alternarPlayPause } = usePlayer();
 
     const idGeneroNum = Number(id);
     const idValido = Number.isInteger(idGeneroNum) && idGeneroNum > 0;
 
     const [genero, setGenero] = useState<Genero | null>(null);
     const [musicas, setMusicas] = useState<MusicaResumo[]>([]);
+    const [todasMusicasGenero, setTodasMusicasGenero] = useState<MusicaResumo[]>([]);
     const [total, setTotal] = useState(0);
     const [pagina, setPagina] = useState(1);
     const tamanhoPagina = 15;
@@ -56,6 +52,7 @@ function GeneroMusicas() {
     useEffect(() => {
         setPagina(1);
         setBusca("");
+        setTodasMusicasGenero([]);
     }, [id]);
 
     const carregarGenero = useCallback(async () => {
@@ -72,26 +69,17 @@ function GeneroMusicas() {
             const dadosGenero = await generoService.buscar(idGeneroNum);
             setGenero(dadosGenero);
         } catch (error) {
-            if (!autenticado && error instanceof ApiError && error.status === 401) {
-                const demo =
-                    GENEROS_DEMO.find((g) => g.idGenero === idGeneroNum) ?? null;
-                if (demo) {
-                    setGenero(demo);
-                } else {
-                    setErro("Gênero não encontrado.");
-                }
-            } else {
-                setGenero(null);
-                setErro(getApiErrorMessage(error));
-            }
+            setGenero(null);
+            setErro(getApiErrorMessage(error));
         } finally {
             setCarregandoGenero(false);
         }
-    }, [idGeneroNum, idValido, autenticado]);
+    }, [idGeneroNum, idValido]);
 
     const carregarMusicas = useCallback(async () => {
         if (!idValido) {
             setMusicas([]);
+            setTodasMusicasGenero([]);
             setTotal(0);
             setCarregandoMusicas(false);
             return;
@@ -99,42 +87,28 @@ function GeneroMusicas() {
 
         setCarregandoMusicas(true);
         try {
-            const resposta = await musicaService.listar({
-                pagina,
-                tamanhoPagina,
-                busca,
-                idGenero: idGeneroNum,
-            });
-            setMusicas(resposta.items);
-            setTotal(resposta.total);
-            if (resposta.items.length > 0) {
-                definirFila(resposta.items);
-            }
+            const [respostaPagina, respostaCompletaGenero] = await Promise.all([
+                musicaService.listar({
+                    pagina,
+                    tamanhoPagina,
+                    busca,
+                    idGenero: idGeneroNum,
+                }),
+                musicaService.listar({
+                    pagina: 1,
+                    tamanhoPagina: 100,
+                    idGenero: idGeneroNum,
+                }),
+            ]);
+            setMusicas(respostaPagina.items);
+            setTotal(respostaPagina.total);
+            setTodasMusicasGenero(respostaCompletaGenero.items);
         } catch (error) {
-            if (!autenticado && error instanceof ApiError && error.status === 401) {
-                const termo = busca.trim().toLowerCase();
-                const filtradas = MUSICAS_DEMO.filter((m) => {
-                    const pertenceAoGenero = m.generos.some(
-                        (g) => g.idGenero === idGeneroNum,
-                    );
-                    const bateBusca =
-                        !termo ||
-                        m.titulo.toLowerCase().includes(termo) ||
-                        m.artista.toLowerCase().includes(termo);
-                    return pertenceAoGenero && bateBusca;
-                });
-                setMusicas(filtradas);
-                setTotal(filtradas.length);
-                if (filtradas.length > 0) {
-                    definirFila(filtradas);
-                }
-            } else {
-                setErro((atual) => atual || getApiErrorMessage(error));
-            }
+            setErro((atual) => atual || getApiErrorMessage(error));
         } finally {
             setCarregandoMusicas(false);
         }
-    }, [idGeneroNum, idValido, pagina, tamanhoPagina, busca, definirFila, autenticado]);
+    }, [idGeneroNum, idValido, pagina, tamanhoPagina, busca]);
 
     useEffect(() => {
         const timeout = window.setTimeout(() => void carregarGenero(), 0);
@@ -146,27 +120,23 @@ function GeneroMusicas() {
         return () => window.clearTimeout(timeout);
     }, [carregarMusicas]);
 
+    const filaExclusivaGenero =
+        todasMusicasGenero.length > 0 ? todasMusicasGenero : musicas;
+
     function acionarReproducaoFaixa(musica: MusicaResumo) {
-        if (!autenticado) {
-            navigate("/login", { state: { from: location.pathname } });
-            return;
-        }
-        alternarPlayPause(musica, musicas);
+        const filaContexto = busca.trim() ? musicas : filaExclusivaGenero;
+        alternarPlayPause(musica, filaContexto);
     }
 
     function acionarReproducaoGenero() {
-        if (musicas.length === 0) return;
-        if (!autenticado) {
-            navigate("/login", { state: { from: location.pathname } });
-            return;
-        }
-        const faixaDoGeneroAtiva = musicas.some(
+        if (filaExclusivaGenero.length === 0) return;
+        const faixaAtivaNoGenero = filaExclusivaGenero.find(
             (m) => m.idMusica === musicaAtual?.idMusica,
         );
-        if (faixaDoGeneroAtiva) {
-            alternarPlayPause();
+        if (faixaAtivaNoGenero) {
+            alternarPlayPause(faixaAtivaNoGenero, filaExclusivaGenero);
         } else {
-            tocarMusica(musicas[0], musicas);
+            tocarMusica(filaExclusivaGenero[0], filaExclusivaGenero);
         }
     }
 
@@ -177,6 +147,7 @@ function GeneroMusicas() {
         ? lerMetadadoLocalGenero(`ourmusic_genero_desc_${idGeneroNum}`)
         : null;
     const capaHero =
+        genero?.imagemCapa?.trim() ||
         (idValido
             ? lerMetadadoLocalGenero(`ourmusic_genero_img_${idGeneroNum}`)
             : null) ||
@@ -184,7 +155,7 @@ function GeneroMusicas() {
         obterCapaMusica(null, idGeneroNum || 0);
 
     const tocandoEsteGenero =
-        tocando && musicas.some((m) => m.idMusica === musicaAtual?.idMusica);
+        tocando && filaExclusivaGenero.some((m) => m.idMusica === musicaAtual?.idMusica);
 
     const totalPaginas = Math.max(1, Math.ceil(total / tamanhoPagina));
     const inicioItem = total === 0 ? 0 : (pagina - 1) * tamanhoPagina + 1;
@@ -197,8 +168,8 @@ function GeneroMusicas() {
             buscaValor={busca}
             buscaPlaceholder={
                 genero
-                    ? `Buscar músicas em ${genero.nome}...`
-                    : "Buscar músicas neste gênero..."
+                    ? `Buscar músicas ou artistas em ${genero.nome}...`
+                    : "Buscar músicas ou artistas neste gênero..."
             }
             onBuscaChange={(valor) => {
                 setBusca(valor);
@@ -291,8 +262,8 @@ function GeneroMusicas() {
                                     setBusca(e.target.value);
                                     setPagina(1);
                                 }}
-                                placeholder={`Buscar músicas em ${nomeGenero}...`}
-                                aria-label={`Buscar músicas em ${nomeGenero}`}
+                                placeholder={`Buscar músicas ou artistas em ${nomeGenero}...`}
+                                aria-label={`Buscar músicas ou artistas em ${nomeGenero}`}
                             />
                         </div>
                     </div>

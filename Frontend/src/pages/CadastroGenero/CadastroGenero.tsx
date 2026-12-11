@@ -11,8 +11,10 @@ import Sidebar from "../../components/sidebar/Sidebar";
 import Header from "../../components/header/Header";
 import Campo from "../../components/campo/Campo";
 import Botao from "../../components/botao/Botao";
+import ModalRecorteImagem from "../../components/modalRecorteImagem/ModalRecorteImagem";
 import { generoService } from "../../services/ourMusicService";
 import { getApiErrorMessage } from "../../services/api";
+import type { Genero } from "../../types/api";
 import { obterCapaMusica } from "../../utils/formatters";
 import arrowLeft from "../../assets/icons/arrow-left.svg";
 import uploadIcon from "../../assets/icons/upload.svg";
@@ -24,13 +26,33 @@ function CadastroGenero() {
     const navigate = useNavigate();
     const emEdicao = Boolean(id);
     const arquivoInputRef = useRef<HTMLInputElement>(null);
+    const previewRecorteRef = useRef<string | null>(null);
 
     const [nome, setNome] = useState("");
     const [descricao, setDescricao] = useState("");
+    const [generoOriginal, setGeneroOriginal] = useState<Genero | null>(null);
+    const [arquivoPendenteRecorte, setArquivoPendenteRecorte] = useState<File | null>(null);
+    const [arquivoImagem, setArquivoImagem] = useState<File | null>(null);
     const [previewImagem, setPreviewImagem] = useState<string | null>(null);
     const [carregando, setCarregando] = useState(Boolean(id));
     const [enviando, setEnviando] = useState(false);
     const [erro, setErro] = useState("");
+
+    function atualizarPreviewRecortada(novaUrl: string | null) {
+        if (previewRecorteRef.current && previewRecorteRef.current !== novaUrl) {
+            URL.revokeObjectURL(previewRecorteRef.current);
+        }
+        previewRecorteRef.current = novaUrl;
+        setPreviewImagem(novaUrl);
+    }
+
+    useEffect(() => {
+        return () => {
+            if (previewRecorteRef.current) {
+                URL.revokeObjectURL(previewRecorteRef.current);
+            }
+        };
+    }, []);
 
     const carregar = useCallback(async () => {
         if (!id) return;
@@ -38,16 +60,13 @@ function CadastroGenero() {
         setErro("");
         try {
             const genero = await generoService.buscar(id);
+            setGeneroOriginal(genero);
             setNome(genero.nome);
             try {
                 const descSalva = localStorage.getItem(
                     `ourmusic_genero_desc_${genero.idGenero}`,
                 );
-                const imgSalva = localStorage.getItem(
-                    `ourmusic_genero_img_${genero.idGenero}`,
-                );
                 if (descSalva) setDescricao(descSalva);
-                if (imgSalva) setPreviewImagem(imgSalva);
             } catch {
                 // Ignora leitura local
             }
@@ -67,14 +86,16 @@ function CadastroGenero() {
 
     function selecionarImagem(event: ChangeEvent<HTMLInputElement>) {
         const arquivo = event.target.files?.[0];
+        event.target.value = "";
         if (!arquivo) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === "string") {
-                setPreviewImagem(reader.result);
-            }
-        };
-        reader.readAsDataURL(arquivo);
+        setErro("");
+        setArquivoPendenteRecorte(arquivo);
+    }
+
+    function confirmarRecorteImagem(arquivoRecortado: File, previewUrl: string) {
+        setArquivoImagem(arquivoRecortado);
+        atualizarPreviewRecortada(previewUrl);
+        setArquivoPendenteRecorte(null);
     }
 
     async function salvar(event: FormEvent<HTMLFormElement>) {
@@ -90,30 +111,28 @@ function CadastroGenero() {
 
         try {
             if (emEdicao && id) {
-                await generoService.atualizar(id, { nome: nomeLimpo });
+                await generoService.atualizar(id, {
+                    nome: nomeLimpo,
+                    arquivoImagem,
+                });
                 try {
                     if (descricao.trim()) {
                         localStorage.setItem(`ourmusic_genero_desc_${id}`, descricao.trim());
                     }
-                    if (previewImagem) {
-                        localStorage.setItem(`ourmusic_genero_img_${id}`, previewImagem);
-                    }
+                    localStorage.removeItem(`ourmusic_genero_img_${id}`);
                 } catch {
                     // Ignora armazenamento local
                 }
             } else {
-                const criado = await generoService.cadastrar({ nome: nomeLimpo });
+                const criado = await generoService.cadastrar({
+                    nome: nomeLimpo,
+                    arquivoImagem,
+                });
                 try {
                     if (descricao.trim()) {
                         localStorage.setItem(
                             `ourmusic_genero_desc_${criado.idGenero}`,
                             descricao.trim(),
-                        );
-                    }
-                    if (previewImagem) {
-                        localStorage.setItem(
-                            `ourmusic_genero_img_${criado.idGenero}`,
-                            previewImagem,
                         );
                     }
                 } catch {
@@ -129,7 +148,9 @@ function CadastroGenero() {
     }
 
     const capaExibida =
-        previewImagem || obterCapaMusica(null, id ? Math.max(0, Number(id) - 1) : 0);
+        previewImagem ||
+        generoOriginal?.imagemCapa ||
+        obterCapaMusica(null, id ? Math.max(0, Number(id) - 1) : 0);
 
     return (
         <div
@@ -309,6 +330,14 @@ function CadastroGenero() {
                             </div>
                         </div>
                     </form>
+                    <ModalRecorteImagem
+                        arquivo={arquivoPendenteRecorte}
+                        formato="quadrado"
+                        titulo="Confirmar capa do gênero"
+                        subtitulo="Ajuste o recorte 1:1 antes de salvar a imagem do gênero."
+                        onCancelar={() => setArquivoPendenteRecorte(null)}
+                        onConfirmar={confirmarRecorteImagem}
+                    />
                 </main>
             </div>
         </div>

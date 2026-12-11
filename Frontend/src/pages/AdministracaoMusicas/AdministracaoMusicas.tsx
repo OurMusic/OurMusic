@@ -155,7 +155,7 @@ function AdministracaoMusicas() {
             <div className="om-main-area">
                 <Header
                     buscaValor={busca}
-                    buscaPlaceholder="Pesquisar música por título..."
+                    buscaPlaceholder="Pesquisar por título ou artista..."
                     onBuscaChange={(valor) => {
                         setListaFadeOut(true);
                         setBusca(valor);
@@ -276,8 +276,8 @@ function AdministracaoMusicas() {
                                         setBusca(e.target.value);
                                         setPagina(1);
                                     }}
-                                    placeholder="Pesquisar música por título (RF05)..."
-                                    aria-label="Pesquisar música por título"
+                                    placeholder="Pesquisar por título ou artista..."
+                                    aria-label="Pesquisar por título ou artista"
                                 />
                             </div>
 
