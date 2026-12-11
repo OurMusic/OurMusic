@@ -71,7 +71,7 @@ public class MusicaRepository : IMusicaRepository
         if (!string.IsNullOrWhiteSpace(busca))
         {
             var termo = busca.Trim();
-            query = query.Where(m => m.Titulo.Contains(termo));
+            query = query.Where(m => m.Titulo.Contains(termo) || m.Artista.Contains(termo));
         }
 
         if (idGenero is not null)

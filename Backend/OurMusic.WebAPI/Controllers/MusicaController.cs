@@ -26,12 +26,13 @@ public class MusicaController : ControllerBase
     }
 
     /// <summary>
-    /// RF03/RF04/RF05 - Lista as músicas do catálogo com paginação, busca por título, filtro por gênero e por usuário.
+    /// RF03/RF04/RF05 - Lista as músicas do catálogo com paginação, busca por título ou artista, filtro por gênero e por usuário.
     /// </summary>
-    /// <param name="busca">Trecho do título da música.</param>
+    /// <param name="busca">Trecho do título da música ou nome do artista.</param>
     /// <param name="idGenero">Filtra as músicas que pertencem ao gênero informado.</param>
     /// <param name="idUsuario">Filtra as músicas enviadas pelo usuário informado.</param>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Lista([FromQuery] int pagina = 1, [FromQuery] int tamanhoPagina = 10, [FromQuery] string? busca = null, [FromQuery] int? idGenero = null, [FromQuery] int? idUsuario = null)
     {
         if (pagina < 1 || tamanhoPagina is < 1 or > 100)
@@ -46,6 +47,7 @@ public class MusicaController : ControllerBase
     /// RF06 - Detalhes de uma música (inclui a letra e os comentários).
     /// </summary>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<IActionResult> BuscarPorId(int id)
     {
         var musica = await _musicaRepository.BuscarPorId(id);
@@ -76,9 +78,9 @@ public class MusicaController : ControllerBase
                 novaUrl = await _imageService.UploadImageAsync(dto.ArquivoImagem, ImageFolder.Musicas);
         }
         catch (ArgumentException erro) { return BadRequest(erro.Message); }
-        catch (HttpRequestException) { return Problem("Falha ao enviar a capa ao Cloudinary.", statusCode: 502); }
+        catch (HttpRequestException erro) { return Problem($"Falha ao enviar a capa ao Cloudinary: {erro.Message}", statusCode: 502); }
 
-        var imagem = string.IsNullOrWhiteSpace(dto.ImagemCapa) ? null : dto.ImagemCapa;
+        var imagem = string.IsNullOrWhiteSpace(dto.ImagemCapa) ? null : dto.ImagemCapa.Trim();
         var urlMusica = string.IsNullOrWhiteSpace(dto.UrlMusica) ? null : dto.UrlMusica.Trim();
 
         var musica = Converter(dto, generos, novaUrl ?? imagem, urlMusica, usuarioId.Value);
@@ -122,10 +124,12 @@ public class MusicaController : ControllerBase
                 novaUrl = await _imageService.UploadImageAsync(dto.ArquivoImagem, ImageFolder.Musicas);
         }
         catch (ArgumentException erro) { return BadRequest(erro.Message); }
-        catch (HttpRequestException) { return Problem("Falha ao enviar a capa ao Cloudinary.", statusCode: 502); }
+        catch (HttpRequestException erro) { return Problem($"Falha ao enviar a capa ao Cloudinary: {erro.Message}", statusCode: 502); }
 
-        // Sem nova imagem informada, mantém a capa atual.
-        var imagem = novaUrl ?? (string.IsNullOrWhiteSpace(dto.ImagemCapa) ? atual.ImagemCapa : dto.ImagemCapa);
+        // Sem nova imagem informada, mantém a capa atual (ou remove se explicitamente solicitado).
+        var imagem = novaUrl ?? (dto.RemoverImagem
+            ? null
+            : (string.IsNullOrWhiteSpace(dto.ImagemCapa) ? atual.ImagemCapa : dto.ImagemCapa.Trim()));
         var urlMusica = string.IsNullOrWhiteSpace(dto.UrlMusica) ? atual.UrlMusica : dto.UrlMusica.Trim();
 
         try
