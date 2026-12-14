@@ -34,15 +34,18 @@ import cardPlay from "../../assets/icons/player/card-play.svg";
 import cardPause from "../../assets/icons/player/card-pause.svg";
 import cardProxima from "../../assets/icons/player/card-proxima.svg";
 import chevronDownSm from "../../assets/icons/chevron-down-sm.svg";
+import pencilIcon from "../../assets/icons/pencil.svg";
 import "./DetalhesMusica.css";
 
 interface ComentarioItem {
     id: string;
+    idComentario?: number;
     foto: string;
     autor: string;
     perfil: string;
     horario: string;
     texto: string;
+    podeEditar: boolean;
 }
 
 function formatarHorarioComentario(dataIso: string) {
@@ -88,6 +91,10 @@ function DetalhesMusica() {
     const [comentarios, setComentarios] = useState<Comentario[]>([]);
     const [publicandoComentario, setPublicandoComentario] = useState(false);
     const [erroComentario, setErroComentario] = useState("");
+    const [editandoComentarioId, setEditandoComentarioId] = useState<number | null>(null);
+    const [textoEdicaoComentario, setTextoEdicaoComentario] = useState("");
+    const [salvandoEdicaoComentario, setSalvandoEdicaoComentario] = useState(false);
+    const [erroEdicaoComentario, setErroEdicaoComentario] = useState("");
 
     const [letraExpandidaId, setLetraExpandidaId] = useState<string | null>(null);
     const letraExpandida = letraExpandidaId === id;
@@ -96,6 +103,9 @@ function DetalhesMusica() {
         if (!id) return;
         setCarregando(true);
         setErro("");
+        setEditandoComentarioId(null);
+        setTextoEdicaoComentario("");
+        setErroEdicaoComentario("");
         try {
             const [detalhe, listagem] = await Promise.all([
                 musicaService.buscar(id),
@@ -171,6 +181,47 @@ function DetalhesMusica() {
         }
     }
 
+    function iniciarEdicaoComentario(idComentario: number, textoAtual: string) {
+        setEditandoComentarioId(idComentario);
+        setTextoEdicaoComentario(textoAtual);
+        setErroEdicaoComentario("");
+    }
+
+    function cancelarEdicaoComentario() {
+        if (salvandoEdicaoComentario) return;
+        setEditandoComentarioId(null);
+        setTextoEdicaoComentario("");
+        setErroEdicaoComentario("");
+    }
+
+    async function salvarEdicaoComentario(
+        event: FormEvent<HTMLFormElement>,
+        idComentario: number,
+    ) {
+        event.preventDefault();
+        const textoLimpo = textoEdicaoComentario.trim();
+        if (!textoLimpo || salvandoEdicaoComentario) return;
+
+        setSalvandoEdicaoComentario(true);
+        setErroEdicaoComentario("");
+        try {
+            await comentarioService.atualizar(idComentario, textoLimpo);
+            setComentarios((atuais) =>
+                atuais.map((comentario) =>
+                    comentario.idComentario === idComentario
+                        ? { ...comentario, texto: textoLimpo }
+                        : comentario,
+                ),
+            );
+            setEditandoComentarioId(null);
+            setTextoEdicaoComentario("");
+        } catch (error) {
+            setErroEdicaoComentario(getApiErrorMessage(error));
+        } finally {
+            setSalvandoEdicaoComentario(false);
+        }
+    }
+
     const capaPrincipal = obterCapaMusica(musica?.imagemCapa, musica?.idMusica || 0);
     const generoUnico = musica?.generos[0] ?? null;
     const generosTexto = generoUnico?.nome || "Sem gênero";
@@ -226,6 +277,7 @@ function DetalhesMusica() {
             perfil: "Autora do cadastro",
             horario: "·  há 2 dias",
             texto: musica.comentario.trim(),
+            podeEditar: false,
         });
     }
     const comentariosApi: ComentarioItem[] = comentarios.map((comentario) => {
@@ -236,11 +288,13 @@ function DetalhesMusica() {
             (proprio ? usuario?.imagemPerfil : null);
         return {
             id: `comentario-${comentario.idComentario}`,
+            idComentario: comentario.idComentario,
             foto: obterFotoUsuario(fotoComentario),
             autor,
             perfil: proprio ? (isAdmin ? "Administrador" : "Usuário") : "",
             horario: formatarHorarioComentario(comentario.dataComentario),
             texto: comentario.texto,
+            podeEditar: proprio,
         };
     });
     const listaComentarios = [...comentariosApi, ...comentariosBase];
@@ -707,13 +761,106 @@ function DetalhesMusica() {
                                                         >
                                                             {item.horario}
                                                         </span>
+                                                        {item.podeEditar &&
+                                                        item.idComentario !== undefined &&
+                                                        editandoComentarioId !==
+                                                            item.idComentario ? (
+                                                            <button
+                                                                type="button"
+                                                                className="om-detalhes__comentario-editar-btn"
+                                                                onClick={() =>
+                                                                    iniciarEdicaoComentario(
+                                                                        item.idComentario!,
+                                                                        item.texto,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <img src={pencilIcon} alt="" />
+                                                                <span>Editar</span>
+                                                            </button>
+                                                        ) : null}
                                                     </div>
-                                                    <p
-                                                        className="om-detalhes__comentario-texto"
-                                                        data-node-id="39:29"
-                                                    >
-                                                        {item.texto}
-                                                    </p>
+                                                    {item.idComentario !== undefined &&
+                                                    editandoComentarioId ===
+                                                        item.idComentario ? (
+                                                        <form
+                                                            className="om-detalhes__comentario-edicao-form"
+                                                            onSubmit={(event) =>
+                                                                void salvarEdicaoComentario(
+                                                                    event,
+                                                                    item.idComentario!,
+                                                                )
+                                                            }
+                                                        >
+                                                            <textarea
+                                                                className="om-detalhes__comentario-textarea om-detalhes__comentario-textarea--edicao"
+                                                                value={textoEdicaoComentario}
+                                                                onChange={(event) =>
+                                                                    setTextoEdicaoComentario(
+                                                                        event.target.value.slice(
+                                                                            0,
+                                                                            255,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                                onKeyDown={(event) => {
+                                                                    if (event.key === "Escape") {
+                                                                        cancelarEdicaoComentario();
+                                                                    }
+                                                                }}
+                                                                maxLength={255}
+                                                                aria-label="Editar comentário"
+                                                                autoFocus
+                                                            />
+                                                            <div className="om-detalhes__comentario-edicao-barra">
+                                                                <span className="om-detalhes__comentario-limite">
+                                                                    {textoEdicaoComentario.length}{" "}
+                                                                    / 255 caracteres
+                                                                </span>
+                                                                <div className="om-detalhes__comentario-edicao-acoes">
+                                                                    <button
+                                                                        type="button"
+                                                                        className="om-detalhes__comentario-btn-cancelar"
+                                                                        onClick={
+                                                                            cancelarEdicaoComentario
+                                                                        }
+                                                                        disabled={
+                                                                            salvandoEdicaoComentario
+                                                                        }
+                                                                    >
+                                                                        Cancelar
+                                                                    </button>
+                                                                    <button
+                                                                        type="submit"
+                                                                        className="om-detalhes__comentario-btn om-detalhes__comentario-btn--salvar"
+                                                                        disabled={
+                                                                            !textoEdicaoComentario.trim() ||
+                                                                            salvandoEdicaoComentario
+                                                                        }
+                                                                    >
+                                                                        {salvandoEdicaoComentario
+                                                                            ? "Salvando..."
+                                                                            : "Salvar"}
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                            {erroEdicaoComentario ? (
+                                                                <p
+                                                                    className="om-alert om-alert-error"
+                                                                    role="alert"
+                                                                >
+                                                                    {erroEdicaoComentario}
+                                                                </p>
+                                                            ) : null}
+                                                        </form>
+                                                    ) : (
+                                                        <p
+                                                            className="om-detalhes__comentario-texto"
+                                                            data-node-id="39:29"
+                                                        >
+                                                            {item.texto}
+                                                        </p>
+                                                    )}
                                                 </div>
                                             </article>
                                         ))

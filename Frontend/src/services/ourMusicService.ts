@@ -265,4 +265,8 @@ export const comentarioService = {
         const { data } = await axiosInstance.post<Comentario>("Comentario", { idMusica, texto });
         return data;
     },
+
+    async atualizar(idComentario: number, texto: string) {
+        await axiosInstance.put(`Comentario/${idComentario}`, { texto });
+    },
 };

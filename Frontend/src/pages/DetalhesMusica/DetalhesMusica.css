@@ -674,6 +674,98 @@
   font-size: 13px;
   line-height: 1.5;
   color: #a2ada3;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.om-detalhes__comentario-editar-btn {
+  margin-left: auto;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #303831;
+  background: #191d1a;
+  color: #a2ada3;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.om-detalhes__comentario-editar-btn img {
+  width: 12px;
+  height: 12px;
+  opacity: 0.85;
+}
+
+.om-detalhes__comentario-editar-btn:hover {
+  background: #253b24;
+  border-color: rgba(183, 232, 135, 0.45);
+  color: #b7e887;
+}
+
+.om-detalhes__comentario-edicao-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+  width: 100%;
+}
+
+.om-detalhes__comentario-textarea--edicao {
+  height: 76px;
+  background: #191d1a;
+}
+
+.om-detalhes__comentario-edicao-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.om-detalhes__comentario-edicao-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.om-detalhes__comentario-btn-cancelar {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #303831;
+  background: #191d1a;
+  color: #a2ada3;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.om-detalhes__comentario-btn-cancelar:hover:not(:disabled) {
+  background: #222823;
+  color: #f2f4ed;
+}
+
+.om-detalhes__comentario-btn-cancelar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.om-detalhes__comentario-btn--salvar {
+  height: 34px;
+  padding: 0 16px;
+  font-size: 12px;
 }
 
 .om-detalhes__relacionadas {
